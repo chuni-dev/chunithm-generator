@@ -30,7 +30,7 @@ body{font:700 1rem/1.5 'M PLUS 1p',sans-serif;background:#f4f7f5;color:#1f2923;p
 
 .b-db{padding:3px 8px;border-radius:6px;font-size:.72rem;font-weight:800;background:rgba(255,255,255,.16);color:#ffeaa7}
 
-.b-db.ok{background:#27ae60;color:#fff}.b-db.err{background:#c0392b;color:#fff}
+.b-db.ok{background:#27ae60;color:#fff}.b-db.err{background:#c0392b;color:#fff}.b-db.syncing{background:#2980b9;color:#fff}
 
 .ham{width:40px;height:36px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;font-size:1.25rem;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center}
 
@@ -474,9 +474,11 @@ input:focus,textarea:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3
 
     <div id="tabSync" style="display:none;flex-direction:column;gap:10px">
 
-      <div style="font-size:.78rem;color:#36453c;background:#f2f8f4;border:1px solid #d5e6dc;padding:9px 11px;border-radius:8px">
+      <div style="font-size:.78rem;color:#1e3a2f;background:#eef7f1;border:1px solid #cce3d4;padding:9px 11px;border-radius:8px;line-height:1.45">
 
-        引き継ぎIDと暗証番号（PIN）を設定すると、データをクラウドに保存し別端末から復元できます。
+        引き継ぎIDと暗証番号（PIN）を設定すると、データをクラウドに保存し別端末から復元できます。<br>
+
+        <b>✨ 自動保存対応：</b>ログイン中は、譜面の登録・編集・削除やNET連携を行うと自動でクラウドへ同期されます。
 
       </div>
 
@@ -515,6 +517,14 @@ input:focus,textarea:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3
           </div>
 
         </div>
+
+        <label class="chk" style="font-size:.78rem;padding:6px 8px">
+
+          <input type="checkbox" id="cAutoSync" checked />
+
+          <span>ログイン中は変更時に自動でクラウドへ保存する</span>
+
+        </label>
 
         <div id="syncMsg" class="msg-box"></div>
 
@@ -982,7 +992,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     st.songs = [...map.values()];
 
-    render();
+    render(true);
 
     $('inNetJson').value = '';
 
@@ -1012,7 +1022,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let st = { playerName:'', creditName:'CHUNITHM', showLamp:true, songs:[] };
 
-  let auth = { id:'', pin:'', lastSync:'' };
+  let auth = { id:'', pin:'', lastSync:'', autoSync:true };
+
+  let autoSyncTimer = null, isCloudBusy = false;
 
 
 
@@ -1050,15 +1062,65 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
-  function updAuthUI() {
+  function updAuthUI(syncState) {
 
     const b = $('authBadge'), on = !!auth.id;
 
-    b.textContent = on ? `ID: ${auth.id}` : '未ログイン'; b.classList.toggle('ok', on);
+    b.classList.remove('ok', 'err', 'syncing');
+
+    if (!on) {
+
+      b.textContent = '未ログイン';
+
+    } else if (syncState === 'syncing') {
+
+      b.textContent = `☁ 同期中... (${auth.id})`;
+
+      b.classList.add('syncing');
+
+    } else if (syncState === 'err') {
+
+      b.textContent = `⚠ 同期失敗 (${auth.id})`;
+
+      b.classList.add('err');
+
+    } else {
+
+      b.textContent = `☁ ${auth.id}`;
+
+      b.classList.add('ok');
+
+    }
 
     $('bLogout').style.display = on ? 'block' : 'none';
 
-    $('syncStatusText').textContent = on ? (auth.lastSync ? `最終クラウド同期: ${auth.lastSync}` : `ログイン中: ${auth.id}`) : '未ログイン（端末内のみ保存中）';
+    $('syncStatusText').textContent = on
+
+      ? (auth.lastSync ? `最終クラウド同期: ${auth.lastSync}（${auth.autoSync !== false ? '自動保存ON' : '手動保存'}）` : `ログイン中: ${auth.id}`)
+
+      : '未ログイン（端末内のみ保存中）';
+
+  }
+
+
+
+  function scheduleAutoSync(delayMs = 1200) {
+
+    if (!auth.id || !auth.pin || auth.autoSync === false) return;
+
+    // 0曲の空状態では自動上書きしない（誤消去防止）
+
+    if (!st.songs.length) return;
+
+    clearTimeout(autoSyncTimer);
+
+    updAuthUI('syncing');
+
+    autoSyncTimer = setTimeout(() => {
+
+      execCloudSave({ silent: true });
+
+    }, delayMs);
 
   }
 
@@ -1093,6 +1155,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
   $('bTogPin').onclick = () => { const ip = $('inSyncPin'), show = ip.type === 'password'; ip.type = show ? 'text' : 'password'; $('bTogPin').textContent = show ? '🙈 隠す' : '👁 表示'; };
+
+  $('cAutoSync').onchange = e => {
+
+    auth.autoSync = e.target.checked;
+
+    saveAuth();
+
+    if (auth.autoSync && auth.id && st.songs.length) scheduleAutoSync(400);
+
+  };
 
 
 
@@ -1394,27 +1466,115 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
-  $('bCloudSave').onclick = async () => {
+  async function execCloudSave({ silent = false } = {}) {
 
-    const id = $('inSyncId').value.trim().toUpperCase(), pin = $('inSyncPin').value.trim();
+    const id = (silent ? auth.id : $('inSyncId').value).trim().toUpperCase();
 
-    if (!id || pin.length < 4) return showSyncMsg('引き継ぎIDと、4桁以上の暗証番号（PIN）を入力してください。', true);
+    const pin = (silent ? auth.pin : $('inSyncPin').value).trim();
 
-    $('bCloudSave').disabled = $('bCloudLoad').disabled = true; showSyncMsg('クラウドへ保存しています...');
+
+
+    if (!id || pin.length < 4) {
+
+      if (!silent) showSyncMsg('引き継ぎIDと、4桁以上の暗証番号（PIN）を入力してください。', true);
+
+      return;
+
+    }
+
+
+
+    if (!silent && !st.songs.length) {
+
+      if (!confirm('現在登録されている譜面が「0曲」です。\nこのまま保存するとクラウド上の曲データが0件で上書きされますが、本当に保存しますか？\n（別端末のデータを読み込みたい場合は、右の「クラウドから読込」を押してください）')) {
+
+        return;
+
+      }
+
+    }
+
+
+
+    if (isCloudBusy) {
+
+      if (silent) scheduleAutoSync(1500);
+
+      return;
+
+    }
+
+
+
+    isCloudBusy = true;
+
+    if (!silent) {
+
+      $('bCloudSave').disabled = $('bCloudLoad').disabled = true;
+
+      showSyncMsg('クラウドへ保存しています...');
+
+    }
+
+    updAuthUI('syncing');
+
+
 
     try {
 
-      const json = await apiPost({ action:'save', id, pin, data:{ playerName:st.playerName, creditName:st.creditName, showLamp:st.showLamp, songs:st.songs.map(({id,title,diff,const:c,score,lamp,isNew}) => ({id,title,diff,const:c,score,lamp,isNew})) } });
+      const json = await apiPost({
 
-      auth = { id, pin, lastSync: json.updatedAt || 'たった今' }; saveAuth(); globalCache = null;
+        action: 'save',
 
-      showSyncMsg(`保存完了！ID「${id}」とPIN「${pin}」でクラウドに同期しました。`);
+        id,
 
-    } catch (e) { showSyncMsg('エラー: ' + e.message, true); }
+        pin,
 
-    finally { $('bCloudSave').disabled = $('bCloudLoad').disabled = false; }
+        data: {
 
-  };
+          playerName: st.playerName,
+
+          creditName: st.creditName,
+
+          showLamp: st.showLamp,
+
+          songs: st.songs.map(({ id, title, diff, const: c, score, lamp, isNew }) => ({ id, title, diff, const: c, score, lamp, isNew }))
+
+        }
+
+      });
+
+      auth = { id, pin, lastSync: json.updatedAt || 'たった今', autoSync: $('cAutoSync').checked };
+
+      saveAuth();
+
+      globalCache = null;
+
+      if (!silent) {
+
+        showSyncMsg(`保存完了！ID「${id}」（${st.songs.length}曲）をクラウドに同期しました。`);
+
+      }
+
+    } catch (e) {
+
+      updAuthUI('err');
+
+      if (!silent) showSyncMsg('エラー: ' + e.message, true);
+
+    } finally {
+
+      isCloudBusy = false;
+
+      if (!silent) $('bCloudSave').disabled = $('bCloudLoad').disabled = false;
+
+    }
+
+  }
+
+
+
+  $('bCloudSave').onclick = () => execCloudSave({ silent: false });
 
 
 
@@ -1423,6 +1583,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const id = $('inSyncId').value.trim().toUpperCase(), pin = $('inSyncPin').value.trim();
 
     if (!id || !pin) return showSyncMsg('引き継ぎIDと暗証番号（PIN）を入力してください。', true);
+
+    clearTimeout(autoSyncTimer);
 
     $('bCloudSave').disabled = $('bCloudLoad').disabled = true; showSyncMsg('クラウドからデータを取得中...');
 
@@ -1438,7 +1600,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
       $('inP').value = st.playerName; $('inCr').value = st.creditName; $('cLmp').checked = st.showLamp;
 
-      render(); auth = { id, pin, lastSync: '読込完了' }; saveAuth();
+      render(false);
+
+      auth = { id, pin, lastSync: '読込完了', autoSync: $('cAutoSync').checked };
+
+      saveAuth();
 
       showSyncMsg(`ログイン成功！${st.songs.length}曲のデータを復元しました。`);
 
@@ -1450,7 +1616,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
-  $('bLogout').onclick = () => { auth = { id:'', pin:'', lastSync:'' }; $('inSyncId').value = $('inSyncPin').value = ''; $('syncMsg').className = 'msg-box'; saveAuth(); };
+  $('bLogout').onclick = () => {
+
+    clearTimeout(autoSyncTimer);
+
+    auth = { id:'', pin:'', lastSync:'', autoSync:true };
+
+    $('inSyncId').value = $('inSyncPin').value = '';
+
+    $('syncMsg').className = 'msg-box';
+
+    saveAuth();
+
+  };
 
 
 
@@ -1460,7 +1638,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     $('statGrid').innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#607066;padding:14px;font-size:.82rem">読み込み中...</div>';
 
-    try { const json = await (await fetch(`${GAS_URL}?action=stats`)).json(); if (!json.ok) throw new Error(json.error || '統計取得失敗'); globalCache = json; render(); }
+    try { const json = await (await fetch(`${GAS_URL}?action=stats`)).json(); if (!json.ok) throw new Error(json.error || '統計取得失敗'); globalCache = json; render(false); }
 
     catch (e) { $('globalMeta').textContent = '統計の取得に失敗しました'; $('statGrid').innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#c0392b;padding:14px;font-size:.82rem">${esc(e.message)}</div>`; }
 
@@ -1648,7 +1826,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
-    dbMap = songMap; db = [...songMap.values()]; renderGenreButtons(); render();
+    dbMap = songMap; db = [...songMap.values()]; renderGenreButtons(); render(false);
 
     const newCount = db.filter(x => x.isNew).length;
 
@@ -1670,7 +1848,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!upd) return alert('すべての登録曲はすでに最新の定数と一致しています。');
 
-    if (confirm(`${upd} 曲の譜面定数を最新DBの値に更新しますか？`)) { pushH(); st.songs = next; render(); }
+    if (confirm(`${upd} 曲の譜面定数を最新DBの値に更新しますか？`)) { pushH(); st.songs = next; render(true); }
 
   };
 
@@ -1790,15 +1968,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
       : [...st.songs, obj];
 
-    rst(); render();
+    rst(); render(true);
 
   };
 
 
 
-  $('statMode').onclick = e => { const m = e.target.dataset.smode; if (!m) return; statMode = m; document.querySelectorAll('#statMode .cb').forEach(b => b.classList.toggle('on', b.dataset.smode === m)); $('mineStatCtrl').style.display = m === 'mine' ? 'flex' : 'none'; $('globalStatCtrl').style.display = m === 'global' ? 'flex' : 'none'; if (m === 'global' && !globalCache) loadGlobalStats(); else render(); };
+  $('statMode').onclick = e => { const m = e.target.dataset.smode; if (!m) return; statMode = m; document.querySelectorAll('#statMode .cb').forEach(b => b.classList.toggle('on', b.dataset.smode === m)); $('mineStatCtrl').style.display = m === 'mine' ? 'flex' : 'none'; $('globalStatCtrl').style.display = m === 'global' ? 'flex' : 'none'; if (m === 'global' && !globalCache) loadGlobalStats(); else render(false); };
 
-  $('statScope').onclick = e => { const sc = e.target.dataset.sc; if (!sc) return; statScope = sc; document.querySelectorAll('#statScope .cb').forEach(b => b.classList.toggle('on', b.dataset.sc === sc)); render(); };
+  $('statScope').onclick = e => { const sc = e.target.dataset.sc; if (!sc) return; statScope = sc; document.querySelectorAll('#statScope .cb').forEach(b => b.classList.toggle('on', b.dataset.sc === sc)); render(false); };
 
 
 
@@ -1856,7 +2034,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
-  function render() {
+  function render(triggerSync = false) {
 
     const d = new Date(), p2 = n => String(n).padStart(2,'0');
 
@@ -1895,6 +2073,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     save();
+
+    if (triggerSync) scheduleAutoSync();
 
 
 
@@ -1940,27 +2120,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const { ed, dl, mv } = e.target.dataset;
 
-    if (mv) { pushH(); st.songs = st.songs.map(s => s.id === mv ? { ...s, isNew:false } : s); render(); }
+    if (mv) { pushH(); st.songs = st.songs.map(s => s.id === mv ? { ...s, isNew:false } : s); render(true); }
 
     else if (ed) { startEdit(st.songs.find(s => s.id === ed)); }
 
-    else if (dl) { pushH(); st.songs = st.songs.filter(s => s.id !== dl); if (edId === dl) rst(); render(); }
+    else if (dl) { pushH(); st.songs = st.songs.filter(s => s.id !== dl); if (edId === dl) rst(); render(true); }
 
   };
 
 
 
-  $('uBtn').onclick = $('uTop').onclick = () => { if (!hist.length) return; st = JSON.parse(hist.pop()); $('inP').value = st.playerName; $('inCr').value = st.creditName; $('cLmp').checked = st.showLamp; rst(); render(); updU(); };
+  $('uBtn').onclick = $('uTop').onclick = () => { if (!hist.length) return; st = JSON.parse(hist.pop()); $('inP').value = st.playerName; $('inCr').value = st.creditName; $('cLmp').checked = st.showLamp; rst(); render(true); updU(); };
 
-  $('bN2B').onclick = () => { const n = st.songs.filter(s => s.isNew).length; if (!n) return alert('新曲枠（NEW）に登録されている曲はありません。'); if (confirm(`新曲枠の ${n} 曲をすべてベスト枠へ移行しますか？`)) { pushH(); st.songs = st.songs.map(s => s.isNew ? { ...s, isNew:false } : s); render(); } };
+  $('bN2B').onclick = () => { const n = st.songs.filter(s => s.isNew).length; if (!n) return alert('新曲枠（NEW）に登録されている曲はありません。'); if (confirm(`新曲枠の ${n} 曲をすべてベスト枠へ移行しますか？`)) { pushH(); st.songs = st.songs.map(s => s.isNew ? { ...s, isNew:false } : s); render(true); } };
 
-  $('bClr').onclick = () => { if (st.songs.length && confirm('すべて削除しますか？')) { pushH(); st.songs = []; rst(); render(); } };
+  $('bClr').onclick = () => { if (st.songs.length && confirm('すべて削除しますか？')) { pushH(); st.songs = []; rst(); render(false); } };
 
-  $('inP').oninput = e => { st.playerName = e.target.value; $('vP').textContent = st.playerName.trim() || '未設定'; save(); };
+  $('inP').oninput = e => { st.playerName = e.target.value; $('vP').textContent = st.playerName.trim() || '未設定'; save(); scheduleAutoSync(1800); };
 
-  $('inCr').oninput = e => { st.creditName = e.target.value; $('vCr').textContent = st.creditName.trim() ? `by ${st.creditName.trim()}` : ''; save(); };
+  $('inCr').oninput = e => { st.creditName = e.target.value; $('vCr').textContent = st.creditName.trim() ? `by ${st.creditName.trim()}` : ''; save(); scheduleAutoSync(1800); };
 
-  $('cLmp').onchange = e => { st.showLamp = e.target.checked; render(); };
+  $('cLmp').onchange = e => { st.showLamp = e.target.checked; render(true); };
 
 
 
@@ -2546,7 +2726,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const f = e.target.files[0]; if (!f) return; const r = new FileReader();
 
-    r.onload = ev => { try { const p = JSON.parse(ev.target.result); if (Array.isArray(p.songs)) { pushH(); st = { playerName:p.playerName||'', creditName:p.creditName||'CHUNITHM', showLamp:p.showLamp!==false, songs:dedupeSongs(p.songs) }; $('inP').value=st.playerName; $('inCr').value=st.creditName; $('cLmp').checked=st.showLamp; render(); alert('読み込みました！'); } } catch { alert('JSON読込失敗'); } };
+    r.onload = ev => { try { const p = JSON.parse(ev.target.result); if (Array.isArray(p.songs)) { pushH(); st = { playerName:p.playerName||'', creditName:p.creditName||'CHUNITHM', showLamp:p.showLamp!==false, songs:dedupeSongs(p.songs) }; $('inP').value=st.playerName; $('inCr').value=st.creditName; $('cLmp').checked=st.showLamp; render(true); alert('読み込みました！'); } } catch { alert('JSON読込失敗'); } };
 
     r.readAsText(f); e.target.value = '';
 
@@ -2559,8 +2739,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const p = JSON.parse(localStorage.getItem(KEY));
 
     if (Array.isArray(p?.songs)) {
-
-      // 起動時に過去の重いDataURLをすべてリセットしてメモリ解放
 
       st = {
 
@@ -2578,11 +2756,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
   } catch {}
 
-  try { const a = JSON.parse(localStorage.getItem(AUTH_KEY)); if (a?.id) { auth = a; $('inSyncId').value = a.id; $('inSyncPin').value = a.pin || ''; } } catch {}
+  try {
+
+    const a = JSON.parse(localStorage.getItem(AUTH_KEY));
+
+    if (a?.id) {
+
+      auth = { id: a.id, pin: a.pin || '', lastSync: a.lastSync || '', autoSync: a.autoSync !== false };
+
+      $('inSyncId').value = auth.id;
+
+      $('inSyncPin').value = auth.pin;
+
+      $('cAutoSync').checked = auth.autoSync;
+
+    }
+
+  } catch {}
 
   $('inP').value = st.playerName; $('inCr').value = st.creditName; $('cLmp').checked = st.showLamp;
 
-  updAuthUI(); live(); updU(); render(); loadDB();
+  updAuthUI(); live(); updU(); render(false); loadDB();
 
 });
 
