@@ -78,6 +78,8 @@ input:focus,textarea:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3
 
 .b-new{background:#e67e22;color:#fff;font-size:.65rem;font-weight:900;padding:1px 5px;border-radius:4px;flex-shrink:0}
 
+.b-notes{background:#edf2ef;color:#2f4236;border:1px solid #c5d1c9;font:700 .7rem 'Oswald',sans-serif;padding:1px 6px;border-radius:4px;flex-shrink:0;white-space:nowrap}
+
 .th-sm{width:52px;height:52px;border-radius:6px;object-fit:cover;border:1px solid #c5d1c9;display:none;background:#2b2e2c}
 
 .btns{display:flex;flex-wrap:wrap;gap:6px}
@@ -1390,7 +1392,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const th = s.img ? `<img class="nc-th" src="${s.img}" loading="lazy" onerror="this.style.visibility='hidden'" />` : `<div class="nc-th"></div>`;
 
-        return `<div class="nc-it" data-nct="${esc(norm(s.t))}" data-ncd="${d}">${th}<span class="bm" style="background:${DBG[d]};flex-shrink:0">${d.slice(0,3)}</span>${s.isNew?'<span class="b-new">NEW</span>':''}<div class="nc-tt">${esc(s.t)}</div></div>`;
+        const nVal = s.notes?.[d];
+
+        const nBadge = nVal ? `<span class="b-notes" title="総ノーツ数">${nVal.toLocaleString()} notes</span>` : '';
+
+        return `<div class="nc-it" data-nct="${esc(norm(s.t))}" data-ncd="${d}">${th}<span class="bm" style="background:${DBG[d]};flex-shrink:0">${d.slice(0,3)}</span>${s.isNew?'<span class="b-new">NEW</span>':''}<div class="nc-tt">${esc(s.t)}</div>${nBadge}</div>`;
 
       }).join('');
 
@@ -1742,7 +1748,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const ver = String(s.version || '').trim(), nv = norm(ver); if (currentVerNorm && nv === currentVerNorm) inNewBlock = true;
 
-      const ch = {}; let sheetIsNew = false;
+      const ch = {}, notes = {}; let sheetIsNew = false;
 
       (s.sheets || []).forEach(sh => {
 
@@ -1750,7 +1756,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const v = raw.endsWith('+') ? parseFloat(raw) + .5 : parseFloat(raw);
 
-        if (d && v > 0) ch[d] = v; if (sh.isNew) sheetIsNew = true;
+        if (d && v > 0) ch[d] = v;
+
+        const nc = Number(sh.noteCounts?.total ?? sh.notes?.total ?? sh.noteCount ?? sh.notes ?? 0);
+
+        if (d && nc > 0) notes[d] = nc;
+
+        if (sh.isNew) sheetIsNew = true;
 
       });
 
@@ -1758,7 +1770,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const im = s.imageName || s.image || '', img = im ? (im.startsWith('http') ? im : `https://dp4p6x0xfi5o9.cloudfront.net/chunithm/img/cover/${im}`) : '', key = norm(t);
 
-      if (!songMap.has(key)) songMap.set(key, { t, ch, cat, ver, isNew: !!(s.isNew || sheetIsNew || inNewBlock || (currentVerNorm && nv === currentVerNorm)), img });
+      if (!songMap.has(key)) songMap.set(key, { t, ch, notes, cat, ver, isNew: !!(s.isNew || sheetIsNew || inNewBlock || (currentVerNorm && nv === currentVerNorm)), img });
 
     });
 
@@ -1786,9 +1798,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!t || isWE(rCat)) return;
 
-        const ch = {};
+        const ch = {}, notes = {};
 
-        Object.entries(it.data || it.const || {}).forEach(([k, o]) => { const d = DMAP[k.toLowerCase()], v = parseFloat(typeof o === 'object' ? (o.const ?? o.level) : o); if (d && v > 0 && v <= 16.5) ch[d] = v; });
+        Object.entries(it.data || it.const || {}).forEach(([k, o]) => {
+
+          const d = DMAP[k.toLowerCase()], v = parseFloat(typeof o === 'object' ? (o.const ?? o.level) : o);
+
+          if (d && v > 0 && v <= 16.5) ch[d] = v;
+
+          if (d && typeof o === 'object') {
+
+            const nc = Number(o.notes ?? o.total_notes ?? o.note_count ?? 0);
+
+            if (nc > 0) notes[d] = nc;
+
+          }
+
+        });
 
         if (!Object.keys(ch).length) return;
 
@@ -1796,7 +1822,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const isNew = !!(prev?.isNew || m.isNew || m.new || (hasMetaDB && !prev) || (minNewId < Infinity && id >= minNewId) || (currentVerNorm && rNv === currentVerNorm) || (latestR && rNv === latestR));
 
-        songMap.set(key, { t: prev?.t || t, ch: { ...(prev?.ch || {}), ...ch }, cat: prev?.cat || rCat, ver: prev?.ver || rVer, isNew, img: prev?.img || '' });
+        songMap.set(key, { t: prev?.t || t, ch: { ...(prev?.ch || {}), ...ch }, notes: { ...(prev?.notes || {}), ...notes }, cat: prev?.cat || rCat, ver: prev?.ver || rVer, isNew, img: prev?.img || '' });
 
       });
 
@@ -1812,9 +1838,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!t || !d || !(v > 0 && v <= 16.5) || isWE(rCat)) return;
 
-        const key = norm(t), prev = songMap.get(key), rNv = norm(r.version || r.ver || ''), obj = prev || { t, ch:{}, cat:rCat, ver:'', isNew:false, img:'' };
+        const key = norm(t), prev = songMap.get(key), rNv = norm(r.version || r.ver || ''), obj = prev || { t, ch:{}, notes:{}, cat:rCat, ver:'', isNew:false, img:'' };
 
         obj.ch[d] = v; if (!obj.cat && rCat) obj.cat = rCat;
+
+        const nc = Number(r.notes ?? r.total_notes ?? r.note_count ?? 0);
+
+        if (nc > 0) (obj.notes || (obj.notes = {}))[d] = nc;
 
         if ((hasMetaDB && !prev) || r.isNew || r.new || (currentVerNorm && rNv === currentVerNorm)) obj.isNew = true;
 
@@ -1827,6 +1857,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
     dbMap = songMap; db = [...songMap.values()]; renderGenreButtons(); render(false);
+
+    if ($('tabNewc').style.display !== 'none') renderConstTable();
 
     const newCount = db.filter(x => x.isNew).length;
 
