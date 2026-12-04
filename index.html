@@ -122,6 +122,14 @@ input:focus,textarea:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3
 
 .adj.pre{background:#eef5ff;border-color:#bcd3f5;color:#1e4b8f}
 
+.rng-box{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:#f4f9f6;border:1px solid #d5e6dc;border-radius:8px;padding:7px 9px}
+
+.rng-in{width:76px!important;padding:5px 8px!important;font-size:.82rem!important;text-align:center}
+
+.rng-q{padding:3px 7px;font-size:.7rem;font-weight:800;border:1px solid #c5d1c9;background:#fff;color:#26382d;border-radius:5px;cursor:pointer}
+
+.rng-q:hover{background:#eef7f1;border-color:var(--g)}
+
 .chk{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#f4f9f6;border:1px solid #d5e6dc;border-radius:8px;cursor:pointer;font-size:.85rem}
 
 .chk input{width:17px;height:17px;accent-color:var(--g)}
@@ -477,6 +485,32 @@ input:focus,textarea:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3
       </div>
 
       <div class="btns" id="newcGenre" style="gap:4px"></div>
+
+      <div class="rng-box">
+
+        <span style="font-size:.74rem;font-weight:800;color:#2f4236">定数範囲:</span>
+
+        <input type="number" id="inNcMin" class="rng-in" step="0.1" min="1" max="16" placeholder="下限" />
+
+        <span style="font-size:.8rem;color:#52665a">〜</span>
+
+        <input type="number" id="inNcMax" class="rng-in" step="0.1" min="1" max="16" placeholder="上限" />
+
+        <div class="btns" style="gap:4px;margin-left:auto">
+
+          <button type="button" class="rng-q" data-rmin="15.0" data-rmax="15.0">15.0</button>
+
+          <button type="button" class="rng-q" data-rmin="15.0" data-rmax="15.3">15.0-15.3</button>
+
+          <button type="button" class="rng-q" data-rmin="14.7" data-rmax="14.9">14+</button>
+
+          <button type="button" class="rng-q" data-rmin="14.0" data-rmax="14.6">14</button>
+
+          <button type="button" class="rng-q" id="bClrRng" style="color:#c0392b;border-color:#f5c6cb">クリア</button>
+
+        </div>
+
+      </div>
 
       <input type="text" id="inNewcQ" placeholder="曲名 または 定数 (例: 15.0 / Garakuta) で検索" style="font-size:.84rem;padding:8px 10px" />
 
@@ -1358,6 +1392,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const qRaw = $('inNewcQ').value.trim(), qNorm = norm(qRaw);
 
+    const minStr = $('inNcMin').value.trim(), maxStr = $('inNcMax').value.trim();
+
+    const minVal = minStr !== '' ? parseFloat(minStr) : null;
+
+    const maxVal = maxStr !== '' ? parseFloat(maxStr) : null;
+
+    const inRange = c => (minVal === null || isNaN(minVal) || c >= minVal - 1e-6) && (maxVal === null || isNaN(maxVal) || c <= maxVal + 1e-6);
+
+    const hasRng = (minVal !== null && !isNaN(minVal)) || (maxVal !== null && !isNaN(maxVal));
+
+    const rngLabel = hasRng ? ` [${minStr || '1.0'}〜${maxStr || '16.0'}]` : '';
+
     const dOrder = { ULTIMA:0, MASTER:1, EXPERT:2, ADVANCED:3, BASIC:4 };
 
 
@@ -1386,7 +1432,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
       st.songs.forEach(s => {
 
-        const cStr = Number(s.const).toFixed(1);
+        const cNum = Number(s.const);
+
+        if (!inRange(cNum)) return;
+
+        const cStr = cNum.toFixed(1);
 
         if (qRaw && !norm(s.title).includes(qNorm) && !cStr.includes(qRaw)) return;
 
@@ -1402,9 +1452,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (!sortedKeys.length) {
 
-        $('newcMeta').textContent = '該当：0譜面';
+        $('newcMeta').textContent = `My定数表${rngLabel}：0譜面`;
 
-        $('newcList').innerHTML = '<div style="text-align:center;color:#607066;padding:18px;font-size:.82rem">条件に一致する登録済み譜面がありません。</div>';
+        $('newcList').innerHTML = '<div style="text-align:center;color:#607066;padding:18px;font-size:.82rem">指定した定数範囲・検索条件に一致する登録済み譜面がありません。</div>';
 
         return;
 
@@ -1442,7 +1492,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       }
 
-      $('newcMeta').textContent = `My定数表：${totalMine}譜面（タップでスコア・ランプを編集）`;
+      $('newcMeta').textContent = `My定数表${rngLabel}：${totalMine}譜面（タップでスコア・ランプを編集）`;
 
       $('newcList').innerHTML = html;
 
@@ -1466,7 +1516,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     srcSongs.forEach(s => DIFFS.forEach(d => {
 
-      const c = s.ch[d]; if (c === undefined) return;
+      const c = s.ch[d]; if (c === undefined || !inRange(c)) return;
 
       const cStr = c.toFixed(1);
 
@@ -1480,11 +1530,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const sortedKeys = [...byConst.keys()].sort((a, b) => parseFloat(b) - parseFloat(a));
 
-    if (!sortedKeys.length) return ($('newcList').innerHTML = '<div style="text-align:center;color:#607066;padding:18px;font-size:.82rem">条件に一致する譜面がありません。</div>');
+    if (!sortedKeys.length) {
+
+      $('newcMeta').textContent = `該当${rngLabel}：0譜面`;
+
+      $('newcList').innerHTML = '<div style="text-align:center;color:#607066;padding:18px;font-size:.82rem">指定した定数範囲・検索条件に一致する譜面がありません。</div>';
+
+      return;
+
+    }
 
 
 
-    const limit = (!qRaw && ncFilter === 'all' && ncGenre === 'all') ? 200 : 600;
+    const limit = (!qRaw && !hasRng && ncFilter === 'all' && ncGenre === 'all') ? 200 : 800;
 
     let shown = 0, html = '';
 
@@ -1512,7 +1570,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     }
 
-    $('newcMeta').textContent = `該当：${totalCharts}譜面${totalCharts > shown ? `（上位${shown}件を表示中・検索で全件絞り込み可）` : ''}（タップで入力欄へセット）`;
+    $('newcMeta').textContent = `該当${rngLabel}：${totalCharts}譜面${totalCharts > shown ? `（上位${shown}件を表示中・範囲や検索で全件絞り込み可）` : ''}（タップで入力欄へセット）`;
 
     $('newcList').innerHTML = html;
 
@@ -1522,7 +1580,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
   $('newcGenre').onclick = e => { const g = e.target.dataset.ncg; if (!g) return; ncGenre = g; document.querySelectorAll('#newcGenre .cb').forEach(b => b.classList.toggle('on', b.dataset.ncg === g)); renderConstTable(); };
 
-  $('inNewcQ').oninput = renderConstTable;
+  $('inNewcQ').oninput = $('inNcMin').oninput = $('inNcMax').oninput = renderConstTable;
+
+  document.querySelectorAll('.rng-q').forEach(b => b.onclick = () => {
+
+    if (b.id === 'bClrRng') { $('inNcMin').value = $('inNcMax').value = ''; }
+
+    else { $('inNcMin').value = b.dataset.rmin; $('inNcMax').value = b.dataset.rmax; }
+
+    renderConstTable();
+
+  });
 
 
 
