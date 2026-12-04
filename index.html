@@ -80,6 +80,20 @@ input:focus,textarea:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3
 
 .b-notes{background:#edf2ef;color:#2f4236;border:1px solid #c5d1c9;font:700 .7rem 'Oswald',sans-serif;padding:1px 6px;border-radius:4px;flex-shrink:0;white-space:nowrap}
 
+.b-mysc{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex-shrink:0}
+
+.b-mysc-top{display:flex;align-items:center;gap:4px;font:700 .8rem 'Oswald',sans-serif;color:#1b3828}
+
+.b-rk{padding:0 5px;border-radius:3px;font-size:.68rem;font-weight:900;background:#1e293b;color:#fff}
+
+.b-lmp{padding:1px 5px;border-radius:3px;font-size:.65rem;font-weight:900;line-height:1.15;color:#fff;background:#334155}
+
+.b-lmp.FC{background:#16a34a;color:#fff}
+
+.b-lmp.AJ{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff}
+
+.b-lmp.AJC{background:linear-gradient(90deg,#ff4757,#ffa502,#2ed573,#1e90ff);color:#fff}
+
 .th-sm{width:52px;height:52px;border-radius:6px;object-fit:cover;border:1px solid #c5d1c9;display:none;background:#2b2e2c}
 
 .btns{display:flex;flex-wrap:wrap;gap:6px}
@@ -457,6 +471,8 @@ input:focus,textarea:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3
         <button type="button" class="cb on" data-ncf="all">全譜面</button>
 
         <button type="button" class="cb" data-ncf="new">新曲枠のみ</button>
+
+        <button type="button" class="cb" data-ncf="mine">My定数表</button>
 
       </div>
 
@@ -1110,8 +1126,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!auth.id || !auth.pin || auth.autoSync === false) return;
 
-    // 0曲の空状態では自動上書きしない（誤消去防止）
-
     if (!st.songs.length) return;
 
     clearTimeout(autoSyncTimer);
@@ -1342,11 +1356,107 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function renderConstTable() {
 
+    const qRaw = $('inNewcQ').value.trim(), qNorm = norm(qRaw);
+
+    const dOrder = { ULTIMA:0, MASTER:1, EXPERT:2, ADVANCED:3, BASIC:4 };
+
+
+
+    // My定数表モード（自分の登録済み譜面を定数別に表示）
+
+    if (ncFilter === 'mine') {
+
+      $('newcGenre').style.display = 'none';
+
+      if (!st.songs.length) {
+
+        $('newcMeta').textContent = '登録済み譜面がありません';
+
+        $('newcList').innerHTML = '<div style="text-align:center;color:#607066;padding:18px;font-size:.82rem">まだ譜面が登録されていません。フォームまたはNET連携から譜面を登録してください。</div>';
+
+        return;
+
+      }
+
+
+
+      const byConst = new Map();
+
+      let totalMine = 0;
+
+      st.songs.forEach(s => {
+
+        const cStr = Number(s.const).toFixed(1);
+
+        if (qRaw && !norm(s.title).includes(qNorm) && !cStr.includes(qRaw)) return;
+
+        totalMine++;
+
+        (byConst.get(cStr) || byConst.set(cStr, []).get(cStr)).push(s);
+
+      });
+
+
+
+      const sortedKeys = [...byConst.keys()].sort((a, b) => parseFloat(b) - parseFloat(a));
+
+      if (!sortedKeys.length) {
+
+        $('newcMeta').textContent = '該当：0譜面';
+
+        $('newcList').innerHTML = '<div style="text-align:center;color:#607066;padding:18px;font-size:.82rem">条件に一致する登録済み譜面がありません。</div>';
+
+        return;
+
+      }
+
+
+
+      let html = '';
+
+      for (const cStr of sortedKeys) {
+
+        const items = byConst.get(cStr).sort((a, b) => (b.score - a.score) || (dOrder[a.diff] - dOrder[b.diff]) || a.title.localeCompare(b.title, 'ja'));
+
+        const rows = items.map(s => {
+
+          const dbInfo = dbMap.get(norm(s.title));
+
+          const img = s.jacket || dbInfo?.img || '';
+
+          const th = img ? `<img class="nc-th" src="${img}" loading="lazy" onerror="this.style.visibility='hidden'" />` : `<div class="nc-th"></div>`;
+
+          const rk = rank(s.score);
+
+          const lmp = (s.lamp && s.lamp !== 'NONE') ? `<span class="b-lmp ${esc(s.lamp)}">${esc(s.lamp)}</span>` : '';
+
+          const rkColor = rk.l.startsWith('SSS') ? '#b45309' : rk.l.startsWith('SS') ? '#c2410c' : rk.l.startsWith('S') ? '#b91c1c' : '#334155';
+
+          const rkBg = rk.l.startsWith('SSS') ? '#fef3c7' : rk.l.startsWith('SS') ? '#ffedd5' : rk.l.startsWith('S') ? '#fee2e2' : '#e2e8f0';
+
+          return `<div class="nc-it" data-edid="${esc(s.id)}">${th}<span class="bm" style="background:${DBG[s.diff]};flex-shrink:0">${s.diff.slice(0,3)}</span>${s.isNew?'<span class="b-new">NEW</span>':''}<div class="nc-tt">${esc(s.title)}</div><div class="b-mysc"><div class="b-mysc-top"><span>${Number(s.score).toLocaleString()}</span><span class="b-rk" style="background:${rkBg};color:${rkColor}">${rk.l}</span></div>${lmp}</div></div>`;
+
+        }).join('');
+
+        html += `<div class="nc-grp"><div class="nc-hd"><div>定数 ${cStr}</div><span>${items.length}譜面</span></div>${rows}</div>`;
+
+      }
+
+      $('newcMeta').textContent = `My定数表：${totalMine}譜面（タップでスコア・ランプを編集）`;
+
+      $('newcList').innerHTML = html;
+
+      return;
+
+    }
+
+
+
+    $('newcGenre').style.display = 'flex';
+
     let srcSongs = ncFilter === 'new' ? db.filter(s => s.isNew) : db;
 
     if (ncGenre !== 'all') srcSongs = srcSongs.filter(s => s.cat === ncGenre);
-
-    const qRaw = $('inNewcQ').value.trim(), qNorm = norm(qRaw);
 
     if (!srcSongs.length) return ($('newcList').innerHTML = '<div style="text-align:center;color:#607066;padding:18px;font-size:.82rem">データを読み込み中、または該当データがありません。</div>');
 
@@ -1373,8 +1483,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!sortedKeys.length) return ($('newcList').innerHTML = '<div style="text-align:center;color:#607066;padding:18px;font-size:.82rem">条件に一致する譜面がありません。</div>');
 
 
-
-    const dOrder = { ULTIMA:0, MASTER:1, EXPERT:2, ADVANCED:3, BASIC:4 };
 
     const limit = (!qRaw && ncFilter === 'all' && ncGenre === 'all') ? 200 : 600;
 
@@ -2135,6 +2243,8 @@ document.addEventListener('DOMContentLoaded', () => {
     $('gN').innerHTML = news.length ? news.map((s,i) => tile(s,i+1)).join('') : '<div class="emp">新曲枠の対象曲がありません。</div>';
 
     renderStats(statScope === 'top' ? [...best, ...news] : all);
+
+    if ($('tabNewc').style.display !== 'none' && ncFilter === 'mine') renderConstTable();
 
 
 
