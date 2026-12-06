@@ -152,9 +152,9 @@ input:focus,textarea:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3
 
 .bpng{background:#237a4b;color:#fff;border:none;border-radius:10px;padding:13px 32px;font-size:1.05rem;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(35,122,75,.3)}.bpng:disabled{opacity:.6;cursor:not-allowed}
 
-#mod{display:none;margin-top:12px;padding:14px;background:#eef6f1;border:2px solid #237a4b;border-radius:10px;text-align:center;width:100%}
+#mod,#myMod{display:none;margin-top:12px;padding:14px;background:#eef6f1;border:2px solid #237a4b;border-radius:10px;text-align:center;width:100%}
 
-#mod img{max-width:100%;border:1px solid #ccc;border-radius:6px;margin-top:8px}
+#mod img,#myMod img{max-width:100%;border:1px solid #ccc;border-radius:6px;margin-top:8px}
 
 .fit{width:100%;overflow:hidden;display:flex;justify-content:center;align-items:flex-start}
 
@@ -474,13 +474,29 @@ input:focus,textarea:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3
 
     <div id="tabNewc" style="display:none;flex-direction:column;gap:8px">
 
-      <div class="btns" id="newcFilter">
+      <div class="btns" id="newcFilter" style="align-items:center">
 
         <button type="button" class="cb on" data-ncf="all">全譜面</button>
 
         <button type="button" class="cb" data-ncf="new">新曲枠のみ</button>
 
         <button type="button" class="cb" data-ncf="mine">My定数表</button>
+
+        <button type="button" class="bp" id="bSaveMyJpg" style="display:none;width:auto;padding:7px 11px;font-size:.76rem;margin-left:auto">📷 JPEG保存</button>
+
+      </div>
+
+      <div id="myMod" style="margin-top:0;padding:10px">
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+
+          <strong style="font-size:.78rem;color:#1b3828">My定数表画像を生成しました（長押し・右クリックで保存可）</strong>
+
+          <button type="button" class="bs" id="bClsMyM" style="padding:3px 8px;font-size:.72rem">閉じる</button>
+
+        </div>
+
+        <img id="iMyPrv" src="" alt="" />
 
       </div>
 
@@ -1388,6 +1404,64 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
+  function getFilteredMyConstData() {
+
+    const qRaw = $('inNewcQ').value.trim(), qNorm = norm(qRaw);
+
+    const minStr = $('inNcMin').value.trim(), maxStr = $('inNcMax').value.trim();
+
+    const minVal = minStr !== '' ? parseFloat(minStr) : null;
+
+    const maxVal = maxStr !== '' ? parseFloat(maxStr) : null;
+
+    const inRange = c => (minVal === null || isNaN(minVal) || c >= minVal - 1e-6) && (maxVal === null || isNaN(maxVal) || c <= maxVal + 1e-6);
+
+    const hasRng = (minVal !== null && !isNaN(minVal)) || (maxVal !== null && !isNaN(maxVal));
+
+    const rngLabel = hasRng ? ` [${minStr || '1.0'}〜${maxStr || '16.0'}]` : '';
+
+    const dOrder = { ULTIMA:0, MASTER:1, EXPERT:2, ADVANCED:3, BASIC:4 };
+
+
+
+    const byConst = new Map();
+
+    let totalMine = 0;
+
+    st.songs.forEach(s => {
+
+      const cNum = Number(s.const);
+
+      if (!inRange(cNum)) return;
+
+      const cStr = cNum.toFixed(1);
+
+      if (qRaw && !norm(s.title).includes(qNorm) && !cStr.includes(qRaw)) return;
+
+      totalMine++;
+
+      (byConst.get(cStr) || byConst.set(cStr, []).get(cStr)).push(s);
+
+    });
+
+
+
+    const sortedKeys = [...byConst.keys()].sort((a, b) => parseFloat(b) - parseFloat(a));
+
+    const groups = sortedKeys.map(cStr => ({
+
+      cStr,
+
+      items: byConst.get(cStr).sort((a, b) => (b.score - a.score) || (dOrder[a.diff] - dOrder[b.diff]) || a.title.localeCompare(b.title, 'ja'))
+
+    }));
+
+    return { groups, totalMine, rngLabel, qRaw };
+
+  }
+
+
+
   function renderConstTable() {
 
     const qRaw = $('inNewcQ').value.trim(), qNorm = norm(qRaw);
@@ -1405,6 +1479,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const rngLabel = hasRng ? ` [${minStr || '1.0'}〜${maxStr || '16.0'}]` : '';
 
     const dOrder = { ULTIMA:0, MASTER:1, EXPERT:2, ADVANCED:3, BASIC:4 };
+
+
+
+    $('bSaveMyJpg').style.display = ncFilter === 'mine' ? 'inline-block' : 'none';
+
+    if (ncFilter !== 'mine') $('myMod').style.display = 'none';
 
 
 
@@ -1426,31 +1506,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
-      const byConst = new Map();
+      const { groups, totalMine } = getFilteredMyConstData();
 
-      let totalMine = 0;
-
-      st.songs.forEach(s => {
-
-        const cNum = Number(s.const);
-
-        if (!inRange(cNum)) return;
-
-        const cStr = cNum.toFixed(1);
-
-        if (qRaw && !norm(s.title).includes(qNorm) && !cStr.includes(qRaw)) return;
-
-        totalMine++;
-
-        (byConst.get(cStr) || byConst.set(cStr, []).get(cStr)).push(s);
-
-      });
-
-
-
-      const sortedKeys = [...byConst.keys()].sort((a, b) => parseFloat(b) - parseFloat(a));
-
-      if (!sortedKeys.length) {
+      if (!groups.length) {
 
         $('newcMeta').textContent = `My定数表${rngLabel}：0譜面`;
 
@@ -1464,9 +1522,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       let html = '';
 
-      for (const cStr of sortedKeys) {
-
-        const items = byConst.get(cStr).sort((a, b) => (b.score - a.score) || (dOrder[a.diff] - dOrder[b.diff]) || a.title.localeCompare(b.title, 'ja'));
+      for (const { cStr, items } of groups) {
 
         const rows = items.map(s => {
 
@@ -1575,6 +1631,578 @@ document.addEventListener('DOMContentLoaded', () => {
     $('newcList').innerHTML = html;
 
   }
+
+
+
+  // My定数表 JPEG画像出力
+
+  $('bSaveMyJpg').onclick = async () => {
+
+    const { groups, totalMine, rngLabel, qRaw } = getFilteredMyConstData();
+
+    if (!groups.length) return alert('出力する譜面がありません。');
+
+
+
+    const b = $('bSaveMyJpg');
+
+    b.disabled = true;
+
+    try {
+
+      const targetSongs = groups.flatMap(g => g.items);
+
+      b.textContent = '準備中...';
+
+      const urls = [...new Set(targetSongs.map(s => s.jacket || dbMap.get(norm(s.title))?.img || '').filter(u => u && !u.startsWith('data:') && typeof imgCache.get(u) !== 'string'))];
+
+      if (urls.length) {
+
+        let idx = 0;
+
+        await Promise.all(Array.from({ length: Math.min(8, urls.length) }, async () => {
+
+          while (idx < urls.length) await toData(urls[idx++]);
+
+        }));
+
+      }
+
+
+
+      b.textContent = '描画中...';
+
+      await new Promise(r => requestAnimationFrame(r));
+
+
+
+      const W = 920;
+
+      const cols = 4;
+
+      const padX = 22;
+
+      const gap = 8;
+
+      const cardW = (W - padX * 2 - gap * (cols - 1)) / cols;
+
+      const cardH = 66;
+
+      const grpHdH = 32;
+
+      const grpPad = 8;
+
+      const grpGap = 12;
+
+
+
+      let bodyH = 0;
+
+      groups.forEach(g => {
+
+        const rows = Math.ceil(g.items.length / cols);
+
+        bodyH += grpHdH + grpPad * 2 + rows * cardH + Math.max(0, rows - 1) * gap + grpGap;
+
+      });
+
+      const H = 20 + 62 + bodyH + 28;
+
+
+
+      const sc = 1.5;
+
+      const cv = document.createElement('canvas');
+
+      cv.width = W * sc;
+
+      cv.height = H * sc;
+
+      const ctx = cv.getContext('2d');
+
+      ctx.scale(sc, sc);
+
+
+
+      // 背景
+
+      ctx.fillStyle = '#e4f1d8';
+
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.save();
+
+      ctx.beginPath();
+
+      ctx.rect(0, 0, W, H);
+
+      ctx.clip();
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.42)';
+
+      ctx.lineWidth = 18;
+
+      for (let x = -H; x < W + H; x += 36) {
+
+        ctx.beginPath();
+
+        ctx.moveTo(x, 0);
+
+        ctx.lineTo(x + H, H);
+
+        ctx.stroke();
+
+      }
+
+      ctx.restore();
+
+      ctx.strokeStyle = '#c3d9b4';
+
+      ctx.lineWidth = 1;
+
+      ctx.strokeRect(0.5, 0.5, W - 1, H - 1);
+
+
+
+      const rRect = (x, y, w, h, r, fill, stroke, lw = 1) => {
+
+        ctx.beginPath();
+
+        if (ctx.roundRect) ctx.roundRect(x, y, w, h, r);
+
+        else ctx.rect(x, y, w, h);
+
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+
+      };
+
+
+
+      // ヘッダー
+
+      ctx.textBaseline = 'top';
+
+      ctx.textAlign = 'left';
+
+      ctx.fillStyle = '#227a43';
+
+      ctx.font = '900 23px "M PLUS 1p", sans-serif';
+
+      const subTitle = `${rngLabel}${qRaw ? ` (${qRaw})` : ''}`;
+
+      ctx.fillText(`CHUNITHM My定数表${subTitle}`, padX, 18);
+
+
+
+      const pName = st.playerName.trim() || '未設定';
+
+      const crName = st.creditName.trim() ? `by ${st.creditName.trim()}` : '';
+
+      ctx.fillStyle = '#36453c';
+
+      ctx.font = '800 13px "M PLUS 1p", sans-serif';
+
+      ctx.fillText(`PLAYER: ${pName}   ／   該当: ${totalMine}譜面${crName ? '   ／   ' + crName : ''}`, padX, 49);
+
+
+
+      const d = new Date(), p2 = n => String(n).padStart(2, '0');
+
+      const tmStr = `${d.getFullYear()}/${p2(d.getMonth() + 1)}/${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
+
+      ctx.textAlign = 'right';
+
+      ctx.fillStyle = '#4f6353';
+
+      ctx.font = '700 12.5px "Oswald", sans-serif';
+
+      ctx.fillText(tmStr, W - padX, 24);
+
+
+
+      // ジャケット画像読み込み
+
+      const loadedImgs = new Map();
+
+      await Promise.all(targetSongs.map(s => new Promise(ok => {
+
+        const rawUrl = s.jacket || dbMap.get(norm(s.title))?.img || '';
+
+        const dataUrl = rawUrl.startsWith('data:') ? rawUrl : imgCache.get(rawUrl);
+
+        if (!dataUrl || !dataUrl.startsWith('data:') || loadedImgs.has(s.id)) return ok();
+
+        const im = new Image();
+
+        im.onload = () => { loadedImgs.set(s.id, im); ok(); };
+
+        im.onerror = () => ok();
+
+        im.src = dataUrl;
+
+      })));
+
+
+
+      let curY = 80;
+
+      groups.forEach(({ cStr, items }) => {
+
+        const rows = Math.ceil(items.length / cols);
+
+        const boxH = grpHdH + grpPad * 2 + rows * cardH + Math.max(0, rows - 1) * gap;
+
+
+
+        // グループ外枠
+
+        rRect(padX, curY, W - padX * 2, boxH, 7, 'rgba(255,255,255,0.86)', '#b8cfc0', 1);
+
+
+
+        // グループヘッダー帯
+
+        ctx.save();
+
+        ctx.beginPath();
+
+        if (ctx.roundRect) ctx.roundRect(padX, curY, W - padX * 2, grpHdH, [7, 7, 0, 0]);
+
+        else ctx.rect(padX, curY, W - padX * 2, grpHdH);
+
+        ctx.fillStyle = '#1b3828';
+
+        ctx.fill();
+
+        ctx.restore();
+
+
+
+        ctx.textAlign = 'left';
+
+        ctx.textBaseline = 'middle';
+
+        ctx.fillStyle = '#ffffff';
+
+        ctx.font = '700 17px "Oswald", sans-serif';
+
+        ctx.fillText(`定数 ${cStr}`, padX + 12, curY + grpHdH / 2);
+
+
+
+        const ajcCnt = items.filter(x => x.lamp === 'AJC').length;
+
+        const ajCnt = items.filter(x => x.lamp === 'AJ' || x.lamp === 'AJC').length;
+
+        const fcCnt = items.filter(x => x.lamp === 'FC' || x.lamp === 'AJ' || x.lamp === 'AJC').length;
+
+        const sssPlusCnt = items.filter(x => x.score >= 1009000).length;
+
+        const sssCnt = items.filter(x => x.score >= 1007500).length;
+
+        const avgSc = Math.round(items.reduce((a, b) => a + Number(b.score || 0), 0) / items.length);
+
+
+
+        ctx.textAlign = 'right';
+
+        ctx.fillStyle = '#bce3cc';
+
+        ctx.font = '800 11.5px "M PLUS 1p", sans-serif';
+
+        ctx.fillText(
+
+          `${items.length}譜面  |  平均 ${avgSc.toLocaleString()}  |  SSS+: ${sssPlusCnt}  SSS: ${sssCnt}  |  AJC: ${ajcCnt}  AJ: ${ajCnt}  FC: ${fcCnt}`,
+
+          W - padX - 12,
+
+          curY + grpHdH / 2
+
+        );
+
+
+
+        // 各譜面カード描画
+
+        items.forEach((s, idx) => {
+
+          const col = idx % cols, row = (idx / cols) | 0;
+
+          const cx = padX + grpPad + col * (cardW + gap);
+
+          const cy = curY + grpHdH + grpPad + row * (cardH + gap);
+
+
+
+          rRect(cx, cy, cardW, cardH, 5, '#ffffff', '#d3e0d8', 1);
+
+
+
+          // 左端難易度カラーバー
+
+          ctx.fillStyle = DBG[s.diff] || '#334155';
+
+          ctx.fillRect(cx + 1, cy + 4, 4, cardH - 8);
+
+
+
+          // ジャケット
+
+          const jx = cx + 8, jy = cy + 7, jsz = 52;
+
+          rRect(jx, jy, jsz, jsz, 4, '#2b2e2c');
+
+          const imObj = loadedImgs.get(s.id);
+
+          ctx.save();
+
+          ctx.beginPath();
+
+          if (ctx.roundRect) ctx.roundRect(jx, jy, jsz, jsz, 4);
+
+          else ctx.rect(jx, jy, jsz, jsz);
+
+          ctx.clip();
+
+          if (imObj) {
+
+            ctx.drawImage(imObj, jx, jy, jsz, jsz);
+
+          } else {
+
+            ctx.fillStyle = DBG[s.diff] || '#334155';
+
+            ctx.fillRect(jx, jy, jsz, jsz);
+
+            ctx.fillStyle = '#fff';
+
+            ctx.font = '800 9px "M PLUS 1p", sans-serif';
+
+            ctx.textAlign = 'center';
+
+            ctx.textBaseline = 'middle';
+
+            ctx.fillText(s.diff.slice(0, 3), jx + jsz / 2, jy + jsz / 2);
+
+          }
+
+          ctx.restore();
+
+
+
+          // 右側テキストエリア
+
+          const tx = jx + jsz + 7;
+
+          const maxTw = cx + cardW - tx - 6;
+
+
+
+          // 曲名
+
+          ctx.textAlign = 'left';
+
+          ctx.textBaseline = 'top';
+
+          ctx.fillStyle = '#1f2923';
+
+          ctx.font = '800 11.5px "M PLUS 1p", sans-serif';
+
+          let dispT = s.title;
+
+          while (dispT.length > 1 && ctx.measureText(dispT).width > maxTw) {
+
+            dispT = dispT.slice(0, -1);
+
+          }
+
+          if (dispT !== s.title) dispT += '…';
+
+          ctx.fillText(dispT, tx, cy + 7);
+
+
+
+          // スコア＆ランク
+
+          const rk = rank(s.score);
+
+          ctx.fillStyle = '#1b3828';
+
+          ctx.font = '700 14.5px "Oswald", sans-serif';
+
+          const scStr = Number(s.score).toLocaleString();
+
+          ctx.fillText(scStr, tx, cy + 25);
+
+          const scW = ctx.measureText(scStr).width;
+
+
+
+          const rkBg = rk.l.startsWith('SSS') ? '#fef3c7' : rk.l.startsWith('SS') ? '#ffedd5' : rk.l.startsWith('S') ? '#fee2e2' : '#e2e8f0';
+
+          const rkFg = rk.l.startsWith('SSS') ? '#b45309' : rk.l.startsWith('SS') ? '#c2410c' : rk.l.startsWith('S') ? '#b91c1c' : '#334155';
+
+          ctx.font = '900 9.5px "M PLUS 1p", sans-serif';
+
+          const rkW = ctx.measureText(rk.l).width + 8;
+
+          rRect(tx + scW + 5, cy + 27, rkW, 14, 3, rkBg);
+
+          ctx.textAlign = 'center';
+
+          ctx.textBaseline = 'middle';
+
+          ctx.fillStyle = rkFg;
+
+          ctx.fillText(rk.l, tx + scW + 5 + rkW / 2, cy + 34);
+
+
+
+          // 難易度バッジ＋ランプバッジ＋NEWバッジ（下段）
+
+          let bx = tx;
+
+          const by = cy + 45;
+
+          ctx.font = '900 8.5px "M PLUS 1p", sans-serif';
+
+          const dLbl = s.diff.slice(0, 3);
+
+          const dW = ctx.measureText(dLbl).width + 8;
+
+          rRect(bx, by, dW, 14, 3, DBG[s.diff]);
+
+          ctx.fillStyle = '#ffffff';
+
+          ctx.fillText(dLbl, bx + dW / 2, by + 7);
+
+          bx += dW + 4;
+
+
+
+          if (s.lamp && s.lamp !== 'NONE') {
+
+            const lW = ctx.measureText(s.lamp).width + 9;
+
+            let lBg = '#334155';
+
+            if (s.lamp === 'FC') lBg = '#16a34a';
+
+            else if (s.lamp === 'AJ') lBg = '#d97706';
+
+            else if (s.lamp === 'AJC') {
+
+              const lg = ctx.createLinearGradient(bx, by, bx + lW, by);
+
+              lg.addColorStop(0, '#ff4757');
+
+              lg.addColorStop(0.35, '#ffa502');
+
+              lg.addColorStop(0.7, '#2ed573');
+
+              lg.addColorStop(1, '#1e90ff');
+
+              lBg = lg;
+
+            }
+
+            rRect(bx, by, lW, 14, 3, lBg);
+
+            ctx.fillStyle = '#ffffff';
+
+            ctx.fillText(s.lamp, bx + lW / 2, by + 7);
+
+            bx += lW + 4;
+
+          }
+
+
+
+          if (s.isNew) {
+
+            const nW = 28;
+
+            rRect(bx, by, nW, 14, 3, '#e67e22');
+
+            ctx.fillStyle = '#ffffff';
+
+            ctx.fillText('NEW', bx + nW / 2, by + 7);
+
+          }
+
+        });
+
+
+
+        curY += boxH + grpGap;
+
+      });
+
+
+
+      // フッター
+
+      ctx.textAlign = 'center';
+
+      ctx.textBaseline = 'top';
+
+      ctx.fillStyle = '#465749';
+
+      ctx.font = '700 10.5px "M PLUS 1p", sans-serif';
+
+      ctx.fillText('※掲載されている楽曲ジャケット画像等の著作権・各種権利は、各権利者に帰属します。本ツールは非公式のファン制作物です。', W / 2, curY);
+
+
+
+      const u = cv.toDataURL('image/jpeg', 0.92);
+
+      $('iMyPrv').src = u;
+
+      $('myMod').style.display = 'block';
+
+
+
+      cv.toBlob(blob => {
+
+        if (!blob) return;
+
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement('a');
+
+        a.download = `chunithm_myconst_${Date.now()}.jpg`;
+
+        a.href = url;
+
+        document.body.appendChild(a);
+
+        a.click();
+
+        a.remove();
+
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+      }, 'image/jpeg', 0.92);
+
+    } catch (e) {
+
+      alert('My定数表の画像生成に失敗しました: ' + e.message);
+
+    } finally {
+
+      b.textContent = '📷 JPEG保存';
+
+      b.disabled = false;
+
+    }
+
+  };
+
+  $('bClsMyM').onclick = () => $('myMod').style.display = 'none';
+
+
 
   $('newcFilter').onclick = e => { const f = e.target.dataset.ncf; if (!f) return; ncFilter = f; document.querySelectorAll('#newcFilter .cb').forEach(b => b.classList.toggle('on', b.dataset.ncf === f)); renderConstTable(); };
 
