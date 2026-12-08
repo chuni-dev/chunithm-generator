@@ -1762,67 +1762,99 @@ document.addEventListener('DOMContentLoaded',()=>{
 
 
 
-  function buildScoreLineChartSvg(bands){
+  function fmtBandAxisLabel(raw){
+
+    const s=String(raw||'').trim();
+
+    if(!s)return '';
+
+    if(s.startsWith('~')||s.startsWith('〜'))return s.replace('〜','~');
+
+    const parts=s.split(/[~〜]/);
+
+    if(parts.length>=2&&parts[1].trim())return `~${parts[1].trim()}`;
+
+    return s;
+
+  }
+
+
+
+  // 縦軸: スコアランプ(S〜SSS+) / 横軸: レート帯(~14.99, ~15.24, ..., ~16.24) の縦棒グラフ
+
+  function buildScoreBarChartSvg(bands){
 
     if(!bands||!bands.length)return '';
 
-    const W=400,H=145,padL=52,padR=16,padT=18,padB=32;
+    const W=400,H=168,padL=42,padR=12,padT=18,padB=34;
 
     const plotW=W-padL-padR,plotH=H-padT-padB;
 
-    const scores=bands.map(b=>Number(b.avgScore||0));
-
-    const minRaw=Math.min(...scores);
-
-    const minY=Math.max(800000,Math.floor((minRaw-3000)/5000)*5000);
-
-    const maxY=1010000;
-
-    const spanY=Math.max(5000,maxY-minY);
+    const minY=970000,maxY=1010000,spanY=maxY-minY;
 
     const getY=sc=>padT+plotH-((Math.max(minY,Math.min(maxY,sc))-minY)/spanY)*plotH;
 
-    const getX=i=>bands.length===1?(padL+plotW/2):(padL+(i/(bands.length-1))*plotW);
 
 
+    const yTicks=[
 
-    const gridVals=[1010000,1009000,1007500,1005000,1000000,990000,975000].filter(v=>v>=minY&&v<=maxY);
+      [1010000,'MAX'],
 
-    if(!gridVals.includes(minY))gridVals.push(minY);
+      [1009000,'SSS+'],
 
-    const gridLines=gridVals.map(v=>{
+      [1007500,'SSS'],
+
+      [1005000,'SS+'],
+
+      [1000000,'SS'],
+
+      [990000,'S+'],
+
+      [975000,'S']
+
+    ];
+
+    const gridLines=yTicks.map(([v,lbl])=>{
 
       const y=getY(v);
 
-      const lbl=v===1010000?'1,010k':v===1009000?'SSS+':v===1007500?'SSS':v===1005000?'SS+':v===1000000?'1,000k':v===990000?'S+':v===975000?'S':`${Math.round(v/1000)}k`;
-
-      return`<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W-padR}" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-dasharray="2,2" stroke-width="1"/><text x="${padL-5}" y="${(y+3).toFixed(1)}" text-anchor="end" font-size="8.5" font-weight="800" fill="#64748b" font-family="Oswald,sans-serif">${lbl}</text>`;
+      return`<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W-padR}" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-dasharray="2,2" stroke-width="1"/><text x="${padL-5}" y="${(y+3).toFixed(1)}" text-anchor="end" font-size="8.5" font-weight="800" fill="#475569" font-family="Oswald,sans-serif">${lbl}</text>`;
 
     }).join('');
 
 
 
-    const pts=bands.map((b,i)=>({x:getX(i),y:getY(Number(b.avgScore||0)),b}));
+    const slotW=plotW/bands.length;
 
-    const polyPts=pts.map(p=>`${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+    const barW=Math.min(34,Math.max(12,slotW*0.62));
 
-    const areaPts=`${pts[0].x.toFixed(1)},${padT+plotH} ${polyPts} ${pts[pts.length-1].x.toFixed(1)},${padT+plotH}`;
+    const bars=bands.map((b,i)=>{
 
+      const avgSc=Number(b.avgScore||0);
 
+      const rk=rank(avgSc);
 
-    const dots=pts.map(p=>{
+      const topY=getY(avgSc);
 
-      const shortLbl=String(p.b.label||p.b.band||'').replace('〜14.99','~14.99').replace(/〜.*/,'');
+      const botY=padT+plotH;
 
-      const scK=(Number(p.b.avgScore||0)/1000).toFixed(1)+'k';
+      const barH=Math.max(3,botY-topY);
 
-      return`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#227a4b" stroke="#fff" stroke-width="1.5"/><text x="${p.x.toFixed(1)}" y="${(p.y-7).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#1b3828" font-family="Oswald,sans-serif">${scK}</text><text x="${p.x.toFixed(1)}" y="${H-16}" text-anchor="middle" font-size="8" font-weight="800" fill="#334155" font-family="Oswald,sans-serif">${esc(shortLbl)}</text><text x="${p.x.toFixed(1)}" y="${H-5}" text-anchor="middle" font-size="7.5" font-weight="700" fill="#64748b">(${p.b.count}人)</text>`;
+      const cx=padL+slotW*(i+0.5);
+
+      const bx=cx-barW/2;
+
+      const barCol=avgSc>=1009000?'#eab308':avgSc>=1007500?'#f59e0b':avgSc>=1005000?'#fb923c':avgSc>=1000000?'#f97316':avgSc>=990000?'#f87171':avgSc>=975000?'#ef4444':'#64748b';
+
+      const xLbl=fmtBandAxisLabel(b.label||b.band||'');
+
+      return`<rect x="${bx.toFixed(1)}" y="${topY.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="3" fill="${barCol}"/><text x="${cx.toFixed(1)}" y="${Math.max(10,topY-4).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="900" fill="#1e293b" font-family="Oswald,sans-serif">${rk.l}</text><text x="${cx.toFixed(1)}" y="${H-18}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#1e293b" font-family="Oswald,sans-serif">${esc(xLbl)}</text><text x="${cx.toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="7.5" font-weight="700" fill="#64748b">${b.count}人</text>`;
 
     }).join('');
 
 
 
-    return`<div class="svg-box"><div class="svg-ttl"><span>📈 レート帯別 平均スコア推移グラフ</span><span style="font-size:.66rem;color:#64748b">横軸: プレイヤーレート帯</span></div><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${gridLines}<polygon points="${areaPts}" fill="rgba(34,122,75,0.14)"/><polyline points="${polyPts}" fill="none" stroke="#227a4b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>${dots}</svg></div>`;
+    return`<div class="svg-box"><div class="svg-ttl"><span>📊 レート帯別 平均ランク縦棒グラフ</span><span style="font-size:.66rem;color:#64748b">縦軸: ランク / 横軸: レート帯</span></div><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${gridLines}<line x1="${padL}" y1="${padT+plotH}" x2="${W-padR}" y2="${padT+plotH}" stroke="#94a3b8" stroke-width="1.2"/>${bars}</svg></div>`;
 
   }
 
@@ -1904,7 +1936,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 
           const bands=Array.isArray(s.rateBands)?s.rateBands:[];
 
-          const lineSvg=bands.length?buildScoreLineChartSvg(bands):'';
+          const barSvg=bands.length?buildScoreBarChartSvg(bands):'';
 
           const bandGraphs=bands.length?bands.map(b=>{
 
@@ -1918,7 +1950,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 
             const lmpHtml=b.lamps?buildLampBarHtml(b.lamps,tot):'';
 
-            const bandName=b.label||b.band||'';
+            const bandName=fmtBandAxisLabel(b.label||b.band||'');
 
             return`<div class="rb-chart"><div class="rb-hd"><span class="rb-lbl">RATE ${esc(bandName)}</span><span class="stat-n">${tot}人</span></div><div class="rb-hd"><span style="font-size:.7rem;color:#475569">平均スコア</span><span class="rb-sc">${avgSc.toLocaleString()} <span style="color:#227a4b;font-size:.74rem">(${rank(avgSc).l})</span></span></div><div class="sc-bar-bg"><div class="sc-bar-fg" style="width:${scPct.toFixed(1)}%"></div></div><div style="font-size:.67rem;color:#475569;margin-top:2px">スコアランク割合</div>${rkHtml}<div style="font-size:.67rem;color:#475569;margin-top:2px">FC / AJ ランプ割合</div>${lmpHtml}</div>`;
 
@@ -1926,7 +1958,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 
 
 
-          return`<div class="stat-card clickable" data-stat-toggle="1"><div class="stat-top"><div style="display:flex;align-items:center;gap:5px;min-width:0;flex:1"><span class="bm" style="background:${DBG[d]};flex-shrink:0">${d.slice(0,3)}${cVal?' '+cVal.toFixed(1):''}</span><span style="font-size:.84rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(s.title)}</span></div><span class="stat-n">${s.count}人登録 ▼</span></div><div class="stat-sc"><span>平均 ${Number(s.avgScore||0).toLocaleString()} <span style="font-size:.76rem;color:#227a4b">(${rank(s.avgScore||0).l})</span></span>${s.maxScore?`<span style="font-size:.74rem;color:#b45309">最高 ${Number(s.maxScore).toLocaleString()}</span>`:''}</div><div class="stat-sub"><span>AJC:${lmp.AJC||0} / AJ:${lmp.AJ||0} / FC:${lmp.FC||0}</span><span style="color:#227a4b;font-weight:800">タップでレート帯別グラフ</span></div><div class="stat-det"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:.72rem;font-weight:800;color:#1b3828">📊 レート帯別スコア・ランク・ランプ分布</span><button type="button" class="bs" data-nct="${esc(norm(s.title))}" data-ncd="${d}" style="padding:2px 8px;font-size:.68rem">＋ フォームへ入力</button></div>${lineSvg}${bandGraphs}</div></div>`;
+          return`<div class="stat-card clickable" data-stat-toggle="1"><div class="stat-top"><div style="display:flex;align-items:center;gap:5px;min-width:0;flex:1"><span class="bm" style="background:${DBG[d]};flex-shrink:0">${d.slice(0,3)}${cVal?' '+cVal.toFixed(1):''}</span><span style="font-size:.84rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(s.title)}</span></div><span class="stat-n">${s.count}人登録 ▼</span></div><div class="stat-sc"><span>平均 ${Number(s.avgScore||0).toLocaleString()} <span style="font-size:.76rem;color:#227a4b">(${rank(s.avgScore||0).l})</span></span>${s.maxScore?`<span style="font-size:.74rem;color:#b45309">最高 ${Number(s.maxScore).toLocaleString()}</span>`:''}</div><div class="stat-sub"><span>AJC:${lmp.AJC||0} / AJ:${lmp.AJ||0} / FC:${lmp.FC||0}</span><span style="color:#227a4b;font-weight:800">タップでレート帯別グラフ</span></div><div class="stat-det"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:.72rem;font-weight:800;color:#1b3828">📊 レート帯別 ランク・ランプ分布</span><button type="button" class="bs" data-nct="${esc(norm(s.title))}" data-ncd="${d}" style="padding:2px 8px;font-size:.68rem">＋ フォームへ入力</button></div>${barSvg}${bandGraphs}</div></div>`;
 
         }).join(''):'<div style="text-align:center;color:#607066;padding:14px;font-size:.82rem">一致する楽曲がありません。</div>';
 
