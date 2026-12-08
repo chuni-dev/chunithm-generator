@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>CHUNITHM レート対象曲 画像ジェネレーター</title><link href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@700;800;900&family=Oswald:wght@700&display=swap" rel="stylesheet"/><style>:root{--g:#227a4b;--bas:#2ecc71;--adv:#f39c12;--exp:#e74c3c;--mas:#9b59b6;--ult:#1e272e}*{box-sizing:border-box;margin:0;padding:0}body{font:700 1rem/1.5 'M PLUS 1p',sans-serif;background:#f4f7f5;color:#1f2923;padding-bottom:40px;overflow-x:hidden}.hd{background:linear-gradient(135deg,#1b3828,#2b583e);color:#fff;padding:14px 18px;box-shadow:0 2px 8px rgba(0,0,0,.15);position:sticky;top:0;z-index:900}.hd-in,.wrap{max-width:1120px;margin:0 auto}.hd-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.wrap{margin:16px auto;padding:0 12px;display:flex;flex-direction:column;gap:16px}.b-db{padding:3px 8px;border-radius:6px;font-size:.72rem;font-weight:800;background:rgba(255,255,255,.16);color:#ffeaa7}.b-db.ok{background:#27ae60;color:#fff}.b-db.err{background:#c0392b;color:#fff}.b-db.syncing{background:#2980b9;color:#fff}.ham{width:40px;height:36px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;font-size:1.25rem;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center}.drw-bg{position:fixed;inset:0;background:rgba(15,25,19,.55);z-index:1200;display:none}.drw-bg.open{display:block}.drw{position:fixed;top:0;right:0;bottom:0;width:min(480px,95vw);background:#fff;z-index:1201;box-shadow:-6px 0 24px rgba(0,0,0,.22);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .22s}.drw.open{transform:translateX(0)}.drw-hd{background:#1b3828;color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between}.drw-tabs{display:flex;border-bottom:2px solid #e4ede7;background:#f4f8f5;overflow-x:auto}.drw-tab{flex:1;padding:10px 4px;border:none;background:none;font:800 .73rem inherit;color:#4f6357;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}.drw-tab.on{color:#1b3828;border-bottom-color:var(--g);background:#fff}.drw-bd{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px}.pnl{background:#fff;border:1px solid #dce4de;border-radius:12px;padding:16px;box-shadow:0 2px 6px rgba(0,0,0,.04)}.pnl-t{font-size:.98rem;font-weight:800;color:#1b3828;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid #e4ede7;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}.col{display:flex;flex-direction:column;gap:12px}.fg{display:flex;flex-direction:column;gap:6px;position:relative}.lbl{font-size:.82rem;color:#36453c}input[type="text"],input[type="number"],input[type="password"],select,textarea{width:100%;padding:9px 12px;border:1px solid #c5d1c9;border-radius:8px;font:700 .95rem inherit;background:#fff}textarea{font-family:monospace;font-size:.78rem;resize:vertical}input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3px rgba(34,122,75,.15)}.ac{position:absolute;top:100%;left:0;right:0;z-index:999;background:#fff;border:1.5px solid var(--g);border-radius:8px;margin-top:4px;max-height:280px;overflow-y:auto;box-shadow:0 8px 20px rgba(0,0,0,.16);display:none}.ac-i{padding:8px 10px;border-bottom:1px solid #edf2ef;cursor:pointer;display:flex;align-items:center;gap:10px}.ac-i:hover{background:#eef7f1}.ac-th{width:42px;height:42px;border-radius:4px;object-fit:cover;background:#2b2e2c;flex-shrink:0}.ac-tt{font-size:.85rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:5px}.ac-c,.bm{padding:2px 6px;border-radius:4px;color:#fff;font-size:.7rem;font-weight:800;display:inline-block}.ac-c{margin:2px 4px 0 0}.b-new{background:#e67e22;color:#fff;font-size:.65rem;font-weight:900;padding:1px 5px;border-radius:4px;flex-shrink:0}.b-notes{background:#edf2ef;color:#2f4236;border:1px solid #c5d1c9;font:700 .7rem 'Oswald',sans-serif;padding:1px 6px;border-radius:4px;flex-shrink:0;white-space:nowrap}.b-owned{background:#dcfce7;color:#15803d;border:1px solid #86efac;font-size:.63rem;font-weight:900;padding:1px 5px;border-radius:4px;flex-shrink:0}.b-mysc{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex-shrink:0}.b-mysc-top{display:flex;align-items:center;gap:4px;font:700 .8rem 'Oswald',sans-serif;color:#1b3828}.b-rk{padding:0 5px;border-radius:3px;font-size:.68rem;font-weight:900;background:#1e293b;color:#fff}.b-lmp{padding:1px 5px;border-radius:3px;font-size:.65rem;font-weight:900;line-height:1.15;color:#fff;background:#334155}.b-lmp.FC{background:#16a34a;color:#fff}.b-lmp.AJ{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff}.b-lmp.AJC{background:linear-gradient(90deg,#ff4757,#ffa502,#2ed573,#1e90ff);color:#fff}.th-sm{width:52px;height:52px;border-radius:6px;object-fit:cover;border:1px solid #c5d1c9;display:none;background:#2b2e2c}.btns{display:flex;flex-wrap:wrap;gap:6px}.cb{padding:7px 11px;border-radius:7px;border:1.5px solid #cbd6cf;background:#f8faf9;color:#44544a;font-size:.78rem;font-weight:800;cursor:pointer}.cb[data-d="BASIC"].on,.cb[data-ncd="BASIC"].on{background:var(--bas);border-color:var(--bas);color:#fff}.cb[data-d="ADVANCED"].on,.cb[data-ncd="ADVANCED"].on{background:var(--adv);border-color:var(--adv);color:#fff}.cb[data-d="EXPERT"].on,.cb[data-ncd="EXPERT"].on{background:var(--exp);border-color:var(--exp);color:#fff}.cb[data-d="MASTER"].on,.cb[data-ncd="MASTER"].on{background:var(--mas);border-color:var(--mas);color:#fff}.cb[data-d="ULTIMA"].on,.cb[data-ncd="ULTIMA"].on{background:var(--ult);border-color:#ff4757;color:#fff}.cb[data-l].on,.cb[data-sc].on,.cb[data-smode].on,.cb[data-ncf].on,.cb[data-ncg].on,.cb[data-bmm].on,.cb[data-mym].on,.cb[data-ncd="all"].on{background:var(--g);border-color:var(--g);color:#fff}.cb[data-ncg],.cb[data-ncd]{padding:4px 8px;font-size:.72rem}.cb[data-mym]{padding:5px 9px;font-size:.74rem}.cb[data-l="AJ"].on{background:linear-gradient(135deg,#f39c12,#e67e22);border-color:#d35400;color:#fff}.cb[data-l="AJC"].on{background:linear-gradient(135deg,#ff6b81,#f39c12,#2ed573,#1e90ff);border-color:#1e272e;color:#fff}.adj{padding:5px 8px;font-size:.75rem;font-weight:800;border:1px solid #c5d1c9;background:#f1f6f3;color:#26382d;border-radius:6px;cursor:pointer}.adj.pre{background:#eef5ff;border-color:#bcd3f5;color:#1e4b8f}.rng-box{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:#f4f9f6;border:1px solid #d5e6dc;border-radius:8px;padding:7px 9px}.rng-in{width:76px!important;padding:5px 8px!important;font-size:.82rem!important;text-align:center}.rng-q{padding:3px 7px;font-size:.7rem;font-weight:800;border:1px solid #c5d1c9;background:#fff;color:#26382d;border-radius:5px;cursor:pointer}.rng-q:hover{background:#eef7f1;border-color:var(--g)}.ver-prog{background:#1b3828;color:#fff;border-radius:8px;padding:8px 11px;display:flex;flex-direction:column;gap:5px}.ver-prog-top{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;font-weight:800}.ver-prog-num{font:700 .95rem 'Oswald',sans-serif;color:#ffeaa7}.ver-bar-bg{height:7px;background:rgba(255,255,255,.2);border-radius:4px;overflow:hidden}.ver-bar-fg{height:100%;background:#2ecc71;transition:width .25s}.chk{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#f4f9f6;border:1px solid #d5e6dc;border-radius:8px;cursor:pointer;font-size:.85rem}.chk input{width:17px;height:17px;accent-color:var(--g)}.cbox{display:flex;align-items:center;justify-content:space-between;background:#1e2d24;color:#fff;padding:10px 14px;border-radius:8px;margin-top:4px}.cval{font:700 1.35rem 'Oswald',sans-serif;color:#ffeaa7}.bp{width:100%;padding:12px;background:var(--g);color:#fff;border:none;border-radius:9px;font-size:.98rem;font-weight:800;cursor:pointer;text-align:center}.bp:disabled{opacity:.55;cursor:not-allowed}.bs,.bw,.bd,.bi{padding:7px 12px;border-radius:7px;font-size:.78rem;cursor:pointer}.bs{background:#fff;color:#2d4236;border:1px solid #c2d1c8}.bs:disabled{opacity:.45;cursor:not-allowed}.bw{background:#fff8eb;color:#b45309;border:1px solid #fcd34d;font-weight:800}.bi{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;font-weight:800}.bd{background:#fff5f5;color:#c0392b;border:1px solid #f5c6cb}.bpng{background:#237a4b;color:#fff;border:none;border-radius:10px;padding:13px 32px;font-size:1.05rem;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(35,122,75,.3)}.bpng:disabled{opacity:.6;cursor:not-allowed}#mod,#myMod{display:none;margin-top:10px;padding:12px;background:#eef6f1;border:2px solid #237a4b;border-radius:10px;text-align:center;width:100%}#mod img,#myMod img{max-width:100%;border:1px solid #ccc;border-radius:6px;margin-top:8px}.fit{width:100%;overflow:hidden;display:flex;justify-content:center;align-items:flex-start}#cap{width:920px;min-width:920px;padding:20px 22px 18px;color:#203122;background:#e4f1d8 repeating-linear-gradient(-45deg,rgba(255,255,255,.42) 0,rgba(255,255,255,.42) 18px,rgba(198,226,174,.35) 18px,rgba(198,226,174,.35) 36px);border:1px solid #c3d9b4;transform-origin:top left}.ihd{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:12px}.ittl{font-size:25px;font-weight:900;color:#227a43;line-height:1.15;display:flex;align-items:baseline;gap:10px}.ipb{background:rgba(255,255,255,.65);border-radius:6px;padding:7px 14px;font-size:18px;font-weight:800;color:#3a4a3d;text-align:center;min-height:40px;display:flex;align-items:center;justify-content:center}.irb{background:rgba(255,255,255,.85);border-radius:6px;padding:6px 16px;display:flex;align-items:center;justify-content:center;min-height:50px}.irv{font:700 36px/1 'Oswald',sans-serif;letter-spacing:.02em}.rg{color:#16a34a}.ro{color:#ea580c}.rr{color:#dc2626}.rp{color:#7e22ce}.rb{color:#a16207}.rs{color:#64748b}.rgd{color:#ca8a04}.rpl{color:#6366f1}.isub{background:rgba(255,255,255,.55);border-radius:5px;padding:4px 12px;text-align:center;font-size:12.5px;font-weight:800;color:#2c3a2e}.isub span{font:700 13.5px 'Oswald',sans-serif;margin:0 12px 0 3px}.sttl{font-size:18px;font-weight:900;color:#222823;margin:10px 0 6px}.tgrd{background:#7c7e7c;border-radius:4px;padding:8px;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;min-height:80px}.emp{grid-column:1/-1;color:#e6eae6;font-size:13px;text-align:center;padding:24px 0}.tl{background:linear-gradient(180deg,#989a98,#7d7f7d);border:1px solid #636563;border-radius:4px;padding:4px 5px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}.tl-t{display:flex;gap:4px;height:86px}.tl-s{width:52px;flex-shrink:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center}.tl-r{font:700 14px/1 'Oswald',sans-serif;color:#fff}.tl-l{font-size:8.5px;font-weight:800;color:#e2e6e2;display:block;line-height:1.05}.tl-n{font:700 13.5px/1.05 'Oswald',sans-serif;color:#fff}.tl-j{flex:1;position:relative;border-radius:3px;overflow:hidden;background:#2b2e2c;border:1px solid rgba(0,0,0,.35)}.tl-j img{width:100%;height:100%;object-fit:cover;display:block}.tl-p{width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:4px;text-align:center;font-size:10px;font-weight:800;color:#fff;line-height:1.2;word-break:break-all}.tl-d{position:absolute;top:3px;right:3px;width:15px;height:15px;border-radius:3px;transform:rotate(45deg);border:1.5px solid #fff;display:flex;align-items:center;justify-content:center}.tl-d span{transform:rotate(-45deg);font-size:8px;font-weight:900;color:#fff;line-height:1}.bg-BASIC{background:var(--bas)}.bg-ADVANCED{background:var(--adv)}.bg-EXPERT{background:var(--exp)}.bg-MASTER{background:var(--mas)}.bg-ULTIMA{background:#111;border-color:#ff4757}.tl-mp{position:absolute;bottom:17px;right:2px;padding:1px 4px;border-radius:2px;font-size:8.5px;font-weight:900;line-height:1.1;color:#fff;background:rgba(15,18,16,.88);border:1px solid rgba(255,255,255,.55)}.mp-FC{color:#7bed9f;border-color:#7bed9f}.mp-AJ{color:#ffd32a;border-color:#ffd32a}.mp-AJC{background:linear-gradient(90deg,#ff4757,#ffa502,#2ed573,#1e90ff);color:#fff;border-color:#fff}.tl-sb{position:absolute;bottom:0;left:0;right:0;height:16px;background:rgba(10,12,11,.9);display:flex;align-items:center;justify-content:space-between;padding:0 4px;font:700 11px 'Oswald',sans-serif}.tl-tt{margin-top:3px;font-size:11px;font-weight:800;color:#fff;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.65)}.tbl{width:100%;border-collapse:collapse;font-size:.84rem}.tbl th{text-align:left;padding:8px 10px;background:#eef4f0;color:#2f4236;font-weight:800;border-bottom:2px solid #d5e2da}.tbl td{padding:8px 10px;border-bottom:1px solid #e6eee9}.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px}.stat-card{background:#f7faf8;border:1px solid #d6e4dc;border-radius:9px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}.stat-top{display:flex;justify-content:space-between;align-items:baseline}.stat-c{font:700 1.2rem 'Oswald',sans-serif;color:#1b3828}.stat-n{font-size:.73rem;font-weight:800;color:#52665a;background:#e4ede8;padding:1px 7px;border-radius:10px}.stat-sc{font:700 1.08rem 'Oswald',sans-serif;color:#1f2923}.stat-sub{font-size:.72rem;color:#4f6357;display:flex;justify-content:space-between}.nc-grp{border:1px solid #d6e4dc;border-radius:9px;overflow:hidden;background:#fff}.nc-hd{background:#1b3828;color:#fff;padding:5px 10px;display:flex;justify-content:space-between;align-items:center;font:700 1rem 'Oswald',sans-serif}.nc-hd span{font:700 .72rem 'M PLUS 1p',sans-serif;color:#bce3cc}.nc-sec{background:#e8f2ec;color:#1b3828;font-size:.74rem;font-weight:900;padding:5px 10px;border-top:1px solid #d6e4dc;border-bottom:1px solid #d6e4dc}.nc-it{display:flex;align-items:center;gap:8px;padding:6px 9px;border-bottom:1px solid #edf2ef;cursor:pointer}.nc-it:last-child{border-bottom:none}.nc-it:hover{background:#eef7f1}.nc-it.owned{background:#f5fbf7}.nc-th{width:34px;height:34px;border-radius:4px;object-fit:cover;background:#2b2e2c;flex-shrink:0}.nc-tt{font-size:.8rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}.nc-sub{font-size:.68rem;color:#354a3e;font-weight:700;line-height:1.35;margin-top:1px}.gf-frame{width:100%;height:500px;border:1px solid #d5e6dc;border-radius:10px;background:#f8faf9}.cloud-box{background:#f3f9f5;border:1px solid #cfe3d7;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px}.msg-box{font-size:.8rem;font-weight:800;padding:8px 10px;border-radius:7px;display:none;line-height:1.45}.msg-ok{background:#d4edda;color:#155724;border:1px solid #c3e6cb;display:block}.msg-err{background:#f8d7da;color:#721c24;border:1px solid #f5c6cb;display:block}.warn-note{font-size:.75rem;color:#991b1b;background:#fef2f2;border:1px solid #fecaca;padding:8px 10px;border-radius:7px;line-height:1.45}.step-box{background:#f8fafc;border:1px solid #cbd5e1;border-radius:9px;padding:11px;display:flex;flex-direction:column;gap:8px}.step-badge{display:inline-block;background:#1e293b;color:#38bdf8;font-size:.7rem;font-weight:900;padding:2px 7px;border-radius:4px;margin-right:5px}.tbl-ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;background:#f4f9f6;padding:8px 10px;border-radius:8px;border:1px solid #d5e6dc}</style></head><body><header class="hd"><div class="hd-in"><div><div style="font-size:1.1rem;font-weight:800">CHUNITHM レート対象曲 手動入力式画像ジェネレーター</div><div style="font-size:.76rem;color:#bce3cc">BEST枠（上位30曲）＋ NEW枠（上位20曲） 自動集計・JPEG出力</div></div><div class="btns" style="align-items:center"><span class="b-db" id="dbB">楽曲DB読込中...</span><span class="b-db" id="authBadge" style="cursor:pointer">未ログイン</span><button type="button" class="bi" id="bOpenNet" style="font-weight:900">🌐 NET連携</button><button type="button" class="bs" id="uTop" disabled>↩ 元に戻す</button><button type="button" class="bs" id="bExp">JSON保存</button><button type="button" class="bs" id="bImp">JSON読込</button><input type="file" id="jFile" accept=".json" hidden/><button type="button" class="ham" id="bMenu" aria-label="メニューを開く">☰</button></div></div></header><div class="drw-bg" id="drwBg"></div><aside class="drw" id="drw"><div class="drw-hd"><strong style="font-size:.98rem">メニュー</strong><button type="button" class="bs" id="bClsDrw" style="padding:4px 10px">✕ 閉じる</button></div><div class="drw-tabs"><button type="button" class="drw-tab on" data-tab="net">🌐 NET連携</button><button type="button" class="drw-tab" data-tab="stat">📊 定数別統計</button><button type="button" class="drw-tab" data-tab="newc">📋 全譜面定数表</button><button type="button" class="drw-tab" data-tab="sync">🔑 クラウド同期</button><button type="button" class="drw-tab" data-tab="opin">📮 意見箱</button></div><div class="drw-bd"><div id="tabNet" class="col" style="gap:10px"><div style="font-size:.79rem;color:#1e3a2f;background:#eef7f1;border:1px solid #cce3d4;padding:10px 11px;border-radius:8px;line-height:1.5">CHUNITHM-NET（無料会員OK）からマイレコード（スコア・FC/AJランプ）を取得して一括反映できます。</div><div class="step-box"><div style="font-size:.82rem;font-weight:900;color:#0f172a"><span class="step-badge">STEP 1</span>取得モードを選んでブックマークレットをコピー</div><div class="btns" id="bmModeGrp"><button type="button" class="cb on" data-bmm="hist">⚡ プレイ履歴のみ (直近50件・約1秒)</button><button type="button" class="cb" data-bmm="rank">📚 楽曲別ランキング (全曲一括)</button></div><div id="bmModeDesc" style="font-size:.74rem;color:#1d4ed8;line-height:1.45">CHUNITHM-NETの「レコード ＞ プレイ履歴」から直近50件のスコア・FC/AJランプを一瞬で取得します（自己ベストより高い記録のみ自動反映）。</div><textarea id="bmCode" rows="3" readonly onclick="this.select()"></textarea><button type="button" class="bi" id="bCopyBm" style="width:100%;padding:9px;font-size:.84rem">📋 ブックマークレットをコピー</button><div id="bmCopyMsg" class="msg-box"></div></div><div class="step-box"><div style="font-size:.82rem;font-weight:900;color:#0f172a"><span class="step-badge">STEP 2</span>CHUNITHM-NETでデータ取得</div><div id="bmStep2Txt" style="font-size:.74rem;color:#475569;line-height:1.5">1. CHUNITHM-NETにログインし、<b>レコード ＞ プレイ履歴</b>（またはTOPページ）を開く<br>2. 登録したブックマークレットを実行する<br>3. コピー完了のアラートが出たら下のSTEP3へ貼り付ける</div><a id="netOpenLink" class="bs" href="https://new.chunithm-net.com/chuni-mobile/html/mobile/record/playlog" target="_blank" rel="noopener noreferrer" style="text-align:center;text-decoration:none;font-weight:800;color:#1d4ed8">CHUNITHM-NET プレイ履歴を開く ↗</a></div><div class="step-box"><div style="font-size:.82rem;font-weight:900;color:#0f172a"><span class="step-badge">STEP 3</span>取得データを貼り付けて一括反映</div><textarea id="inNetJson" rows="4" placeholder='ここにコピーしたデータ（[{"title":"...","diff":"MASTER","score":1005998,"lamp":"AJ"},...]）を貼り付け'></textarea><label class="chk" style="font-size:.76rem;padding:6px 8px"><input type="checkbox" id="cNetForce"/><span>既存スコアより低い場合でも上書きする（通常は高い方のみ残します）</span></label><button type="button" class="bp" id="bImportNet" style="font-size:.9rem;padding:11px">⚡ 一括取り込みを実行する</button><div id="netImpMsg" class="msg-box"></div></div></div><div id="tabStat" style="display:none;flex-direction:column;gap:10px"><div class="btns" id="statMode"><button type="button" class="cb on" data-smode="mine">あなたの統計</button><button type="button" class="cb" data-smode="global">みんなの全体統計</button></div><div id="mineStatCtrl" class="col" style="gap:8px"><div style="font-size:.78rem;color:#52665a" id="statMeta">集計対象：対象枠（BEST30＋NEW20）</div><div class="btns" id="statScope"><button type="button" class="cb on" data-sc="top">対象枠のみ（BEST30＋NEW20）</button><button type="button" class="cb" data-sc="all">登録済み全曲</button></div></div><div id="globalStatCtrl" style="display:none;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:.78rem;color:#52665a" id="globalMeta">クラウド登録ユーザーの平均スコア</span><button type="button" class="bs" id="bReloadStats" style="padding:4px 9px;font-size:.74rem">🔄 再読込</button></div></div><div class="stat-grid" id="statGrid"></div><div class="nc-grp" id="recBox"><div class="nc-hd"><div>🎯 おすすめ譜面（ID登録者限定）</div><button type="button" class="bs" id="bRefRec" style="padding:2px 8px;font-size:.7rem">🔄 未プレイ入替</button></div><div style="padding:6px 10px;font-size:.74rem;color:#36453c;background:#f4f9f6;border-bottom:1px solid #d6e4dc" id="recMeta"></div><div id="recList"></div></div></div><div id="tabNewc" style="display:none;flex-direction:column;gap:8px"><div class="btns" id="newcFilter"><button type="button" class="cb on" data-ncf="all">全譜面定数表</button><button type="button" class="cb" data-ncf="new">新曲枠のみ</button><button type="button" class="cb" data-ncf="mine">My定数表</button></div><div class="btns" id="newcDiff" style="gap:4px"><button type="button" class="cb on" data-ncd="all">全難易度</button><button type="button" class="cb" data-ncd="ULTIMA">ULT</button><button type="button" class="cb" data-ncd="MASTER">MAS</button><button type="button" class="cb" data-ncd="EXPERT">EXP</button><button type="button" class="cb" data-ncd="ADVANCED">ADV</button><button type="button" class="cb" data-ncd="BASIC">BAS</button></div><div id="verSelWrap" style="display:flex;gap:6px;align-items:center"><select id="selNcVer" style="font-size:.8rem;padding:6px 9px"><option value="all">全バージョン</option></select></div><div class="ver-prog" id="verProg"><div class="ver-prog-top"><span id="verProgLbl">登録進捗（全バージョン）</span><span class="ver-prog-num" id="verProgNum">0 / 0 曲 (0.0%)</span></div><div class="ver-bar-bg"><div class="ver-bar-fg" id="verProgBar" style="width:0%"></div></div></div><div id="myBar" style="display:none;flex-direction:column;gap:7px;background:#eef7f1;border:1.5px solid #b4d4c0;border-radius:8px;padding:8px 10px"><div class="btns" id="myModeGrp" style="gap:5px"><button type="button" class="cb on" data-mym="played">✅ プレイ済み譜面を表示</button><button type="button" class="cb" data-mym="unplayed">⬜ 未プレイ楽曲のみ表示</button></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span id="mySumTxt" style="font-size:.76rem;color:#1b3828;font-weight:800">My定数表</span><button type="button" class="bp" id="bMyJpeg" style="width:auto;padding:6px 12px;font-size:.78rem">📷 My定数表をJPEG保存</button></div><div id="myMod"><div style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:.8rem;color:#1b3828">My定数表を生成しました（長押し・右クリックで保存可）</strong><button type="button" class="bs" id="bClsMyM" style="padding:3px 8px;font-size:.72rem">閉じる</button></div><img id="iMyPrv" src="" alt=""/></div></div><div class="btns" id="newcGenre" style="gap:4px"></div><label class="chk" id="unregWrap" style="font-size:.75rem;padding:5px 9px"><input type="checkbox" id="cOnlyUnreg"/><span>未登録の楽曲のみ表示する（未埋め確認用）</span></label><div class="rng-box"><span style="font-size:.74rem;font-weight:800;color:#2f4236">定数範囲:</span><input type="number" id="inNcMin" class="rng-in" step="0.1" min="1" max="16" placeholder="下限"/><span style="font-size:.8rem;color:#52665a">〜</span><input type="number" id="inNcMax" class="rng-in" step="0.1" min="1" max="16" placeholder="上限"/><div class="btns" style="gap:4px;margin-left:auto"><button type="button" class="rng-q" data-rmin="15.0" data-rmax="15.0">15.0</button><button type="button" class="rng-q" data-rmin="15.0" data-rmax="15.3">15.0-15.3</button><button type="button" class="rng-q" data-rmin="14.7" data-rmax="14.9">14+</button><button type="button" class="rng-q" data-rmin="14.0" data-rmax="14.6">14</button><button type="button" class="rng-q" id="bClrRng" style="color:#c0392b;border-color:#f5c6cb">クリア</button></div></div><input type="text" id="inNewcQ" placeholder="曲名 または 定数 (例: 15.0 / Garakuta) で検索" style="font-size:.84rem;padding:8px 10px"/><div style="font-size:.75rem;color:#52665a" id="newcMeta">タップで登録フォームへ入力</div><div id="newcList" class="col" style="gap:10px"></div></div><div id="tabSync" style="display:none;flex-direction:column;gap:10px"><div style="font-size:.78rem;color:#1e3a2f;background:#eef7f1;border:1px solid #cce3d4;padding:9px 11px;border-radius:8px;line-height:1.45">引き継ぎIDと暗証番号（PIN）を設定すると、データをクラウドに保存し別端末から復元できます。<br><b>✨ 自動保存対応：</b>ログイン中は、譜面の登録・編集・削除やNET連携を行うと自動でクラウドへ同期されます。</div><div class="warn-note">⚠️ <b>重要：</b>自動再発行機能はありません。IDとPINを忘れるとクラウド上のデータを復元できなくなるため、必ずスクリーンショットやメモ等で控えてください。（どうしても忘れた場合は「意見箱」からIDとプレイヤー名をご連絡ください）</div><div class="cloud-box"><div class="fg"><label class="lbl">引き継ぎID（半角英数字・大文字小文字区別なし）</label><div style="display:flex;gap:6px"><input type="text" id="inSyncId" placeholder="例: CHUNI1234" maxlength="20" style="text-transform:uppercase"/><button type="button" class="bs" id="bGenId" style="white-space:nowrap">自動発行</button></div></div><div class="fg"><label class="lbl">暗証番号（PIN・4桁以上の数字など）</label><div style="display:flex;gap:6px"><input type="password" id="inSyncPin" placeholder="例: 1234" maxlength="20"/><button type="button" class="bs" id="bTogPin" style="white-space:nowrap">👁 表示</button></div></div><label class="chk" style="font-size:.78rem;padding:6px 8px"><input type="checkbox" id="cAutoSync" checked/><span>ログイン中は変更時に自動でクラウドへ保存する</span></label><div id="syncMsg" class="msg-box"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px"><button type="button" class="bp" id="bCloudSave" style="font-size:.86rem;padding:10px">☁ クラウドへ保存</button><button type="button" class="bi" id="bCloudLoad" style="font-size:.86rem;padding:10px">📥 クラウドから読込</button></div><div id="syncStatusText" style="font-size:.75rem;color:#4f6357;text-align:center"></div></div><button type="button" class="bd" id="bLogout" style="display:none;width:100%">ログアウト（この端末のID記憶を解除）</button></div><div id="tabOpin" style="display:none;flex-direction:column;gap:10px"><div style="font-size:.8rem;color:#36453c;background:#f2f8f4;border:1px solid #d5e6dc;padding:9px 11px;border-radius:8px">機能追加のリクエスト・定数修正要望・不具合報告はこちらから送信できます。</div><iframe class="gf-frame" src="https://docs.google.com/forms/d/e/1FAIpQLSekhjaOsxZfqBYXhSwN-nE8LscsGbMgP1K3d6wsG1hQpk66Wg/viewform?embedded=true" loading="lazy">読み込んでいます…</iframe><a class="bs" href="https://docs.google.com/forms/d/e/1FAIpQLSekhjaOsxZfqBYXhSwN-nE8LscsGbMgP1K3d6wsG1hQpk66Wg/viewform?usp=header" target="_blank" rel="noopener noreferrer" style="text-align:center;text-decoration:none">別タブでGoogleフォームを開く ↗</a></div></div></aside><main class="wrap"><section class="pnl"><div class="pnl-t"><span id="fTtl">譜面を登録・更新</span><button type="button" class="bs" id="bRst" style="display:none">新規登録に戻す</button></div><div class="grid"><div class="col"><div class="fg"><label class="lbl">楽曲名（文字入力で候補から定数・新曲枠・ジャケット自動入力） *</label><input type="text" id="inT" autocomplete="off" placeholder="例: Titania / 混沌を越えし / 祈"/><div class="ac" id="ac"></div></div><div class="fg"><label class="lbl">難易度</label><div class="btns" id="dGrp"></div></div><div class="fg"><label class="lbl">譜面定数 (1.0 〜 16.0)</label><div style="display:flex;gap:6px"><input type="number" id="inC" step="0.1" min="1" max="16" value="14.5"/><button type="button" class="adj" data-cd="-0.1">-0.1</button><button type="button" class="adj" data-cd="0.1">+0.1</button></div></div><label class="chk"><input type="checkbox" id="inN"/><span>新曲枠（NEW枠）の対象にする（※BEST枠には入りません）</span></label></div><div class="col"><div class="fg"><label class="lbl">スコア (0 〜 1,010,000)</label><input type="number" id="inS" min="0" max="1010000" value="1007500"/><div class="btns" id="sAdj" style="gap:5px"></div><div class="btns" id="sPre" style="gap:5px"></div></div><div class="fg"><label class="lbl">ランプ</label><div class="btns" id="lGrp"></div></div><div class="fg"><label class="lbl">ジャケット画像（候補選択で自動設定／手動変更も可）</label><div style="display:flex;align-items:center;gap:10px"><img id="jTh" class="th-sm" src="" alt=""/><input type="file" id="inJ" accept="image/*" style="font-size:.8rem"/><button type="button" class="bs" id="bClrJ">クリア</button></div></div></div></div><div class="col" style="margin-top:14px"><div class="cbox"><div><div style="font-size:.78rem;color:#a9c7b5">単曲レート / ランク</div><div style="font-size:.75rem;color:#cde3d6" id="lHnt"></div></div><div class="cval" id="lRt"></div></div><button type="button" class="bp" id="bSav">この譜面を登録する</button></div></section><section class="pnl"><div class="pnl-t"><span>画像設定・JPEG出力</span></div><div class="grid" style="align-items:end"><div class="fg"><label class="lbl">PLAYER NAME</label><input type="text" id="inP" placeholder="未設定" maxlength="20"/></div><div class="fg"><label class="lbl">クレジット表記（右上 by ○○）</label><input type="text" id="inCr" value="CHUNITHM" maxlength="20"/></div><label class="chk"><input type="checkbox" id="cLmp" checked/><span>ジャケットにFC/AJランプを表示</span></label></div><div style="margin-top:18px;display:flex;flex-direction:column;align-items:center;gap:10px"><button type="button" class="bpng" id="bPng">選択した画像をJPEGで保存</button><div id="mod"><div style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:.88rem;color:#1b3828">画像を生成しました（長押しまたは右クリックで保存できます）</strong><button type="button" class="bs" id="bClsM">閉じる</button></div><img id="iPrv" src="" alt=""/></div></div></section><div class="fit" id="fit"><div id="sBox" style="position:relative"><div id="cap"><div class="ihd"><div style="flex:1;display:flex;flex-direction:column;gap:6px"><div class="ittl">ベスト枠・新曲枠対象楽曲 <span style="font-size:16px;font-weight:800;color:#2e8b52" id="vCr">by CHUNITHM</span></div><div style="font-size:12px;font-weight:800;color:#4f6353">PLAYER NAME</div><div class="ipb" id="vP">未設定</div></div><div style="width:470px;display:flex;flex-direction:column;gap:4px"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#4f6353"><span>RATING</span><span style="font:700 13px 'Oswald',sans-serif" id="vTm"></span></div><div class="irb"><div class="irv rg" id="vTot">0.000</div></div><div class="isub">BEST<span id="vB">0.000</span>NEW<span id="vN">0.000</span>MAX<span id="vM">0.000</span></div></div></div><div class="sttl">BEST枠（上位30曲）</div><div class="tgrd" id="gB"></div><div class="sttl">NEW枠（上位20曲）</div><div class="tgrd" id="gN"></div><div style="margin-top:14px;text-align:center;font-size:10.5px;color:#465749">※掲載されている楽曲ジャケット画像等の著作権・各種権利は、各権利者に帰属します。本ツールは非公式のファン制作物です。</div></div></div></div><section class="pnl"><div class="pnl-t"><span>登録済みの譜面（<span id="rCnt">0</span>件中 <span id="rShowCnt">0</span>件表示）</span><div class="btns"><button type="button" class="bs" id="uBtn" disabled>↩ 元に戻す</button><button type="button" class="bi" id="bSync">登録曲の定数を最新DBで更新</button><button type="button" class="bw" id="bN2B">新曲枠 → ベスト枠へ移行</button><button type="button" class="bd" id="bClr">すべて削除</button></div></div><div class="tbl-ctrl"><input type="text" id="inTblQ" placeholder="登録済み楽曲を検索（曲名）" style="flex:1;min-width:180px;padding:6px 10px;font-size:.82rem"/><select id="selTblDiff" style="width:auto;padding:6px 10px;font-size:.82rem"><option value="all">全難易度</option><option value="ULTIMA">ULTIMA</option><option value="MASTER">MASTER</option><option value="EXPERT">EXPERT</option><option value="ADVANCED">ADVANCED</option><option value="BASIC">BASIC</option></select><span style="font-size:.74rem;color:#52665a">※軽量化のため上位100譜面まで表示（全データは内部DBに保存済）</span></div><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>枠</th><th>楽曲名</th><th>難易度</th><th>定数</th><th>スコア</th><th>ランプ</th><th>単曲レート</th><th>操作</th></tr></thead><tbody id="rBd"></tbody></table></div><div id="tblMoreWrap" style="margin-top:10px;text-align:center;display:none"><button type="button" class="bs" id="bTblMore" style="width:100%;padding:9px;font-weight:800">さらに100譜面を表示する</button></div></section></main><script>
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>CHUNITHM レート対象曲 画像ジェネレーター</title><link href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@700;800;900&family=Oswald:wght@700&display=swap" rel="stylesheet"/><style>:root{--g:#227a4b;--bas:#2ecc71;--adv:#f39c12;--exp:#e74c3c;--mas:#9b59b6;--ult:#1e272e}*{box-sizing:border-box;margin:0;padding:0}body{font:700 1rem/1.5 'M PLUS 1p',sans-serif;background:#f4f7f5;color:#1f2923;padding-bottom:40px;overflow-x:hidden}.hd{background:linear-gradient(135deg,#1b3828,#2b583e);color:#fff;padding:14px 18px;box-shadow:0 2px 8px rgba(0,0,0,.15);position:sticky;top:0;z-index:900}.hd-in,.wrap{max-width:1120px;margin:0 auto}.hd-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.wrap{margin:16px auto;padding:0 12px;display:flex;flex-direction:column;gap:16px}.b-db{padding:3px 8px;border-radius:6px;font-size:.72rem;font-weight:800;background:rgba(255,255,255,.16);color:#ffeaa7}.b-db.ok{background:#27ae60;color:#fff}.b-db.err{background:#c0392b;color:#fff}.b-db.syncing{background:#2980b9;color:#fff}.ham{width:40px;height:36px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;font-size:1.25rem;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center}.drw-bg{position:fixed;inset:0;background:rgba(15,25,19,.55);z-index:1200;display:none}.drw-bg.open{display:block}.drw{position:fixed;top:0;right:0;bottom:0;width:min(520px,96vw);background:#fff;z-index:1201;box-shadow:-6px 0 24px rgba(0,0,0,.22);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .22s}.drw.open{transform:translateX(0)}.drw-hd{background:#1b3828;color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between}.drw-tabs{display:flex;border-bottom:2px solid #e4ede7;background:#f4f8f5;overflow-x:auto}.drw-tab{flex:1;padding:10px 4px;border:none;background:none;font:800 .73rem inherit;color:#4f6357;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}.drw-tab.on{color:#1b3828;border-bottom-color:var(--g);background:#fff}.drw-bd{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px}.pnl{background:#fff;border:1px solid #dce4de;border-radius:12px;padding:16px;box-shadow:0 2px 6px rgba(0,0,0,.04)}.pnl-t{font-size:.98rem;font-weight:800;color:#1b3828;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid #e4ede7;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}.col{display:flex;flex-direction:column;gap:12px}.fg{display:flex;flex-direction:column;gap:6px;position:relative}.lbl{font-size:.82rem;color:#36453c}input[type="text"],input[type="number"],input[type="password"],select,textarea{width:100%;padding:9px 12px;border:1px solid #c5d1c9;border-radius:8px;font:700 .95rem inherit;background:#fff}textarea{font-family:monospace;font-size:.78rem;resize:vertical}input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3px rgba(34,122,75,.15)}.ac{position:absolute;top:100%;left:0;right:0;z-index:999;background:#fff;border:1.5px solid var(--g);border-radius:8px;margin-top:4px;max-height:280px;overflow-y:auto;box-shadow:0 8px 20px rgba(0,0,0,.16);display:none}.ac-i{padding:8px 10px;border-bottom:1px solid #edf2ef;cursor:pointer;display:flex;align-items:center;gap:10px}.ac-i:hover{background:#eef7f1}.ac-th{width:42px;height:42px;border-radius:4px;object-fit:cover;background:#2b2e2c;flex-shrink:0}.ac-tt{font-size:.85rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:5px}.ac-c,.bm{padding:2px 6px;border-radius:4px;color:#fff;font-size:.7rem;font-weight:800;display:inline-block}.ac-c{margin:2px 4px 0 0}.b-new{background:#e67e22;color:#fff;font-size:.65rem;font-weight:900;padding:1px 5px;border-radius:4px;flex-shrink:0}.b-notes{background:#edf2ef;color:#2f4236;border:1px solid #c5d1c9;font:700 .7rem 'Oswald',sans-serif;padding:1px 6px;border-radius:4px;flex-shrink:0;white-space:nowrap}.b-owned{background:#dcfce7;color:#15803d;border:1px solid #86efac;font-size:.63rem;font-weight:900;padding:1px 5px;border-radius:4px;flex-shrink:0}.b-mysc{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex-shrink:0}.b-mysc-top{display:flex;align-items:center;gap:4px;font:700 .8rem 'Oswald',sans-serif;color:#1b3828}.b-rk{padding:0 5px;border-radius:3px;font-size:.68rem;font-weight:900;background:#1e293b;color:#fff}.b-lmp{padding:1px 5px;border-radius:3px;font-size:.65rem;font-weight:900;line-height:1.15;color:#fff;background:#334155}.b-lmp.FC{background:#16a34a;color:#fff}.b-lmp.AJ{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff}.b-lmp.AJC{background:linear-gradient(90deg,#ff4757,#ffa502,#2ed573,#1e90ff);color:#fff}.th-sm{width:52px;height:52px;border-radius:6px;object-fit:cover;border:1px solid #c5d1c9;display:none;background:#2b2e2c}.btns{display:flex;flex-wrap:wrap;gap:6px}.cb{padding:7px 11px;border-radius:7px;border:1.5px solid #cbd6cf;background:#f8faf9;color:#44544a;font-size:.78rem;font-weight:800;cursor:pointer}.cb[data-d="BASIC"].on,.cb[data-ncd="BASIC"].on{background:var(--bas);border-color:var(--bas);color:#fff}.cb[data-d="ADVANCED"].on,.cb[data-ncd="ADVANCED"].on{background:var(--adv);border-color:var(--adv);color:#fff}.cb[data-d="EXPERT"].on,.cb[data-ncd="EXPERT"].on{background:var(--exp);border-color:var(--exp);color:#fff}.cb[data-d="MASTER"].on,.cb[data-ncd="MASTER"].on{background:var(--mas);border-color:var(--mas);color:#fff}.cb[data-d="ULTIMA"].on,.cb[data-ncd="ULTIMA"].on{background:var(--ult);border-color:#ff4757;color:#fff}.cb[data-l].on,.cb[data-sc].on,.cb[data-smode].on,.cb[data-gsub].on,.cb[data-ncf].on,.cb[data-ncg].on,.cb[data-bmm].on,.cb[data-mym].on,.cb[data-ncd="all"].on{background:var(--g);border-color:var(--g);color:#fff}.cb[data-ncg],.cb[data-ncd]{padding:4px 8px;font-size:.72rem}.cb[data-mym],.cb[data-gsub]{padding:5px 9px;font-size:.74rem}.cb[data-l="AJ"].on{background:linear-gradient(135deg,#f39c12,#e67e22);border-color:#d35400;color:#fff}.cb[data-l="AJC"].on{background:linear-gradient(135deg,#ff6b81,#f39c12,#2ed573,#1e90ff);border-color:#1e272e;color:#fff}.adj{padding:5px 8px;font-size:.75rem;font-weight:800;border:1px solid #c5d1c9;background:#f1f6f3;color:#26382d;border-radius:6px;cursor:pointer}.adj.pre{background:#eef5ff;border-color:#bcd3f5;color:#1e4b8f}.rng-box{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:#f4f9f6;border:1px solid #d5e6dc;border-radius:8px;padding:7px 9px}.rng-in{width:76px!important;padding:5px 8px!important;font-size:.82rem!important;text-align:center}.rng-q{padding:3px 7px;font-size:.7rem;font-weight:800;border:1px solid #c5d1c9;background:#fff;color:#26382d;border-radius:5px;cursor:pointer}.rng-q:hover{background:#eef7f1;border-color:var(--g)}.ver-prog{background:#1b3828;color:#fff;border-radius:8px;padding:8px 11px;display:flex;flex-direction:column;gap:5px}.ver-prog-top{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;font-weight:800}.ver-prog-num{font:700 .95rem 'Oswald',sans-serif;color:#ffeaa7}.ver-bar-bg{height:7px;background:rgba(255,255,255,.2);border-radius:4px;overflow:hidden}.ver-bar-fg{height:100%;background:#2ecc71;transition:width .25s}.chk{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#f4f9f6;border:1px solid #d5e6dc;border-radius:8px;cursor:pointer;font-size:.85rem}.chk input{width:17px;height:17px;accent-color:var(--g)}.cbox{display:flex;align-items:center;justify-content:space-between;background:#1e2d24;color:#fff;padding:10px 14px;border-radius:8px;margin-top:4px}.cval{font:700 1.35rem 'Oswald',sans-serif;color:#ffeaa7}.bp{width:100%;padding:12px;background:var(--g);color:#fff;border:none;border-radius:9px;font-size:.98rem;font-weight:800;cursor:pointer;text-align:center}.bp:disabled{opacity:.55;cursor:not-allowed}.bs,.bw,.bd,.bi{padding:7px 12px;border-radius:7px;font-size:.78rem;cursor:pointer}.bs{background:#fff;color:#2d4236;border:1px solid #c2d1c8}.bs:disabled{opacity:.45;cursor:not-allowed}.bw{background:#fff8eb;color:#b45309;border:1px solid #fcd34d;font-weight:800}.bi{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;font-weight:800}.bd{background:#fff5f5;color:#c0392b;border:1px solid #f5c6cb}.bpng{background:#237a4b;color:#fff;border:none;border-radius:10px;padding:13px 32px;font-size:1.05rem;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(35,122,75,.3)}.bpng:disabled{opacity:.6;cursor:not-allowed}#mod,#myMod{display:none;margin-top:10px;padding:12px;background:#eef6f1;border:2px solid #237a4b;border-radius:10px;text-align:center;width:100%}#mod img,#myMod img{max-width:100%;border:1px solid #ccc;border-radius:6px;margin-top:8px}.fit{width:100%;overflow:hidden;display:flex;justify-content:center;align-items:flex-start}#cap{width:920px;min-width:920px;padding:20px 22px 18px;color:#203122;background:#e4f1d8 repeating-linear-gradient(-45deg,rgba(255,255,255,.42) 0,rgba(255,255,255,.42) 18px,rgba(198,226,174,.35) 18px,rgba(198,226,174,.35) 36px);border:1px solid #c3d9b4;transform-origin:top left}.ihd{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:12px}.ittl{font-size:25px;font-weight:900;color:#227a43;line-height:1.15;display:flex;align-items:baseline;gap:10px}.ipb{background:rgba(255,255,255,.65);border-radius:6px;padding:7px 14px;font-size:18px;font-weight:800;color:#3a4a3d;text-align:center;min-height:40px;display:flex;align-items:center;justify-content:center}.irb{background:rgba(255,255,255,.85);border-radius:6px;padding:6px 16px;display:flex;align-items:center;justify-content:center;min-height:50px}.irv{font:700 36px/1 'Oswald',sans-serif;letter-spacing:.02em}.rg{color:#16a34a}.ro{color:#ea580c}.rr{color:#dc2626}.rp{color:#7e22ce}.rb{color:#a16207}.rs{color:#64748b}.rgd{color:#ca8a04}.rpl{color:#6366f1}.isub{background:rgba(255,255,255,.55);border-radius:5px;padding:4px 12px;text-align:center;font-size:12.5px;font-weight:800;color:#2c3a2e}.isub span{font:700 13.5px 'Oswald',sans-serif;margin:0 12px 0 3px}.sttl{font-size:18px;font-weight:900;color:#222823;margin:10px 0 6px}.tgrd{background:#7c7e7c;border-radius:4px;padding:8px;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;min-height:80px}.emp{grid-column:1/-1;color:#e6eae6;font-size:13px;text-align:center;padding:24px 0}.tl{background:linear-gradient(180deg,#989a98,#7d7f7d);border:1px solid #636563;border-radius:4px;padding:4px 5px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}.tl-t{display:flex;gap:4px;height:86px}.tl-s{width:52px;flex-shrink:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center}.tl-r{font:700 14px/1 'Oswald',sans-serif;color:#fff}.tl-l{font-size:8.5px;font-weight:800;color:#e2e6e2;display:block;line-height:1.05}.tl-n{font:700 13.5px/1.05 'Oswald',sans-serif;color:#fff}.tl-j{flex:1;position:relative;border-radius:3px;overflow:hidden;background:#2b2e2c;border:1px solid rgba(0,0,0,.35)}.tl-j img{width:100%;height:100%;object-fit:cover;display:block}.tl-p{width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:4px;text-align:center;font-size:10px;font-weight:800;color:#fff;line-height:1.2;word-break:break-all}.tl-d{position:absolute;top:3px;right:3px;width:15px;height:15px;border-radius:3px;transform:rotate(45deg);border:1.5px solid #fff;display:flex;align-items:center;justify-content:center}.tl-d span{transform:rotate(-45deg);font-size:8px;font-weight:900;color:#fff;line-height:1}.bg-BASIC{background:var(--bas)}.bg-ADVANCED{background:var(--adv)}.bg-EXPERT{background:var(--exp)}.bg-MASTER{background:var(--mas)}.bg-ULTIMA{background:#111;border-color:#ff4757}.tl-mp{position:absolute;bottom:17px;right:2px;padding:1px 4px;border-radius:2px;font-size:8.5px;font-weight:900;line-height:1.1;color:#fff;background:rgba(15,18,16,.88);border:1px solid rgba(255,255,255,.55)}.mp-FC{color:#7bed9f;border-color:#7bed9f}.mp-AJ{color:#ffd32a;border-color:#ffd32a}.mp-AJC{background:linear-gradient(90deg,#ff4757,#ffa502,#2ed573,#1e90ff);color:#fff;border-color:#fff}.tl-sb{position:absolute;bottom:0;left:0;right:0;height:16px;background:rgba(10,12,11,.9);display:flex;align-items:center;justify-content:space-between;padding:0 4px;font:700 11px 'Oswald',sans-serif}.tl-tt{margin-top:3px;font-size:11px;font-weight:800;color:#fff;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.65)}.tbl{width:100%;border-collapse:collapse;font-size:.84rem}.tbl th{text-align:left;padding:8px 10px;background:#eef4f0;color:#2f4236;font-weight:800;border-bottom:2px solid #d5e2da}.tbl td{padding:8px 10px;border-bottom:1px solid #e6eee9}.stat-list{display:flex;flex-direction:column;gap:8px}.stat-card{background:#f7faf8;border:1px solid #d6e4dc;border-radius:9px;padding:10px 12px;display:flex;flex-direction:column;gap:5px;transition:border-color .15s}.stat-card.clickable{cursor:pointer}.stat-card.clickable:hover{border-color:var(--g);background:#f1f8f4}.stat-top{display:flex;justify-content:space-between;align-items:center;gap:6px}.stat-c{font:700 1.15rem 'Oswald',sans-serif;color:#1b3828}.stat-n{font-size:.73rem;font-weight:800;color:#52665a;background:#e4ede8;padding:2px 8px;border-radius:10px}.stat-sc{font:700 1.05rem 'Oswald',sans-serif;color:#1f2923;display:flex;align-items:center;justify-content:space-between}.stat-sub{font-size:.72rem;color:#4f6357;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px}.rk-bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:#e2e8f0;margin:2px 0}.rk-seg{height:100%}.rk-leg{display:flex;flex-wrap:wrap;gap:6px;font-size:.68rem;font-weight:800;color:#334155}.rk-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:3px}.stat-det{display:none;margin-top:6px;padding-top:6px;border-top:1px dashed #cbd5e1;flex-direction:column;gap:4px}.stat-det.open{display:flex}.stat-det-row{display:flex;align-items:center;gap:6px;font-size:.75rem;padding:4px 6px;background:#fff;border-radius:5px;border:1px solid #e2e8f0;cursor:pointer}.stat-det-row:hover{background:#eef7f1}.nc-grp{border:1px solid #d6e4dc;border-radius:9px;overflow:hidden;background:#fff}.nc-hd{background:#1b3828;color:#fff;padding:5px 10px;display:flex;justify-content:space-between;align-items:center;font:700 1rem 'Oswald',sans-serif}.nc-hd span{font:700 .72rem 'M PLUS 1p',sans-serif;color:#bce3cc}.nc-sec{background:#e8f2ec;color:#1b3828;font-size:.74rem;font-weight:900;padding:5px 10px;border-top:1px solid #d6e4dc;border-bottom:1px solid #d6e4dc}.nc-it{display:flex;align-items:center;gap:8px;padding:6px 9px;border-bottom:1px solid #edf2ef;cursor:pointer}.nc-it:last-child{border-bottom:none}.nc-it:hover{background:#eef7f1}.nc-it.owned{background:#f5fbf7}.nc-th{width:34px;height:34px;border-radius:4px;object-fit:cover;background:#2b2e2c;flex-shrink:0}.nc-tt{font-size:.8rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}.nc-sub{font-size:.68rem;color:#354a3e;font-weight:700;line-height:1.35;margin-top:1px}.gf-frame{width:100%;height:500px;border:1px solid #d5e6dc;border-radius:10px;background:#f8faf9}.cloud-box{background:#f3f9f5;border:1px solid #cfe3d7;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px}.msg-box{font-size:.8rem;font-weight:800;padding:8px 10px;border-radius:7px;display:none;line-height:1.45}.msg-ok{background:#d4edda;color:#155724;border:1px solid #c3e6cb;display:block}.msg-err{background:#f8d7da;color:#721c24;border:1px solid #f5c6cb;display:block}.warn-note{font-size:.75rem;color:#991b1b;background:#fef2f2;border:1px solid #fecaca;padding:8px 10px;border-radius:7px;line-height:1.45}.step-box{background:#f8fafc;border:1px solid #cbd5e1;border-radius:9px;padding:11px;display:flex;flex-direction:column;gap:8px}.step-badge{display:inline-block;background:#1e293b;color:#38bdf8;font-size:.7rem;font-weight:900;padding:2px 7px;border-radius:4px;margin-right:5px}.tbl-ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;background:#f4f9f6;padding:8px 10px;border-radius:8px;border:1px solid #d5e6dc}</style></head><body><header class="hd"><div class="hd-in"><div><div style="font-size:1.1rem;font-weight:800">CHUNITHM レート対象曲 手動入力式画像ジェネレーター</div><div style="font-size:.76rem;color:#bce3cc">BEST枠（上位30曲）＋ NEW枠（上位20曲） 自動集計・JPEG出力</div></div><div class="btns" style="align-items:center"><span class="b-db" id="dbB">楽曲DB読込中...</span><span class="b-db" id="authBadge" style="cursor:pointer">未ログイン</span><button type="button" class="bi" id="bOpenNet" style="font-weight:900">🌐 NET連携</button><button type="button" class="bs" id="uTop" disabled>↩ 元に戻す</button><button type="button" class="bs" id="bExp">JSON保存</button><button type="button" class="bs" id="bImp">JSON読込</button><input type="file" id="jFile" accept=".json" hidden/><button type="button" class="ham" id="bMenu" aria-label="メニューを開く">☰</button></div></div></header><div class="drw-bg" id="drwBg"></div><aside class="drw" id="drw"><div class="drw-hd"><strong style="font-size:.98rem">メニュー</strong><button type="button" class="bs" id="bClsDrw" style="padding:4px 10px">✕ 閉じる</button></div><div class="drw-tabs"><button type="button" class="drw-tab on" data-tab="net">🌐 NET連携</button><button type="button" class="drw-tab" data-tab="stat">📊 定数別統計</button><button type="button" class="drw-tab" data-tab="newc">📋 全譜面定数表</button><button type="button" class="drw-tab" data-tab="sync">🔑 クラウド同期</button><button type="button" class="drw-tab" data-tab="opin">📮 意見箱</button></div><div class="drw-bd"><div id="tabNet" class="col" style="gap:10px"><div style="font-size:.79rem;color:#1e3a2f;background:#eef7f1;border:1px solid #cce3d4;padding:10px 11px;border-radius:8px;line-height:1.5">CHUNITHM-NET（無料会員OK）からマイレコード（スコア・FC/AJランプ）を取得して一括反映できます。</div><div class="step-box"><div style="font-size:.82rem;font-weight:900;color:#0f172a"><span class="step-badge">STEP 1</span>取得モードを選んでブックマークレットをコピー</div><div class="btns" id="bmModeGrp"><button type="button" class="cb on" data-bmm="hist">⚡ プレイ履歴のみ (直近50件・約1秒)</button><button type="button" class="cb" data-bmm="rank">📚 楽曲別ランキング (全曲一括)</button></div><div id="bmModeDesc" style="font-size:.74rem;color:#1d4ed8;line-height:1.45">CHUNITHM-NETの「レコード ＞ プレイ履歴」から直近50件のスコア・FC/AJランプを一瞬で取得します（自己ベストより高い記録のみ自動反映）。</div><textarea id="bmCode" rows="3" readonly onclick="this.select()"></textarea><button type="button" class="bi" id="bCopyBm" style="width:100%;padding:9px;font-size:.84rem">📋 ブックマークレットをコピー</button><div id="bmCopyMsg" class="msg-box"></div></div><div class="step-box"><div style="font-size:.82rem;font-weight:900;color:#0f172a"><span class="step-badge">STEP 2</span>CHUNITHM-NETでデータ取得</div><div id="bmStep2Txt" style="font-size:.74rem;color:#475569;line-height:1.5">1. CHUNITHM-NETにログインし、<b>レコード ＞ プレイ履歴</b>（またはTOPページ）を開く<br>2. 登録したブックマークレットを実行する<br>3. コピー完了のアラートが出たら下のSTEP3へ貼り付ける</div><a id="netOpenLink" class="bs" href="https://new.chunithm-net.com/chuni-mobile/html/mobile/record/playlog" target="_blank" rel="noopener noreferrer" style="text-align:center;text-decoration:none;font-weight:800;color:#1d4ed8">CHUNITHM-NET プレイ履歴を開く ↗</a></div><div class="step-box"><div style="font-size:.82rem;font-weight:900;color:#0f172a"><span class="step-badge">STEP 3</span>取得データを貼り付けて一括反映</div><textarea id="inNetJson" rows="4" placeholder='ここにコピーしたデータ（[{"title":"...","diff":"MASTER","score":1005998,"lamp":"AJ"},...]）を貼り付け'></textarea><label class="chk" style="font-size:.76rem;padding:6px 8px"><input type="checkbox" id="cNetForce"/><span>既存スコアより低い場合でも上書きする（通常は高い方のみ残します）</span></label><button type="button" class="bp" id="bImportNet" style="font-size:.9rem;padding:11px">⚡ 一括取り込みを実行する</button><div id="netImpMsg" class="msg-box"></div></div></div><div id="tabStat" style="display:none;flex-direction:column;gap:10px"><div class="btns" id="statMode"><button type="button" class="cb on" data-smode="mine">あなたの統計</button><button type="button" class="cb" data-smode="global">みんなの全体統計</button></div><div id="mineStatCtrl" class="col" style="gap:8px"><div style="font-size:.76rem;color:#52665a" id="statMeta">集計対象：対象枠（BEST30＋NEW20）※カードタップで曲内訳を表示</div><div class="btns" id="statScope"><button type="button" class="cb on" data-sc="top">対象枠のみ（BEST30＋NEW20）</button><button type="button" class="cb" data-sc="all">登録済み全曲</button></div></div><div id="globalStatCtrl" style="display:none;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:.76rem;color:#52665a" id="globalMeta">クラウド登録ユーザーの全体統計</span><button type="button" class="bs" id="bReloadStats" style="padding:4px 9px;font-size:.74rem">🔄 再読込</button></div><div class="btns" id="globalSubTabs"><button type="button" class="cb on" data-gsub="rate">📈 レート帯別スコア・ランプ</button><button type="button" class="cb" data-gsub="songs">🎵 全体登録曲・平均スコア</button><button type="button" class="cb" data-gsub="const">📊 全体定数別平均</button></div><div id="globalSongSearchWrap" style="display:none;gap:6px;flex-direction:column"><input type="text" id="inGStatQ" placeholder="曲名で全体統計を検索..." style="font-size:.8rem;padding:6px 9px"/></div></div><div class="stat-list" id="statGrid"></div><div class="nc-grp" id="recBox"><div class="nc-hd"><div>🎯 おすすめ譜面（ID登録者限定）</div><button type="button" class="bs" id="bRefRec" style="padding:2px 8px;font-size:.7rem">🔄 未プレイ入替</button></div><div style="padding:6px 10px;font-size:.74rem;color:#36453c;background:#f4f9f6;border-bottom:1px solid #d6e4dc" id="recMeta"></div><div id="recList"></div></div></div><div id="tabNewc" style="display:none;flex-direction:column;gap:8px"><div class="btns" id="newcFilter"><button type="button" class="cb on" data-ncf="all">全譜面定数表</button><button type="button" class="cb" data-ncf="new">新曲枠のみ</button><button type="button" class="cb" data-ncf="mine">My定数表</button></div><div class="btns" id="newcDiff" style="gap:4px"><button type="button" class="cb on" data-ncd="all">全難易度</button><button type="button" class="cb" data-ncd="ULTIMA">ULT</button><button type="button" class="cb" data-ncd="MASTER">MAS</button><button type="button" class="cb" data-ncd="EXPERT">EXP</button><button type="button" class="cb" data-ncd="ADVANCED">ADV</button><button type="button" class="cb" data-ncd="BASIC">BAS</button></div><div id="verSelWrap" style="display:flex;gap:6px;align-items:center"><select id="selNcVer" style="font-size:.8rem;padding:6px 9px"><option value="all">全バージョン</option></select></div><div class="ver-prog" id="verProg"><div class="ver-prog-top"><span id="verProgLbl">登録進捗（全バージョン）</span><span class="ver-prog-num" id="verProgNum">0 / 0 曲 (0.0%)</span></div><div class="ver-bar-bg"><div class="ver-bar-fg" id="verProgBar" style="width:0%"></div></div></div><div id="myBar" style="display:none;flex-direction:column;gap:7px;background:#eef7f1;border:1.5px solid #b4d4c0;border-radius:8px;padding:8px 10px"><div class="btns" id="myModeGrp" style="gap:5px"><button type="button" class="cb on" data-mym="played">✅ プレイ済み譜面を表示</button><button type="button" class="cb" data-mym="unplayed">⬜ 未プレイ楽曲のみ表示</button></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span id="mySumTxt" style="font-size:.76rem;color:#1b3828;font-weight:800">My定数表</span><button type="button" class="bp" id="bMyJpeg" style="width:auto;padding:6px 12px;font-size:.78rem">📷 My定数表をJPEG保存</button></div><div id="myMod"><div style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:.8rem;color:#1b3828">My定数表を生成しました（長押し・右クリックで保存可）</strong><button type="button" class="bs" id="bClsMyM" style="padding:3px 8px;font-size:.72rem">閉じる</button></div><img id="iMyPrv" src="" alt=""/></div></div><div class="btns" id="newcGenre" style="gap:4px"></div><label class="chk" id="unregWrap" style="font-size:.75rem;padding:5px 9px"><input type="checkbox" id="cOnlyUnreg"/><span>未登録の楽曲のみ表示する（未埋め確認用）</span></label><div class="rng-box"><span style="font-size:.74rem;font-weight:800;color:#2f4236">定数範囲:</span><input type="number" id="inNcMin" class="rng-in" step="0.1" min="1" max="16" placeholder="下限"/><span style="font-size:.8rem;color:#52665a">〜</span><input type="number" id="inNcMax" class="rng-in" step="0.1" min="1" max="16" placeholder="上限"/><div class="btns" style="gap:4px;margin-left:auto"><button type="button" class="rng-q" data-rmin="15.0" data-rmax="15.0">15.0</button><button type="button" class="rng-q" data-rmin="15.0" data-rmax="15.3">15.0-15.3</button><button type="button" class="rng-q" data-rmin="14.7" data-rmax="14.9">14+</button><button type="button" class="rng-q" data-rmin="14.0" data-rmax="14.6">14</button><button type="button" class="rng-q" id="bClrRng" style="color:#c0392b;border-color:#f5c6cb">クリア</button></div></div><input type="text" id="inNewcQ" placeholder="曲名 または 定数 (例: 15.0 / Garakuta) で検索" style="font-size:.84rem;padding:8px 10px"/><div style="font-size:.75rem;color:#52665a" id="newcMeta">タップで登録フォームへ入力</div><div id="newcList" class="col" style="gap:10px"></div></div><div id="tabSync" style="display:none;flex-direction:column;gap:10px"><div style="font-size:.78rem;color:#1e3a2f;background:#eef7f1;border:1px solid #cce3d4;padding:9px 11px;border-radius:8px;line-height:1.45">引き継ぎIDと暗証番号（PIN）を設定すると、データをクラウドに保存し別端末から復元できます。<br><b>✨ 自動保存対応：</b>ログイン中は、譜面の登録・編集・削除やNET連携を行うと自動でクラウドへ同期されます。</div><div class="warn-note">⚠️ <b>重要：</b>自動再発行機能はありません。IDとPINを忘れるとクラウド上のデータを復元できなくなるため、必ずスクリーンショットやメモ等で控えてください。（どうしても忘れた場合は「意見箱」からIDとプレイヤー名をご連絡ください）</div><div class="cloud-box"><div class="fg"><label class="lbl">引き継ぎID（半角英数字・大文字小文字区別なし）</label><div style="display:flex;gap:6px"><input type="text" id="inSyncId" placeholder="例: CHUNI1234" maxlength="20" style="text-transform:uppercase"/><button type="button" class="bs" id="bGenId" style="white-space:nowrap">自動発行</button></div></div><div class="fg"><label class="lbl">暗証番号（PIN・4桁以上の数字など）</label><div style="display:flex;gap:6px"><input type="password" id="inSyncPin" placeholder="例: 1234" maxlength="20"/><button type="button" class="bs" id="bTogPin" style="white-space:nowrap">👁 表示</button></div></div><label class="chk" style="font-size:.78rem;padding:6px 8px"><input type="checkbox" id="cAutoSync" checked/><span>ログイン中は変更時に自動でクラウドへ保存する</span></label><div id="syncMsg" class="msg-box"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px"><button type="button" class="bp" id="bCloudSave" style="font-size:.86rem;padding:10px">☁ クラウドへ保存</button><button type="button" class="bi" id="bCloudLoad" style="font-size:.86rem;padding:10px">📥 クラウドから読込</button></div><div id="syncStatusText" style="font-size:.75rem;color:#4f6357;text-align:center"></div></div><button type="button" class="bd" id="bLogout" style="display:none;width:100%">ログアウト（この端末のID記憶を解除）</button></div><div id="tabOpin" style="display:none;flex-direction:column;gap:10px"><div style="font-size:.8rem;color:#36453c;background:#f2f8f4;border:1px solid #d5e6dc;padding:9px 11px;border-radius:8px">機能追加のリクエスト・定数修正要望・不具合報告はこちらから送信できます。</div><iframe class="gf-frame" src="https://docs.google.com/forms/d/e/1FAIpQLSekhjaOsxZfqBYXhSwN-nE8LscsGbMgP1K3d6wsG1hQpk66Wg/viewform?embedded=true" loading="lazy">読み込んでいます…</iframe><a class="bs" href="https://docs.google.com/forms/d/e/1FAIpQLSekhjaOsxZfqBYXhSwN-nE8LscsGbMgP1K3d6wsG1hQpk66Wg/viewform?usp=header" target="_blank" rel="noopener noreferrer" style="text-align:center;text-decoration:none">別タブでGoogleフォームを開く ↗</a></div></div></aside><main class="wrap"><section class="pnl"><div class="pnl-t"><span id="fTtl">譜面を登録・更新</span><button type="button" class="bs" id="bRst" style="display:none">新規登録に戻す</button></div><div class="grid"><div class="col"><div class="fg"><label class="lbl">楽曲名（文字入力で候補から定数・新曲枠・ジャケット自動入力） *</label><input type="text" id="inT" autocomplete="off" placeholder="例: Titania / 混沌を越えし / 祈"/><div class="ac" id="ac"></div></div><div class="fg"><label class="lbl">難易度</label><div class="btns" id="dGrp"></div></div><div class="fg"><label class="lbl">譜面定数 (1.0 〜 16.0)</label><div style="display:flex;gap:6px"><input type="number" id="inC" step="0.1" min="1" max="16" value="14.5"/><button type="button" class="adj" data-cd="-0.1">-0.1</button><button type="button" class="adj" data-cd="0.1">+0.1</button></div></div><label class="chk"><input type="checkbox" id="inN"/><span>新曲枠（NEW枠）の対象にする（※BEST枠には入りません）</span></label></div><div class="col"><div class="fg"><label class="lbl">スコア (0 〜 1,010,000)</label><input type="number" id="inS" min="0" max="1010000" value="1007500"/><div class="btns" id="sAdj" style="gap:5px"></div><div class="btns" id="sPre" style="gap:5px"></div></div><div class="fg"><label class="lbl">ランプ</label><div class="btns" id="lGrp"></div></div><div class="fg"><label class="lbl">ジャケット画像（候補選択で自動設定／手動変更も可）</label><div style="display:flex;align-items:center;gap:10px"><img id="jTh" class="th-sm" src="" alt=""/><input type="file" id="inJ" accept="image/*" style="font-size:.8rem"/><button type="button" class="bs" id="bClrJ">クリア</button></div></div></div></div><div class="col" style="margin-top:14px"><div class="cbox"><div><div style="font-size:.78rem;color:#a9c7b5">単曲レート / ランク</div><div style="font-size:.75rem;color:#cde3d6" id="lHnt"></div></div><div class="cval" id="lRt"></div></div><button type="button" class="bp" id="bSav">この譜面を登録する</button></div></section><section class="pnl"><div class="pnl-t"><span>画像設定・JPEG出力</span></div><div class="grid" style="align-items:end"><div class="fg"><label class="lbl">PLAYER NAME</label><input type="text" id="inP" placeholder="未設定" maxlength="20"/></div><div class="fg"><label class="lbl">クレジット表記（右上 by ○○）</label><input type="text" id="inCr" value="CHUNITHM" maxlength="20"/></div><label class="chk"><input type="checkbox" id="cLmp" checked/><span>ジャケットにFC/AJランプを表示</span></label></div><div style="margin-top:18px;display:flex;flex-direction:column;align-items:center;gap:10px"><button type="button" class="bpng" id="bPng">選択した画像をJPEGで保存</button><div id="mod"><div style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:.88rem;color:#1b3828">画像を生成しました（長押しまたは右クリックで保存できます）</strong><button type="button" class="bs" id="bClsM">閉じる</button></div><img id="iPrv" src="" alt=""/></div></div></section><div class="fit" id="fit"><div id="sBox" style="position:relative"><div id="cap"><div class="ihd"><div style="flex:1;display:flex;flex-direction:column;gap:6px"><div class="ittl">ベスト枠・新曲枠対象楽曲 <span style="font-size:16px;font-weight:800;color:#2e8b52" id="vCr">by CHUNITHM</span></div><div style="font-size:12px;font-weight:800;color:#4f6353">PLAYER NAME</div><div class="ipb" id="vP">未設定</div></div><div style="width:470px;display:flex;flex-direction:column;gap:4px"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#4f6353"><span>RATING</span><span style="font:700 13px 'Oswald',sans-serif" id="vTm"></span></div><div class="irb"><div class="irv rg" id="vTot">0.000</div></div><div class="isub">BEST<span id="vB">0.000</span>NEW<span id="vN">0.000</span>MAX<span id="vM">0.000</span></div></div></div><div class="sttl">BEST枠（上位30曲）</div><div class="tgrd" id="gB"></div><div class="sttl">NEW枠（上位20曲）</div><div class="tgrd" id="gN"></div><div style="margin-top:14px;text-align:center;font-size:10.5px;color:#465749">※掲載されている楽曲ジャケット画像等の著作権・各種権利は、各権利者に帰属します。本ツールは非公式のファン制作物です。</div></div></div></div><section class="pnl"><div class="pnl-t"><span>登録済みの譜面（<span id="rCnt">0</span>件中 <span id="rShowCnt">0</span>件表示）</span><div class="btns"><button type="button" class="bs" id="uBtn" disabled>↩ 元に戻す</button><button type="button" class="bi" id="bSync">登録曲の定数を最新DBで更新</button><button type="button" class="bw" id="bN2B">新曲枠 → ベスト枠へ移行</button><button type="button" class="bd" id="bClr">すべて削除</button></div></div><div class="tbl-ctrl"><input type="text" id="inTblQ" placeholder="登録済み楽曲を検索（曲名）" style="flex:1;min-width:180px;padding:6px 10px;font-size:.82rem"/><select id="selTblDiff" style="width:auto;padding:6px 10px;font-size:.82rem"><option value="all">全難易度</option><option value="ULTIMA">ULTIMA</option><option value="MASTER">MASTER</option><option value="EXPERT">EXPERT</option><option value="ADVANCED">ADVANCED</option><option value="BASIC">BASIC</option></select><span style="font-size:.74rem;color:#52665a">※軽量化のため上位100譜面まで表示（全データは内部DBに保存済）</span></div><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>枠</th><th>楽曲名</th><th>難易度</th><th>定数</th><th>スコア</th><th>ランプ</th><th>単曲レート</th><th>操作</th></tr></thead><tbody id="rBd"></tbody></table></div><div id="tblMoreWrap" style="margin-top:10px;text-align:center;display:none"><button type="button" class="bs" id="bTblMore" style="width:100%;padding:9px;font-weight:800">さらに100譜面を表示する</button></div></section></main><script>
 
 document.addEventListener('DOMContentLoaded',()=>{
 
@@ -29,8 +29,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   const imgCache=new Map();
 
 
-
-  // IndexedDB ヘルパー（大容量データ退避用）
 
   const idb={
 
@@ -252,7 +250,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 
   let db=[],dbMap=new Map(),verOrder=[],sel=null,edId=null,diff='MASTER',lamp='NONE',jkt='',hist=[];
 
-  let statMode='mine',statScope='top',ncFilter='all',ncDiff='all',ncGenre='all',ncVer='all',myMode='played',globalCache=null,lastAll=[],lastBest=[],lastNews=[];
+  let statMode='mine',statScope='top',globalSub='rate',ncFilter='all',ncDiff='all',ncGenre='all',ncVer='all',myMode='played',globalCache=null,lastAll=[],lastBest=[],lastNews=[];
 
   let tblLimit=100;
 
@@ -286,8 +284,6 @@ document.addEventListener('DOMContentLoaded',()=>{
 
 
 
-  // 全曲はIndexedDBへ退避し、localStorageには上位50曲（レート対象）と設定のみ軽量キャッシュ
-
   const save=()=>{
 
     idb.set(KEY,st);
@@ -305,8 +301,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   };
 
   const saveAuth=()=>{try{localStorage.setItem(AUTH_KEY,JSON.stringify(auth));}catch{}updAuthUI();renderRec();};
-
-  // メモリ肥大化防止のため履歴は5世代まで保持
 
   const pushH=()=>{hist.push(JSON.stringify(st));if(hist.length>5)hist.shift();updU();};
 
@@ -761,8 +755,6 @@ document.addEventListener('DOMContentLoaded',()=>{
       }
 
 
-
-      // 大量登録時の描画負荷を防ぐため最大400件までに制限
 
       const limit=(!qRaw&&!hasRng&&effVer==='all'&&ncDiff==='all')?400:1000;
 
@@ -1318,11 +1310,11 @@ document.addEventListener('DOMContentLoaded',()=>{
 
     $('globalMeta').textContent='クラウドから全体統計を取得中...';
 
-    $('statGrid').innerHTML='<div style="grid-column:1/-1;text-align:center;color:#607066;padding:14px;font-size:.82rem">読み込み中...</div>';
+    $('statGrid').innerHTML='<div style="text-align:center;color:#607066;padding:14px;font-size:.82rem">読み込み中...</div>';
 
     try{const json=await(await fetch(`${GAS_URL}?action=stats`)).json();if(!json.ok)throw new Error(json.error||'統計取得失敗');globalCache=json;render(false);}
 
-    catch(e){$('globalMeta').textContent='統計の取得に失敗しました';$('statGrid').innerHTML=`<div style="grid-column:1/-1;text-align:center;color:#c0392b;padding:14px;font-size:.82rem">${esc(e.message)}</div>`;}
+    catch(e){$('globalMeta').textContent='統計の取得に失敗しました';$('statGrid').innerHTML=`<div style="text-align:center;color:#c0392b;padding:14px;font-size:.82rem">${esc(e.message)}</div>`;}
 
   }
 
@@ -1644,13 +1636,129 @@ document.addEventListener('DOMContentLoaded',()=>{
 
 
 
-  $('statMode').onclick=e=>{const m=e.target.dataset.smode;if(!m)return;statMode=m;document.querySelectorAll('#statMode .cb').forEach(b=>b.classList.toggle('on',b.dataset.smode===m));$('mineStatCtrl').style.display=m==='mine'?'flex':'none';$('globalStatCtrl').style.display=m==='global'?'flex':'none';if(m==='global'&&!globalCache)loadGlobalStats();else render(false);};
+  $('statMode').onclick=e=>{
+
+    const m=e.target.dataset.smode;if(!m)return;statMode=m;
+
+    document.querySelectorAll('#statMode .cb').forEach(b=>b.classList.toggle('on',b.dataset.smode===m));
+
+    $('mineStatCtrl').style.display=m==='mine'?'flex':'none';
+
+    $('globalStatCtrl').style.display=m==='global'?'flex':'none';
+
+    if(m==='global'&&!globalCache)loadGlobalStats();else render(false);
+
+  };
 
   $('statScope').onclick=e=>{const sc=e.target.dataset.sc;if(!sc)return;statScope=sc;document.querySelectorAll('#statScope .cb').forEach(b=>b.classList.toggle('on',b.dataset.sc===sc));render(false);};
 
+  $('globalSubTabs').onclick=e=>{
+
+    const g=e.target.dataset.gsub;if(!g)return;globalSub=g;
+
+    document.querySelectorAll('#globalSubTabs .cb').forEach(b=>b.classList.toggle('on',b.dataset.gsub===g));
+
+    $('globalSongSearchWrap').style.display=g==='songs'?'flex':'none';
+
+    render(false);
+
+  };
+
+  $('inGStatQ').oninput=()=>{if(statMode==='global'&&globalSub==='songs')render(false);};
 
 
-  const statCard=(c,badge,avgSc,rateLabel,avgRt)=>`<div class="stat-card"><div class="stat-top"><span class="stat-c">定数 ${Number(c).toFixed(1)}</span><span class="stat-n">${badge}</span></div><div class="stat-sc">${Number(avgSc).toLocaleString()} <span style="font-size:.76rem;color:#227a4b">(${rank(avgSc).l})</span></div><div class="stat-sub"><span>${rateLabel}</span><strong>${avgRt}</strong></div></div>`;
+
+  function buildRankBarHtml(cntObj,total){
+
+    if(!total)return '';
+
+    const defs=[
+
+      ['SSSp','SSS+','#eab308'],
+
+      ['SSS','SSS','#f59e0b'],
+
+      ['SSp','SS+','#fb923c'],
+
+      ['SS','SS','#f97316'],
+
+      ['Sp','S+','#f87171'],
+
+      ['S','S','#ef4444'],
+
+      ['other','AAA以下','#94a3b8']
+
+    ];
+
+    const barSegs=defs.map(([k,,col])=>{
+
+      const v=cntObj[k]||0;if(!v)return '';
+
+      const pct=(v/total)*100;
+
+      return`<div class="rk-seg" style="width:${pct.toFixed(1)}%;background:${col}" title="${k}: ${v}件 (${pct.toFixed(1)}%)"></div>`;
+
+    }).join('');
+
+    const legs=defs.map(([k,lbl,col])=>{
+
+      const v=cntObj[k]||0;if(!v)return '';
+
+      const pct=Math.round((v/total)*100);
+
+      return`<span><i class="rk-dot" style="background:${col}"></i>${lbl}:${v}(${pct}%)</span>`;
+
+    }).join('');
+
+    return`<div class="rk-bar">${barSegs}</div><div class="rk-leg">${legs}</div>`;
+
+  }
+
+
+
+  function countRanksFromScores(scores){
+
+    const r={SSSp:0,SSS:0,SSp:0,SS:0,Sp:0,S:0,other:0};
+
+    scores.forEach(sc=>{
+
+      if(sc>=1009000)r.SSSp++;
+
+      else if(sc>=1007500)r.SSS++;
+
+      else if(sc>=1005000)r.SSp++;
+
+      else if(sc>=1000000)r.SS++;
+
+      else if(sc>=990000)r.Sp++;
+
+      else if(sc>=975000)r.S++;
+
+      else r.other++;
+
+    });
+
+    return r;
+
+  }
+
+
+
+  function getRateBandKey(rate){
+
+    const r=Number(rate)||0;
+
+    if(r<15.0)return '14.99以下';
+
+    const step=Math.floor((r-15.0)*4+1e-6);
+
+    const lo=(15.0+step*0.25).toFixed(2);
+
+    const hi=(15.0+(step+1)*0.25-0.01).toFixed(2);
+
+    return `${lo}〜${hi}`;
+
+  }
 
 
 
@@ -1660,27 +1768,203 @@ document.addEventListener('DOMContentLoaded',()=>{
 
       if(!globalCache)return;
 
-      $('globalMeta').textContent=`クラウド登録人数: ${globalCache.userCount||0}人（全登録譜面の平均）`;
+      const uCnt=globalCache.userCount||0;
+
+      $('globalMeta').textContent=`クラウド登録人数: ${uCnt}人（全ユーザーの登録データ集計）`;
+
+
+
+      if(globalSub==='rate'){
+
+        let bands=Array.isArray(globalCache.rateBands)?globalCache.rateBands:null;
+
+        if(!bands&&Array.isArray(globalCache.songs)){
+
+          const bMap=new Map();
+
+          globalCache.songs.forEach(sg=>{
+
+            const rk=getRateBandKey(sg.avgRate||calc(sg.c||14.5,sg.avgScore||0));
+
+            const cur=bMap.get(rk)||{band:rk,count:0,sumSc:0,ranks:{SSSp:0,SSS:0,SSp:0,SS:0,Sp:0,S:0,other:0},lamps:{AJC:0,AJ:0,FC:0}};
+
+            const c=sg.count||1;
+
+            cur.count+=c;cur.sumSc+=(sg.avgScore||0)*c;
+
+            if(sg.ranks)Object.keys(cur.ranks).forEach(k=>cur.ranks[k]+=(sg.ranks[k]||0));
+
+            if(sg.lamps)Object.keys(cur.lamps).forEach(k=>cur.lamps[k]+=(sg.lamps[k]||0));
+
+            bMap.set(rk,cur);
+
+          });
+
+          bands=[...bMap.values()].map(b=>({...b,avgScore:b.count?Math.round(b.sumSc/b.count):0}));
+
+        }
+
+        if(!bands||!bands.length){
+
+          $('statGrid').innerHTML=`<div class="stat-card" style="background:#fffbeb;border-color:#fcd34d"><div style="font-size:.8rem;font-weight:800;color:#92400e">⚠️ クラウド（GAS）側の統計拡張データ待ち</div><div style="font-size:.75rem;color:#78350f;line-height:1.5">現在接続中のGASからは「定数別平均」のみ返却されています。<br>レート帯別（〜14.99 / 15.00〜0.25刻み）のランク・ランプ割合および曲別ランキングを表示するには、GAS側の <code>doGet</code> 統計集計コードを更新してください（右上の「全体定数別平均」は現在も表示可能です）。</div></div>`;
+
+          return;
+
+        }
+
+        const sortedBands=[...bands].sort((a,b)=>{
+
+          const va=a.band==='14.99以下'?0:parseFloat(a.band);
+
+          const vb=b.band==='14.99以下'?0:parseFloat(b.band);
+
+          return vb-va;
+
+        });
+
+        $('statGrid').innerHTML=sortedBands.map(b=>{
+
+          const tot=b.count||0;
+
+          const rkHtml=b.ranks?buildRankBarHtml(b.ranks,tot):'';
+
+          const lmp=b.lamps||{};
+
+          const lmpTxt=tot?`AJC:${lmp.AJC||0}(${Math.round(((lmp.AJC||0)/tot)*100)}%) / AJ:${lmp.AJ||0}(${Math.round(((lmp.AJ||0)/tot)*100)}%) / FC:${lmp.FC||0}(${Math.round(((lmp.FC||0)/tot)*100)}%)`:'';
+
+          return`<div class="stat-card"><div class="stat-top"><span class="stat-c">RATE ${esc(b.band)}</span><span class="stat-n">${b.userCount?b.userCount+'人 / ':''}${tot}譜面</span></div><div class="stat-sc"><span>平均 ${Number(b.avgScore||0).toLocaleString()} <span style="font-size:.78rem;color:#227a4b">(${rank(b.avgScore||0).l})</span></span></div>${rkHtml}${lmpTxt?`<div class="stat-sub"><span>${lmpTxt}</span></div>`:''}</div>`;
+
+        }).join('');
+
+        return;
+
+      }
+
+
+
+      if(globalSub==='songs'){
+
+        const rawSongs=Array.isArray(globalCache.songs)?globalCache.songs:[];
+
+        if(!rawSongs.length){
+
+          $('statGrid').innerHTML=`<div class="stat-card" style="background:#fffbeb;border-color:#fcd34d"><div style="font-size:.8rem;font-weight:800;color:#92400e">⚠️ 曲別の全体データがありません</div><div style="font-size:.75rem;color:#78350f;line-height:1.5">GAS側の <code>action=stats</code> レスポンスに <code>songs</code> 配列を追加すると、クラウド全体で登録されている楽曲の登録数・平均スコア・最高スコアがここに表示されます。</div></div>`;
+
+          return;
+
+        }
+
+        const qRaw=$('inGStatQ').value.trim(),qNorm=norm(qRaw);
+
+        const filtered=rawSongs.filter(s=>!qRaw||norm(s.title).includes(qNorm)).sort((a,b)=>(b.count-a.count)||(b.avgScore-a.avgScore));
+
+        const slice=filtered.slice(0,120);
+
+        $('statGrid').innerHTML=slice.length?slice.map(s=>{
+
+          const d=DMAP[String(s.diff||'').toLowerCase()]||'MASTER';
+
+          const cVal=Number(s.c||dbMap.get(norm(s.title))?.ch?.[d]||0);
+
+          const lmp=s.lamps||{};
+
+          const lmpInfo=(lmp.AJC||lmp.AJ||lmp.FC)?` | AJC:${lmp.AJC||0} AJ:${lmp.AJ||0} FC:${lmp.FC||0}`:'';
+
+          return`<div class="stat-card clickable" data-nct="${esc(norm(s.title))}" data-ncd="${d}"><div class="stat-top"><div style="display:flex;align-items:center;gap:5px;min-width:0;flex:1"><span class="bm" style="background:${DBG[d]};flex-shrink:0">${d.slice(0,3)}${cVal?' '+cVal.toFixed(1):''}</span><span style="font-size:.84rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(s.title)}</span></div><span class="stat-n">${s.count}人登録</span></div><div class="stat-sc"><span>平均 ${Number(s.avgScore||0).toLocaleString()} <span style="font-size:.76rem;color:#227a4b">(${rank(s.avgScore||0).l})</span></span>${s.maxScore?`<span style="font-size:.74rem;color:#b45309">最高 ${Number(s.maxScore).toLocaleString()}</span>`:''}</div>${lmpInfo?`<div class="stat-sub"><span>ランプ内訳${lmpInfo}</span></div>`:''}</div>`;
+
+        }).join(''):'<div style="text-align:center;color:#607066;padding:14px;font-size:.82rem">一致する楽曲がありません。</div>';
+
+        return;
+
+      }
+
+
 
       const list=globalCache.stats||[];
 
-      $('statGrid').innerHTML=list.length?list.map(g=>statCard(g.c,`計${g.count}件`,g.avgScore,'全体平均レート',calc(g.c,g.avgScore).toFixed(3))).join(''):'<div style="grid-column:1/-1;text-align:center;color:#607066;padding:14px;font-size:.82rem">まだクラウドに統計データがありません。</div>';
+      $('statGrid').innerHTML=list.length?list.map(g=>{
+
+        const rkHtml=g.ranks?buildRankBarHtml(g.ranks,g.count):'';
+
+        return`<div class="stat-card"><div class="stat-top"><span class="stat-c">定数 ${Number(g.c).toFixed(1)}</span><span class="stat-n">計${g.count}件</span></div><div class="stat-sc"><span>平均 ${Number(g.avgScore).toLocaleString()} <span style="font-size:.76rem;color:#227a4b">(${rank(g.avgScore).l})</span></span><span style="font-size:.78rem;color:#4f6357">平均レート ${calc(g.c,g.avgScore).toFixed(3)}</span></div>${rkHtml}</div>`;
+
+      }).join(''):'<div style="text-align:center;color:#607066;padding:14px;font-size:.82rem">まだクラウドに統計データがありません。</div>';
 
       return;
 
     }
 
-    $('statMeta').textContent=`集計対象：${statScope==='top'?'対象枠（BEST30＋NEW20）':'登録済み全曲'}（${targetSongs.length}曲）`;
 
-    if(!targetSongs.length)return($('statGrid').innerHTML='<div style="grid-column:1/-1;text-align:center;color:#607066;padding:14px;font-size:.82rem">譜面を登録すると定数ごとの平均スコアが表示されます。</div>');
+
+    $('statMeta').textContent=`集計対象：${statScope==='top'?'対象枠（BEST30＋NEW20）':'登録済み全曲'}（${targetSongs.length}曲）※タップで曲内訳を開閉`;
+
+    if(!targetSongs.length)return($('statGrid').innerHTML='<div style="text-align:center;color:#607066;padding:14px;font-size:.82rem">譜面を登録すると定数ごとの平均スコアと内訳が表示されます。</div>');
 
     const groups=new Map();
 
-    targetSongs.forEach(s=>{const k=s.const.toFixed(1),g=groups.get(k)||{c:s.const,n:0,sc:0,rt:0};g.n++;g.sc+=s.score;g.rt+=s.rt;groups.set(k,g);});
+    targetSongs.forEach(s=>{
 
-    $('statGrid').innerHTML=[...groups.values()].sort((a,b)=>b.c-a.c).map(g=>statCard(g.c,`${g.n}曲`,Math.round(g.sc/g.n),'平均レート',(g.rt/g.n).toFixed(3))).join('');
+      const k=s.const.toFixed(1);
+
+      const g=groups.get(k)||{c:s.const,items:[]};
+
+      g.items.push(s);
+
+      groups.set(k,g);
+
+    });
+
+    $('statGrid').innerHTML=[...groups.values()].sort((a,b)=>b.c-a.c).map(g=>{
+
+      const items=[...g.items].sort((a,b)=>b.score-a.score);
+
+      const n=items.length;
+
+      const avgSc=Math.round(items.reduce((a,b)=>a+b.score,0)/n);
+
+      const avgRt=(items.reduce((a,b)=>a+b.rt,0)/n).toFixed(3);
+
+      const rkCounts=countRanksFromScores(items.map(x=>x.score));
+
+      const ajc=items.filter(x=>x.lamp==='AJC').length;
+
+      const aj=items.filter(x=>x.lamp==='AJ').length;
+
+      const fc=items.filter(x=>x.lamp==='FC').length;
+
+      const detRows=items.map(s=>{
+
+        const rk=rank(s.score);
+
+        const lmp=(s.lamp&&s.lamp!=='NONE')?`<span class="b-lmp ${esc(s.lamp)}">${esc(s.lamp)}</span>`:'';
+
+        return`<div class="stat-det-row" data-edid="${esc(s.id)}"><span class="bm" style="background:${DBG[s.diff]};flex-shrink:0">${s.diff.slice(0,3)}</span><span style="flex:1;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(s.title)}</span>${lmp}<span style="font:700 .78rem 'Oswald',sans-serif">${s.score.toLocaleString()} (${rk.l})</span></div>`;
+
+      }).join('');
+
+      return`<div class="stat-card clickable" data-stat-toggle="1"><div class="stat-top"><span class="stat-c">定数 ${g.c.toFixed(1)} <span style="font-size:.7rem;color:#227a4b;font-family:'M PLUS 1p',sans-serif">▼内訳</span></span><span class="stat-n">${n}曲</span></div><div class="stat-sc"><span>平均 ${avgSc.toLocaleString()} <span style="font-size:.76rem;color:#227a4b">(${rank(avgSc).l})</span></span><span style="font-size:.8rem;color:#4f6357">平均レート ${avgRt}</span></div>${buildRankBarHtml(rkCounts,n)}<div class="stat-sub"><span>ランプ内訳: AJC ${ajc} / AJ ${aj} / FC ${fc}</span></div><div class="stat-det">${detRows}</div></div>`;
+
+    }).join('');
 
   }
+
+
+
+  $('statGrid').onclick=e=>{
+
+    const edRow=e.target.closest('[data-edid]');
+
+    if(edRow){const t=st.songs.find(s=>s.id===edRow.dataset.edid);if(t){closeDrw();startEdit(t);}return;}
+
+    const ncRow=e.target.closest('[data-nct]');
+
+    if(ncRow){const s=dbMap.get(ncRow.dataset.nct);if(s){closeDrw();applySongToForm(s,ncRow.dataset.ncd);window.scrollTo({top:0,behavior:'smooth'});}return;}
+
+    const card=e.target.closest('[data-stat-toggle]');
+
+    if(card){const det=card.querySelector('.stat-det');if(det)det.classList.toggle('open');}
+
+  };
 
 
 
@@ -1699,8 +1983,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   };
 
 
-
-  // 画像下の登録済み譜面テーブル（上位100譜面＋検索絞り込み描画）
 
   function renderSongTable(all){
 
@@ -1987,8 +2269,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   $('jFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{const p=JSON.parse(ev.target.result);if(Array.isArray(p.songs)){pushH();st={playerName:p.playerName||'',creditName:p.creditName||'CHUNITHM',showLamp:p.showLamp!==false,songs:dedupeSongs(p.songs)};$('inP').value=st.playerName;$('inCr').value=st.creditName;$('cLmp').checked=st.showLamp;tblLimit=100;render(true);alert('読み込みました！');}}catch{alert('JSON読込失敗');}};r.readAsText(f);e.target.value='';};
 
 
-
-  // 初期データ復元（IndexedDB優先、なければlocalStorageから移行）
 
   (async()=>{
 
