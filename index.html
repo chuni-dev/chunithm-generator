@@ -346,6 +346,64 @@ document.addEventListener('DOMContentLoaded',()=>{
 
 
 
+  // 登録済み楽曲を最新DBに完全自動同期（定数更新＋新バージョン移行に伴うNEW→BEST自動切り替え）
+
+  function syncRegisteredSongsWithDB(songsList){
+
+    if(!dbMap.size||!Array.isArray(songsList)||!songsList.length){
+
+      return{songs:songsList,constUpdated:0,newToBest:0,bestToNew:0,changed:false};
+
+    }
+
+    let constUpdated=0,newToBest=0,bestToNew=0;
+
+    const next=songsList.map(s=>{
+
+      const info=dbMap.get(norm(s.title));
+
+      if(!info)return s;
+
+      let changed=false;
+
+      const item={...s};
+
+      const nc=info.ch?.[s.diff];
+
+      if(nc!==undefined&&Math.abs(nc-item.const)>0.001){
+
+        item.const=nc;
+
+        constUpdated++;
+
+        changed=true;
+
+      }
+
+      const dbIsNew=!!info.isNew;
+
+      if(!!item.isNew!==dbIsNew){
+
+        if(item.isNew&&!dbIsNew)newToBest++;
+
+        else if(!item.isNew&&dbIsNew)bestToNew++;
+
+        item.isNew=dbIsNew;
+
+        changed=true;
+
+      }
+
+      return changed?item:s;
+
+    });
+
+    return{songs:next,constUpdated,newToBest,bestToNew,changed:(constUpdated+newToBest+bestToNew)>0};
+
+  }
+
+
+
   function switchTab(t){
 
     document.querySelectorAll('.drw-tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
@@ -1280,19 +1338,31 @@ document.addEventListener('DOMContentLoaded',()=>{
 
       pushH();
 
-      st={playerName:d.playerName||'',creditName:d.creditName||'CHUNITHM',showLamp:d.showLamp!==false,songs:dedupeSongs(d.songs).map(s=>({...s,jacket:''}))};
+      const loadedSongs=dedupeSongs(d.songs).map(s=>({...s,jacket:''}));
+
+      const synced=syncRegisteredSongsWithDB(loadedSongs);
+
+      st={playerName:d.playerName||'',creditName:d.creditName||'CHUNITHM',showLamp:d.showLamp!==false,songs:synced.songs};
 
       $('inP').value=st.playerName;$('inCr').value=st.creditName;$('cLmp').checked=st.showLamp;
 
       tblLimit=100;
 
-      render(false);
-
       auth={id,pin,lastSync:'読込完了',autoSync:$('cAutoSync').checked};
 
       saveAuth();
 
-      showSyncMsg(`ログイン成功！${st.songs.length}曲のデータを復元しました。`);
+      render(synced.changed);
+
+      const notes=[];
+
+      if(synced.constUpdated)notes.push(`定数更新 ${synced.constUpdated}曲`);
+
+      if(synced.newToBest)notes.push(`NEW→BEST移行 ${synced.newToBest}曲`);
+
+      if(synced.bestToNew)notes.push(`BEST→NEW補正 ${synced.bestToNew}曲`);
+
+      showSyncMsg(`ログイン成功！${st.songs.length}曲のデータを復元しました。`+(notes.length?`（最新DB自動反映: ${notes.join(' / ')}）`:''));
 
     }catch(e){showSyncMsg('エラー: '+e.message,true);}
 
@@ -1314,7 +1384,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 
     $('statGrid').innerHTML='<div style="text-align:center;color:#607066;padding:14px;font-size:.82rem">読み込み中...</div>';
 
-    try{const json=await(await fetch(`${GAS_URL}?action=stats`)).json();if(!json.ok)throw new Error(json.error||'統計取得失敗');globalCache=json;render(false);}
+    try{const json=await(await fetch(`${GAS_URL}?action=stats&t=${Date.now()}`,{cache:'no-store'})).json();if(!json.ok)throw new Error(json.error||'統計取得失敗');globalCache=json;render(false);}
 
     catch(e){$('globalMeta').textContent='統計の取得に失敗しました';$('statGrid').innerHTML=`<div style="text-align:center;color:#c0392b;padding:14px;font-size:.82rem">${esc(e.message)}</div>`;}
 
@@ -1360,19 +1430,69 @@ document.addEventListener('DOMContentLoaded',()=>{
 
 
 
-  async function fetchJson(urls){for(const u of urls){try{const r=await fetch(u,{cache:'no-store'});if(r.ok)return await r.json();}catch{}}return null;}
+  // キャッシュ回避強化：取得URLへタイムスタンプパラメータを自動付与
+
+  function withCacheBust(u,ts){
+
+    return `${u}${u.includes('?')?'&':'?'}t=${ts}`;
+
+  }
 
 
 
-  async function loadDB(){
+  async function fetchJson(urls){
+
+    const ts=Date.now();
+
+    for(const u of urls){
+
+      try{
+
+        const r=await fetch(withCacheBust(u,ts),{cache:'no-store'});
+
+        if(r.ok)return await r.json();
+
+      }catch{}
+
+    }
+
+    return null;
+
+  }
+
+
+
+  async function loadDB({isStartup=false}={}){
+
+    const ts=Date.now();
 
     const[reiwaRec,reiwaAll,metaData]=await Promise.all([
 
-      fetchJson(['https://reiwa.f5.si/chunithm_record.json','https://corsproxy.io/?'+encodeURIComponent('https://reiwa.f5.si/chunithm_record.json'),'https://api.allorigins.win/raw?url='+encodeURIComponent('https://reiwa.f5.si/chunithm_record.json')]),
+      fetchJson([
 
-      fetchJson(['https://reiwa.f5.si/chunirec_all.json','https://corsproxy.io/?'+encodeURIComponent('https://reiwa.f5.si/chunirec_all.json')]),
+        'https://reiwa.f5.si/chunithm_record.json',
 
-      fetchJson(['https://dp4p6x0xfi5o9.cloudfront.net/chunithm/data.json','https://cdn.jsdelivr.net/gh/zetaraku/arcade-songs-fetch@master/data/chunithm/songs.json'])
+        'https://corsproxy.io/?'+encodeURIComponent(`https://reiwa.f5.si/chunithm_record.json?t=${ts}`),
+
+        'https://api.allorigins.win/raw?url='+encodeURIComponent(`https://reiwa.f5.si/chunithm_record.json?t=${ts}`)
+
+      ]),
+
+      fetchJson([
+
+        'https://reiwa.f5.si/chunirec_all.json',
+
+        'https://corsproxy.io/?'+encodeURIComponent(`https://reiwa.f5.si/chunirec_all.json?t=${ts}`)
+
+      ]),
+
+      fetchJson([
+
+        'https://dp4p6x0xfi5o9.cloudfront.net/chunithm/data.json',
+
+        'https://cdn.jsdelivr.net/gh/zetaraku/arcade-songs-fetch@master/data/chunithm/songs.json'
+
+      ])
 
     ]);
 
@@ -1514,13 +1634,55 @@ document.addEventListener('DOMContentLoaded',()=>{
 
 
 
-    dbMap=songMap;db=[...songMap.values()].filter(s=>!hasMetaDB||!!s.ver);renderGenreButtons();renderVerSelect();render(false);
+    dbMap=songMap;db=[...songMap.values()].filter(s=>!hasMetaDB||!!s.ver);
+
+    renderGenreButtons();renderVerSelect();
+
+
+
+    // 起動時の完全自動同期（定数変更＆新バージョン移行に伴うNEW→BEST自動切り替え）
+
+    let autoSummary='';
+
+    if(isStartup&&db.length>50&&st.songs.length){
+
+      const synced=syncRegisteredSongsWithDB(st.songs);
+
+      if(synced.changed){
+
+        st.songs=synced.songs;
+
+        const parts=[];
+
+        if(synced.constUpdated)parts.push(`定数${synced.constUpdated}件`);
+
+        if(synced.newToBest)parts.push(`NEW→BEST${synced.newToBest}件`);
+
+        if(synced.bestToNew)parts.push(`NEW補正${synced.bestToNew}件`);
+
+        autoSummary=` / 自動同期:${parts.join('・')}`;
+
+        render(true);
+
+      }else{
+
+        render(false);
+
+      }
+
+    }else{
+
+      render(false);
+
+    }
+
+
 
     if($('tabNewc').style.display!=='none')renderConstTable();
 
     const newCount=db.filter(x=>x.isNew).length;
 
-    if(db.length>50){$('dbB').textContent=currentVerRaw?`DB適用 (${currentVerRaw} / 新曲${newCount}曲)`:`DB適用済 (${db.length}曲 / 新曲${newCount}曲)`;$('dbB').classList.add('ok');}
+    if(db.length>50){$('dbB').textContent=(currentVerRaw?`DB適用 (${currentVerRaw} / 新曲${newCount}曲)`:`DB適用済 (${db.length}曲 / 新曲${newCount}曲)`)+autoSummary;$('dbB').classList.remove('err');$('dbB').classList.add('ok');}
 
     else{$('dbB').textContent='DB接続失敗（手動入力可）';$('dbB').classList.add('err');}
 
@@ -1528,17 +1690,41 @@ document.addEventListener('DOMContentLoaded',()=>{
 
 
 
-  $('bSync').onclick=()=>{
+  $('bSync').onclick=async()=>{
 
     if(!st.songs.length)return alert('登録済みの譜面がありません。');
 
-    if(!dbMap.size)return alert('楽曲DBが読み込まれていません。');
+    const btn=$('bSync');btn.disabled=true;btn.textContent='⏳ 最新DB取得中...';
 
-    let upd=0;const next=st.songs.map(s=>{const nc=dbMap.get(norm(s.title))?.ch?.[s.diff];return(nc&&Math.abs(nc-s.const)>.001)?(upd++,{...s,const:nc}):s;});
+    try{
 
-    if(!upd)return alert('すべての登録曲はすでに最新の定数と一致しています。');
+      await loadDB({isStartup:false});
 
-    if(confirm(`${upd} 曲の譜面定数を最新DBの値に更新しますか？`)){pushH();st.songs=next;render(true);}
+      if(!dbMap.size)return alert('楽曲DBが読み込まれていません。');
+
+      const synced=syncRegisteredSongsWithDB(st.songs);
+
+      if(!synced.changed)return alert('すべての登録曲はすでに最新の定数・枠と一致しています。');
+
+      const msg=[];
+
+      if(synced.constUpdated)msg.push(`・定数変更: ${synced.constUpdated} 曲`);
+
+      if(synced.newToBest)msg.push(`・新曲枠 → BEST枠へ移行: ${synced.newToBest} 曲`);
+
+      if(synced.bestToNew)msg.push(`・BEST枠 → 新曲枠へ補正: ${synced.bestToNew} 曲`);
+
+      if(confirm(`最新DBとの差分が見つかりました。\n${msg.join('\n')}\n\nすべて反映しますか？`)){
+
+        pushH();st.songs=synced.songs;render(true);
+
+      }
+
+    }finally{
+
+      btn.disabled=false;btn.textContent='登録曲の定数を最新DBで更新';
+
+    }
 
   };
 
@@ -1779,8 +1965,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
 
 
-
-  // 縦軸: スコアランプ(S〜SSS+) / 横軸: レート帯(~14.99, ~15.24, ..., ~16.24) の縦棒グラフ
 
   function buildScoreBarChartSvg(bands){
 
@@ -2402,7 +2586,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 
     $('inP').value=st.playerName;$('inCr').value=st.creditName;$('cLmp').checked=st.showLamp;
 
-    updAuthUI();live();updU();render(false);loadDB();
+    updAuthUI();live();updU();render(false);loadDB({isStartup:true});
 
   })();
 
