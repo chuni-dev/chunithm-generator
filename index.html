@@ -723,11 +723,9 @@ document.addEventListener('DOMContentLoaded',()=>{
     });
 
     if(Array.isArray(reiwaAll)){
-      const rVers=[];let minNewId=Infinity;
+      const rVers=[];
       reiwaAll.forEach(it=>{
         const m=it.meta||it,nv=norm(m.version||m.ver||'');if(nv&&!rVers.includes(nv))rVers.push(nv);
-        const t=m.title||m.name,id=Number(m.id??m.music_id);
-        if(((t&&songMap.get(norm(t))?.isNew)||(currentVerNorm&&nv===currentVerNorm))&&id>0&&id<minNewId)minNewId=id;
       });
       const latestR=rVers.at(-1)||'';
       reiwaAll.forEach(it=>{
@@ -740,9 +738,9 @@ document.addEventListener('DOMContentLoaded',()=>{
           if(d&&typeof o==='object'){const nc=Number(o.notes??o.total_notes??o.note_count??0);if(nc>0)notes[d]=nc;}
         });
         if(!Object.keys(ch).length)return;
-        const key=norm(t),prev=songMap.get(key),rVer=String(m.version||m.ver||'').trim(),rNv=norm(rVer),id=Number(m.id??m.music_id);
+        const key=norm(t),prev=songMap.get(key),rVer=String(m.version||m.ver||'').trim(),rNv=norm(rVer);
         if(hasMetaDB&&!prev&&!(m.isNew||m.new||(currentVerNorm&&rNv===currentVerNorm)))return;
-        const isNew=!!(prev?.isNew||m.isNew||m.new||(hasMetaDB&&!prev)||(minNewId<Infinity&&id>=minNewId)||(currentVerNorm&&rNv===currentVerNorm)||(latestR&&rNv===latestR));
+        const isNew=!!(prev?.isNew||m.isNew||m.new||(hasMetaDB&&!prev)||(currentVerNorm&&rNv===currentVerNorm)||(!currentVerNorm&&latestR&&rNv===latestR));
         const finalVer=prev?.ver||rVer||(isNew?currentVerRaw:'');
         if(finalVer&&!verOrder.some(x=>norm(x)===norm(finalVer)))verOrder.push(finalVer);
         songMap.set(key,{t:prev?.t||t,ch:{...(prev?.ch||{}),...ch},notes:{...(prev?.notes||{}),...notes},cat:prev?.cat||rCat,ver:finalVer,isNew,img:prev?.img||''});
