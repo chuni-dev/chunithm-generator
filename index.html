@@ -1,1510 +1,1612 @@
-<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>CHUNITHM レート対象曲 画像ジェネレーター</title>
-<meta name="application-name" content="CHUNIレート"/>
-<meta name="apple-mobile-web-app-capable" content="yes"/>
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
-<meta name="apple-mobile-web-app-title" content="RATING GEN"/>
-<meta name="mobile-web-app-capable" content="yes"/>
-<meta name="theme-color" content="#0e6b40"/>
-<link id="appFavicon" rel="icon" type="image/png" href=""/>
-<link id="appTouchIcon" rel="apple-touch-icon" sizes="180x180" href=""/>
-<link id="appManifest" rel="manifest" href=""/>
-<script>
-(()=>{
-  function makeIcon(sz){
-    const cv=document.createElement('canvas');
-    cv.width=cv.height=sz;
-    const ctx=cv.getContext('2d'),s=sz/512;
-    ctx.scale(s,s);
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>日本語長文タイピング検定（通常／大会モード）</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='8' y='22' width='84' height='56' rx='12' fill='%231e1e2e' stroke='%2389b4fa' stroke-width='6'/><rect x='20' y='34' width='12' height='10' rx='2' fill='%23cdd6f4'/><rect x='37' y='34' width='12' height='10' rx='2' fill='%23cdd6f4'/><rect x='54' y='34' width='12' height='10' rx='2' fill='%23cdd6f4'/><rect x='71' y='34' width='10' height='10' rx='2' fill='%23f38ba8'/><rect x='20' y='49' width='12' height='10' rx='2' fill='%23cdd6f4'/><rect x='37' y='49' width='12' height='10' rx='2' fill='%23cdd6f4'/><rect x='54' y='49' width='12' height='10' rx='2' fill='%23cdd6f4'/><rect x='71' y='49' width='10' height='10' rx='2' fill='%23a6e3a1'/><rect x='28' y='63' width='44' height='8' rx='3' fill='%2389b4fa'/></svg>">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231e1e2e'/><rect x='14' y='28' width='72' height='44' rx='8' fill='none' stroke='%2389b4fa' stroke-width='5'/><rect x='24' y='38' width='10' height='8' rx='2' fill='%23cdd6f4'/><rect x='38' y='38' width='10' height='8' rx='2' fill='%23cdd6f4'/><rect x='52' y='38' width='10' height='8' rx='2' fill='%23cdd6f4'/><rect x='66' y='38' width='10' height='8' rx='2' fill='%23f38ba8'/><rect x='30' y='54' width='40' height='7' rx='3' fill='%2389b4fa'/></svg>">
+  <style>
+    :root {
+      --bg-base: #11111b;
+      --bg-surface: #1e1e2e;
+      --bg-panel: #181825;
+      --bg-card: #313244;
+      --border-color: #45475a;
+      --text-main: #cdd6f4;
+      --text-sub: #a6adc8;
+      --text-muted: #6c7086;
+      --accent-blue: #89b4fa;
+      --accent-green: #a6e3a1;
+      --accent-red: #f38ba8;
+      --accent-yellow: #f9e2af;
+      --accent-peach: #fab387;
 
-    // 深いグリーンの背景（iOS/Androidのアイコンマスクに綺麗に沿う全面塗り）
-    const bg=ctx.createRadialGradient(256,210,40,256,256,360);
-    bg.addColorStop(0,'#137c4d');
-    bg.addColorStop(1,'#0b5a36');
-    ctx.fillStyle=bg;
-    ctx.fillRect(0,0,512,512);
+      --font-ui: -apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Yu Gothic UI', 'Meiryo', 'Noto Sans CJK JP', 'Segoe UI', sans-serif;
+      --font-mono: 'BIZ UDGothic', 'Osaka-Mono', 'Noto Sans Mono CJK JP', 'Source Han Code JP', 'MS Gothic', 'IPAGothic', 'Menlo', 'Consolas', monospace;
+    }
 
-    const cx=256,cy=202;
-    const gold='#e2b454';
+    * {
+      box-sizing: border-box;
+    }
 
-    // 5つの谷の外側に配置された小さなゴールドアクセント（頂点間 -54°, +18°, +90°, +162°, +234°）
-    ctx.fillStyle=gold;
-    for(let i=0;i<5;i++){
-      const ang=(-90+36+i*72)*Math.PI/180;
-      ctx.save();
-      ctx.translate(cx+Math.cos(ang)*82,cy+Math.sin(ang)*82);
-      ctx.rotate(ang);
-      ctx.beginPath();
-      if(i===2){
-        // 下中央のみひし形
-        ctx.moveTo(15,0);ctx.lineTo(0,13);ctx.lineTo(-15,0);ctx.lineTo(0,-13);
-      }else{
-        // 他4箇所は台形ブロック
-        ctx.moveTo(12,-14);ctx.lineTo(12,14);ctx.lineTo(-10,9);ctx.lineTo(-10,-9);
+    body {
+      font-family: var(--font-ui);
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      background: var(--bg-surface);
+      padding: 24px 30px;
+      border-radius: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--border-color);
+      width: 100%;
+      max-width: 980px;
+    }
+
+    /* ヘッダー */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--bg-card);
+    }
+
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title-icon {
+      width: 26px;
+      height: 26px;
+      color: var(--accent-blue);
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-size: 1.3rem;
+      margin: 0;
+      color: var(--accent-blue);
+      letter-spacing: 0.02em;
+    }
+
+    .theme-selector-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .theme-select {
+      font-family: var(--font-ui);
+      font-size: 0.88rem;
+      color: var(--accent-yellow);
+      background: var(--bg-panel);
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      font-weight: bold;
+      max-width: 400px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .theme-select:focus,
+    .theme-select:hover {
+      border-color: var(--accent-blue);
+    }
+
+    .file-load-btn {
+      font-size: 0.8rem;
+      color: var(--text-main);
+      background: var(--bg-card);
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .file-load-btn:hover {
+      background: #45475a;
+    }
+
+    /* 設定バー */
+    .settings-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-panel);
+      padding: 10px 16px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 12px;
+      border: 1px solid rgba(69, 71, 90, 0.6);
+    }
+
+    .setting-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .setting-label {
+      font-size: 0.82rem;
+      color: var(--text-sub);
+      margin-right: 4px;
+      font-weight: bold;
+    }
+
+    .selector-btn {
+      font-family: var(--font-ui);
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 6px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.15s ease;
+    }
+
+    .selector-btn:hover {
+      background: #45475a;
+    }
+
+    .selector-btn.active {
+      background: var(--accent-blue);
+      color: var(--bg-base);
+      border-color: var(--accent-blue);
+      font-weight: bold;
+    }
+
+    .selector-btn.tournament-active {
+      background: var(--accent-red);
+      color: var(--bg-base);
+      border-color: var(--accent-red);
+      font-weight: bold;
+    }
+
+    /* ステータスバー＆進捗バー */
+    .doc-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mode-badge-normal {
+      color: var(--accent-green);
+      font-weight: bold;
+    }
+
+    .mode-badge-tournament {
+      color: var(--accent-red);
+      font-weight: bold;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: var(--bg-panel);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent-green));
+      transition: width 0.2s ease;
+    }
+
+    .progress-fill.tournament {
+      background: linear-gradient(90deg, var(--accent-peach), var(--accent-red));
+    }
+
+    /* 問題文・解答欄 */
+    .sample-box {
+      background: var(--bg-panel);
+      padding: 16px 20px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      border: 2px solid var(--border-color);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .box-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--accent-blue);
+      margin-bottom: 8px;
+      font-weight: bold;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .box-label-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* 問題文横のインラインタイマー */
+    .inline-timer-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--accent-blue);
+      color: var(--accent-blue);
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      font-variant-numeric: tabular-nums;
+      transition: all 0.2s ease;
+    }
+
+    .inline-timer-badge svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .inline-timer-badge.running {
+      border-color: var(--accent-yellow);
+      color: var(--accent-yellow);
+      background: rgba(249, 226, 175, 0.12);
+    }
+
+    .inline-timer-badge.urgent {
+      border-color: var(--accent-red);
+      color: var(--accent-red);
+      background: rgba(243, 139, 168, 0.18);
+    }
+
+    .no-copy-badge {
+      color: var(--accent-red);
+      background: rgba(243, 139, 168, 0.12);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .aligned-text-area {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      line-height: 1.85;
+      letter-spacing: 0;
+      white-space: pre-wrap;
+      word-break: break-all;
+      overflow-wrap: break-word;
+      width: 100%;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-color) transparent;
+    }
+
+    #sample-text {
+      height: 185px;
+      overflow-y: scroll;
+      padding: 0;
+      margin: 0;
+      color: var(--text-main);
+      display: block;
+    }
+
+    #sample-text::-webkit-scrollbar,
+    #user-input::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    #sample-text::-webkit-scrollbar-thumb,
+    #user-input::-webkit-scrollbar-thumb {
+      background: var(--border-color);
+      border-radius: 5px;
+    }
+
+    .char-correct {
+      color: var(--accent-green);
+    }
+
+    .char-wrong {
+      color: var(--accent-red);
+      background-color: rgba(243, 139, 168, 0.25);
+      text-decoration: underline wavy var(--accent-red);
+    }
+
+    .char-untyped {
+      color: var(--text-muted);
+    }
+
+    .input-box {
+      background: var(--bg-panel);
+      padding: 16px 20px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      border: 2px solid var(--accent-blue);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input-box.tournament-border {
+      border-color: var(--accent-red);
+    }
+
+    .input-box:focus-within {
+      box-shadow: 0 0 0 3px rgba(137, 180, 250, 0.25);
+    }
+
+    .input-box.tournament-border:focus-within {
+      box-shadow: 0 0 0 3px rgba(243, 139, 168, 0.25);
+    }
+
+    #user-input {
+      height: 185px;
+      overflow-y: scroll;
+      background: transparent;
+      color: var(--text-main);
+      border: none;
+      padding: 0;
+      margin: 0;
+      resize: none;
+      outline: none;
+      display: block;
+    }
+
+    #user-input::placeholder {
+      color: var(--text-muted);
+      font-size: 14.5px;
+      font-family: var(--font-ui);
+    }
+
+    /* スコアパネル */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      text-align: center;
+      background: var(--bg-panel);
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(69, 71, 90, 0.6);
+    }
+
+    @media (max-width: 680px) {
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
       }
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
     }
 
-    // 中抜きの太線ゴールドスター
-    ctx.save();
-    ctx.beginPath();
-    const rOut=116,rIn=47;
-    for(let i=0;i<10;i++){
-      const r=i%2===0?rOut:rIn;
-      const a=(-90+i*36)*Math.PI/180;
-      const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;
-      if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      margin-bottom: 4px;
     }
-    ctx.closePath();
-    ctx.lineJoin='miter';
-    ctx.miterLimit=10;
-    ctx.lineWidth=18;
-    ctx.strokeStyle=gold;
-    ctx.stroke();
-    ctx.restore();
 
-    // テキスト「RATING / GEN」
-    ctx.textAlign='center';
-    ctx.textBaseline='middle';
-    ctx.fillStyle='#ffffff';
-    ctx.font='900 58px "M PLUS 1p",sans-serif';
-    ctx.fillText('RATING',256,374);
-
-    ctx.font='800 32px "M PLUS 1p",sans-serif';
-    ctx.fillText('GEN',256,424);
-
-    return cv.toDataURL('image/png');
-  }
-  try{
-    const icon180=makeIcon(180);
-    const icon512=makeIcon(512);
-    document.getElementById('appFavicon').href=icon180;
-    document.getElementById('appTouchIcon').href=icon180;
-    const manifest={
-      name:'CHUNITHM レート対象曲 画像ジェネレーター',
-      short_name:'RATING GEN',
-      start_url:location.href,
-      display:'standalone',
-      background_color:'#0e6b40',
-      theme_color:'#0e6b40',
-      icons:[
-        {src:icon180,sizes:'180x180',type:'image/png'},
-        {src:icon512,sizes:'512x512',type:'image/png'}
-      ]
-    };
-    const blob=new Blob([JSON.stringify(manifest)],{type:'application/manifest+json'});
-    document.getElementById('appManifest').href=URL.createObjectURL(blob);
-  }catch(e){}
-})();
-</script><link href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@700;800;900&family=Oswald:wght@700&display=swap" rel="stylesheet"/><style>:root{--g:#227a4b;--bas:#2ecc71;--adv:#f39c12;--exp:#e74c3c;--mas:#9b59b6;--ult:#1e272e}*{box-sizing:border-box;margin:0;padding:0}body{font:700 1rem/1.5 'M PLUS 1p',sans-serif;background:#f4f7f5;color:#1f2923;padding-bottom:40px;overflow-x:hidden}.hd{background:linear-gradient(135deg,#1b3828,#2b583e);color:#fff;padding:14px 18px;box-shadow:0 2px 8px rgba(0,0,0,.15);position:sticky;top:0;z-index:900}.hd-in,.wrap{max-width:1120px;margin:0 auto}.hd-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.wrap{margin:16px auto;padding:0 12px;display:flex;flex-direction:column;gap:16px}.b-db{padding:3px 8px;border-radius:6px;font-size:.72rem;font-weight:800;background:rgba(255,255,255,.16);color:#ffeaa7}.b-db.ok{background:#27ae60;color:#fff}.b-db.err{background:#c0392b;color:#fff}.b-db.syncing{background:#2980b9;color:#fff}.ham{width:40px;height:36px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;font-size:1.25rem;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center}.drw-bg{position:fixed;inset:0;background:rgba(15,25,19,.55);z-index:1200;display:none}.drw-bg.open{display:block}.drw{position:fixed;top:0;right:0;bottom:0;width:min(540px,96vw);background:#fff;z-index:1201;box-shadow:-6px 0 24px rgba(0,0,0,.22);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .22s}.drw.open{transform:translateX(0)}.drw-hd{background:#1b3828;color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between}.drw-tabs{display:flex;border-bottom:2px solid #e4ede7;background:#f4f8f5;overflow-x:auto}.drw-tab{flex:1;padding:10px 4px;border:none;background:none;font:800 .73rem inherit;color:#4f6357;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}.drw-tab.on{color:#1b3828;border-bottom-color:var(--g);background:#fff}.drw-bd{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px}.pnl{background:#fff;border:1px solid #dce4de;border-radius:12px;padding:16px;box-shadow:0 2px 6px rgba(0,0,0,.04)}.pnl-t{font-size:.98rem;font-weight:800;color:#1b3828;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid #e4ede7;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}.col{display:flex;flex-direction:column;gap:12px}.fg{display:flex;flex-direction:column;gap:6px;position:relative}.lbl{font-size:.82rem;color:#36453c}input[type="text"],input[type="number"],input[type="password"],select,textarea{width:100%;padding:9px 12px;border:1px solid #c5d1c9;border-radius:8px;font:700 .95rem inherit;background:#fff}textarea{font-family:monospace;font-size:.78rem;resize:vertical}input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3px rgba(34,122,75,.15)}.ac{position:absolute;top:100%;left:0;right:0;z-index:999;background:#fff;border:1.5px solid var(--g);border-radius:8px;margin-top:4px;max-height:280px;overflow-y:auto;box-shadow:0 8px 20px rgba(0,0,0,.16);display:none}.ac-i{padding:8px 10px;border-bottom:1px solid #edf2ef;cursor:pointer;display:flex;align-items:center;gap:10px}.ac-i:hover{background:#eef7f1}.ac-th{width:42px;height:42px;border-radius:4px;object-fit:cover;background:#2b2e2c;flex-shrink:0}.ac-tt{font-size:.85rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:5px}.ac-c,.bm{padding:2px 6px;border-radius:4px;color:#fff;font-size:.7rem;font-weight:800;display:inline-block}.ac-c{margin:2px 4px 0 0}.b-new{background:#e67e22;color:#fff;font-size:.65rem;font-weight:900;padding:1px 5px;border-radius:4px;flex-shrink:0}.b-notes{background:#edf2ef;color:#2f4236;border:1px solid #c5d1c9;font:700 .7rem 'Oswald',sans-serif;padding:1px 6px;border-radius:4px;flex-shrink:0;white-space:nowrap}.b-owned{background:#dcfce7;color:#15803d;border:1px solid #86efac;font-size:.63rem;font-weight:900;padding:1px 5px;border-radius:4px;flex-shrink:0}.b-mysc{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex-shrink:0}.b-mysc-top{display:flex;align-items:center;gap:4px;font:700 .8rem 'Oswald',sans-serif;color:#1b3828}.b-rk{padding:0 5px;border-radius:3px;font-size:.68rem;font-weight:900;background:#1e293b;color:#fff}.b-lmp{padding:1px 5px;border-radius:3px;font-size:.65rem;font-weight:900;line-height:1.15;color:#fff;background:#334155}.b-lmp.FC{background:#16a34a;color:#fff}.b-lmp.AJ{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff}.b-lmp.AJC{background:linear-gradient(90deg,#ff4757,#ffa502,#2ed573,#1e90ff);color:#fff}.th-sm{width:52px;height:52px;border-radius:6px;object-fit:cover;border:1px solid #c5d1c9;display:none;background:#2b2e2c}.btns{display:flex;flex-wrap:wrap;gap:6px}.cb{padding:7px 11px;border-radius:7px;border:1.5px solid #cbd6cf;background:#f8faf9;color:#44544a;font-size:.78rem;font-weight:800;cursor:pointer}.cb[data-d="BASIC"].on,.cb[data-ncd="BASIC"].on{background:var(--bas);border-color:var(--bas);color:#fff}.cb[data-d="ADVANCED"].on,.cb[data-ncd="ADVANCED"].on{background:var(--adv);border-color:var(--adv);color:#fff}.cb[data-d="EXPERT"].on,.cb[data-ncd="EXPERT"].on{background:var(--exp);border-color:var(--exp);color:#fff}.cb[data-d="MASTER"].on,.cb[data-ncd="MASTER"].on{background:var(--mas);border-color:var(--mas);color:#fff}.cb[data-d="ULTIMA"].on,.cb[data-ncd="ULTIMA"].on{background:var(--ult);border-color:#ff4757;color:#fff}.cb[data-l].on,.cb[data-sc].on,.cb[data-smode].on,.cb[data-gsub].on,.cb[data-ncf].on,.cb[data-ncg].on,.cb[data-bmm].on,.cb[data-mym].on,.cb[data-ncd="all"].on{background:var(--g);border-color:var(--g);color:#fff}.cb[data-ncg],.cb[data-ncd]{padding:4px 8px;font-size:.72rem}.cb[data-mym],.cb[data-gsub]{padding:5px 9px;font-size:.74rem}.cb[data-l="AJ"].on{background:linear-gradient(135deg,#f39c12,#e67e22);border-color:#d35400;color:#fff}.cb[data-l="AJC"].on{background:linear-gradient(135deg,#ff6b81,#f39c12,#2ed573,#1e90ff);border-color:#1e272e;color:#fff}.adj{padding:5px 8px;font-size:.75rem;font-weight:800;border:1px solid #c5d1c9;background:#f1f6f3;color:#26382d;border-radius:6px;cursor:pointer}.adj.pre{background:#eef5ff;border-color:#bcd3f5;color:#1e4b8f}.rng-box{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:#f4f9f6;border:1px solid #d5e6dc;border-radius:8px;padding:7px 9px}.rng-in{width:76px!important;padding:5px 8px!important;font-size:.82rem!important;text-align:center}.rng-q{padding:3px 7px;font-size:.7rem;font-weight:800;border:1px solid #c5d1c9;background:#fff;color:#26382d;border-radius:5px;cursor:pointer}.rng-q:hover{background:#eef7f1;border-color:var(--g)}.ver-prog{background:#1b3828;color:#fff;border-radius:8px;padding:8px 11px;display:flex;flex-direction:column;gap:5px}.ver-prog-top{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;font-weight:800}.ver-prog-num{font:700 .95rem 'Oswald',sans-serif;color:#ffeaa7}.ver-bar-bg{height:7px;background:rgba(255,255,255,.2);border-radius:4px;overflow:hidden}.ver-bar-fg{height:100%;background:#2ecc71;transition:width .25s}.chk{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#f4f9f6;border:1px solid #d5e6dc;border-radius:8px;cursor:pointer;font-size:.85rem}.chk input{width:17px;height:17px;accent-color:var(--g)}.cbox{display:flex;align-items:center;justify-content:space-between;background:#1e2d24;color:#fff;padding:10px 14px;border-radius:8px;margin-top:4px}.cval{font:700 1.35rem 'Oswald',sans-serif;color:#ffeaa7}.bp{width:100%;padding:12px;background:var(--g);color:#fff;border:none;border-radius:9px;font-size:.98rem;font-weight:800;cursor:pointer;text-align:center}.bp:disabled{opacity:.55;cursor:not-allowed}.bs,.bw,.bd,.bi{padding:7px 12px;border-radius:7px;font-size:.78rem;cursor:pointer}.bs{background:#fff;color:#2d4236;border:1px solid #c2d1c8}.bs:disabled{opacity:.45;cursor:not-allowed}.bw{background:#fff8eb;color:#b45309;border:1px solid #fcd34d;font-weight:800}.bi{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;font-weight:800}.bd{background:#fff5f5;color:#c0392b;border:1px solid #f5c6cb}.bpng{background:#237a4b;color:#fff;border:none;border-radius:10px;padding:13px 32px;font-size:1.05rem;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(35,122,75,.3)}.bpng:disabled{opacity:.6;cursor:not-allowed}#mod,#myMod{display:none;margin-top:10px;padding:12px;background:#eef6f1;border:2px solid #237a4b;border-radius:10px;text-align:center;width:100%}#mod img,#myMod img{max-width:100%;border:1px solid #ccc;border-radius:6px;margin-top:8px}.fit{width:100%;overflow:hidden;display:flex;justify-content:center;align-items:flex-start}#cap{width:920px;min-width:920px;padding:20px 22px 18px;color:#203122;background:#e4f1d8 repeating-linear-gradient(-45deg,rgba(255,255,255,.42) 0,rgba(255,255,255,.42) 18px,rgba(198,226,174,.35) 18px,rgba(198,226,174,.35) 36px);border:1px solid #c3d9b4;transform-origin:top left}.ihd{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:12px}.ittl{font-size:25px;font-weight:900;color:#227a43;line-height:1.15;display:flex;align-items:baseline;gap:10px}.ipb{background:rgba(255,255,255,.65);border-radius:6px;padding:7px 14px;font-size:18px;font-weight:800;color:#3a4a3d;text-align:center;min-height:40px;display:flex;align-items:center;justify-content:center}.irb{background:rgba(255,255,255,.85);border-radius:6px;padding:6px 16px;display:flex;align-items:center;justify-content:center;min-height:50px}.irv{font:700 36px/1 'Oswald',sans-serif;letter-spacing:.02em}.rg{color:#16a34a}.ro{color:#ea580c}.rr{color:#dc2626}.rp{color:#7e22ce}.rb{color:#a16207}.rs{color:#64748b}.rgd{color:#ca8a04}.rpl{color:#6366f1}.isub{background:rgba(255,255,255,.55);border-radius:5px;padding:4px 8px;text-align:center;font-size:12px;font-weight:800;color:#2c3a2e;white-space:nowrap}.isub span{font:700 13px 'Oswald',sans-serif;margin:0 7px 0 3px}.sttl{font-size:18px;font-weight:900;color:#222823;margin:10px 0 6px}.tgrd{background:#7c7e7c;border-radius:4px;padding:8px;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;min-height:80px}.emp{grid-column:1/-1;color:#e6eae6;font-size:13px;text-align:center;padding:24px 0}.tl{background:linear-gradient(180deg,#989a98,#7d7f7d);border:1px solid #636563;border-radius:4px;padding:4px 5px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}.tl-t{display:flex;gap:4px;height:86px}.tl-s{width:52px;flex-shrink:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center}.tl-r{font:700 14px/1 'Oswald',sans-serif;color:#fff}.tl-l{font-size:8.5px;font-weight:800;color:#e2e6e2;display:block;line-height:1.05}.tl-n{font:700 13.5px/1.05 'Oswald',sans-serif;color:#fff}.tl-j{flex:1;position:relative;border-radius:3px;overflow:hidden;background:#2b2e2c;border:1px solid rgba(0,0,0,.35)}.tl-j img{width:100%;height:100%;object-fit:cover;display:block}.tl-p{width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:4px;text-align:center;font-size:10px;font-weight:800;color:#fff;line-height:1.2;word-break:break-all}.tl-d{position:absolute;top:3px;right:3px;width:15px;height:15px;border-radius:3px;transform:rotate(45deg);border:1.5px solid #fff;display:flex;align-items:center;justify-content:center}.tl-d span{transform:rotate(-45deg);font-size:8px;font-weight:900;color:#fff;line-height:1}.bg-BASIC{background:var(--bas)}.bg-ADVANCED{background:var(--adv)}.bg-EXPERT{background:var(--exp)}.bg-MASTER{background:var(--mas)}.bg-ULTIMA{background:#111;border-color:#ff4757}.tl-mp{position:absolute;bottom:17px;right:2px;padding:1px 4px;border-radius:2px;font-size:8.5px;font-weight:900;line-height:1.1;color:#fff;background:rgba(15,18,16,.88);border:1px solid rgba(255,255,255,.55)}.mp-FC{color:#7bed9f;border-color:#7bed9f}.mp-AJ{color:#ffd32a;border-color:#ffd32a}.mp-AJC{background:linear-gradient(90deg,#ff4757,#ffa502,#2ed573,#1e90ff);color:#fff;border-color:#fff}.tl-sb{position:absolute;bottom:0;left:0;right:0;height:16px;background:rgba(10,12,11,.9);display:flex;align-items:center;justify-content:space-between;padding:0 4px;font:700 11px 'Oswald',sans-serif}.tl-tt{margin-top:3px;font-size:11px;font-weight:800;color:#fff;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.65)}.tbl{width:100%;border-collapse:collapse;font-size:.84rem}.tbl th{text-align:left;padding:8px 10px;background:#eef4f0;color:#2f4236;font-weight:800;border-bottom:2px solid #d5e2da}.tbl td{padding:8px 10px;border-bottom:1px solid #e6eee9}.stat-list{display:flex;flex-direction:column;gap:8px}.stat-card{background:#f7faf8;border:1px solid #d6e4dc;border-radius:9px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;transition:border-color .15s}.stat-card.clickable{cursor:pointer}.stat-card.clickable:hover{border-color:var(--g);background:#f1f8f4}.stat-top{display:flex;justify-content:space-between;align-items:center;gap:6px}.stat-c{font:700 1.15rem 'Oswald',sans-serif;color:#1b3828}.stat-n{font-size:.73rem;font-weight:800;color:#52665a;background:#e4ede8;padding:2px 8px;border-radius:10px;flex-shrink:0}.stat-sc{font:700 1.05rem 'Oswald',sans-serif;color:#1f2923;display:flex;align-items:center;justify-content:space-between}.stat-sub{font-size:.72rem;color:#4f6357;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px}.rk-bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#e2e8f0;margin:2px 0}.rk-seg{height:100%;transition:width .25s}.rk-leg{display:flex;flex-wrap:wrap;gap:6px;font-size:.68rem;font-weight:800;color:#334155}.rk-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:3px}.stat-det{display:none;margin-top:6px;padding-top:8px;border-top:1px dashed #cbd5e1;flex-direction:column;gap:8px;cursor:default}.stat-det.open{display:flex}.stat-det-row{display:flex;align-items:center;gap:6px;font-size:.75rem;padding:4px 6px;background:#fff;border-radius:5px;border:1px solid #e2e8f0;cursor:pointer}.stat-det-row:hover{background:#eef7f1}.svg-box{background:#fff;border:1px solid #d5e6dc;border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}.svg-ttl{font-size:.73rem;font-weight:900;color:#1b3828;display:flex;justify-content:space-between;align-items:center}.rb-chart{background:#fff;border:1px solid #d8e5de;border-radius:7px;padding:8px 9px;display:flex;flex-direction:column;gap:5px}.rb-hd{display:flex;justify-content:space-between;align-items:center;font-size:.76rem}.rb-lbl{font:700 .88rem 'Oswald',sans-serif;color:#1b3828;background:#e8f3ec;padding:1px 7px;border-radius:4px}.rb-sc{font:700 .86rem 'Oswald',sans-serif;color:#0f172a}.sc-bar-bg{height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden}.sc-bar-fg{height:100%;background:linear-gradient(90deg,#227a4b,#2ecc71);border-radius:3px}.lmp-bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:#e2e8f0}.nc-grp{border:1px solid #d6e4dc;border-radius:9px;overflow:hidden;background:#fff}.nc-hd{background:#1b3828;color:#fff;padding:5px 10px;display:flex;justify-content:space-between;align-items:center;font:700 1rem 'Oswald',sans-serif}.nc-hd span{font:700 .72rem 'M PLUS 1p',sans-serif;color:#bce3cc}.nc-sec{background:#e8f2ec;color:#1b3828;font-size:.74rem;font-weight:900;padding:5px 10px;border-top:1px solid #d6e4dc;border-bottom:1px solid #d6e4dc}.nc-it{display:flex;align-items:center;gap:8px;padding:6px 9px;border-bottom:1px solid #edf2ef;cursor:pointer}.nc-it:last-child{border-bottom:none}.nc-it:hover{background:#eef7f1}.nc-it.owned{background:#f5fbf7}.nc-th{width:34px;height:34px;border-radius:4px;object-fit:cover;background:#2b2e2c;flex-shrink:0}.nc-tt{font-size:.8rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}.nc-sub{font-size:.68rem;color:#354a3e;font-weight:700;line-height:1.35;margin-top:1px}.gf-frame{width:100%;height:500px;border:1px solid #d5e6dc;border-radius:10px;background:#f8faf9}.cloud-box{background:#f3f9f5;border:1px solid #cfe3d7;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px}.msg-box{font-size:.8rem;font-weight:800;padding:8px 10px;border-radius:7px;display:none;line-height:1.45}.msg-ok{background:#d4edda;color:#155724;border:1px solid #c3e6cb;display:block}.msg-err{background:#f8d7da;color:#721c24;border:1px solid #f5c6cb;display:block}.warn-note{font-size:.75rem;color:#991b1b;background:#fef2f2;border:1px solid #fecaca;padding:8px 10px;border-radius:7px;line-height:1.45}.step-box{background:#f8fafc;border:1px solid #cbd5e1;border-radius:9px;padding:11px;display:flex;flex-direction:column;gap:8px}.step-badge{display:inline-block;background:#1e293b;color:#38bdf8;font-size:.7rem;font-weight:900;padding:2px 7px;border-radius:4px;margin-right:5px}.tbl-ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;background:#f4f9f6;padding:8px 10px;border-radius:8px;border:1px solid #d5e6dc}.bx{padding:6px 10px;border-radius:7px;font-size:.76rem;font-weight:800;cursor:pointer;background:#0f172a;color:#fff;border:1px solid rgba(255,255,255,.32);text-decoration:none;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.bx:hover{background:#1e293b}.x-card{background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;border-radius:10px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #334155}.x-card-btn{background:#fff;color:#0f172a;font-size:.78rem;font-weight:900;padding:7px 12px;border-radius:7px;text-decoration:none;white-space:nowrap;flex-shrink:0}.x-card-btn:hover{background:#e2e8f0}.ft-x{max-width:1120px;margin:8px auto 0;padding:0 12px;text-align:center;font-size:.78rem;color:#4f6357}.ft-x a{color:#0f172a;font-weight:800;text-decoration:underline}</style></head><body><header class="hd"><div class="hd-in"><div><div style="font-size:1.1rem;font-weight:800">CHUNITHM レート対象曲 手動入力式画像ジェネレーター</div><div style="font-size:.76rem;color:#bce3cc">BEST枠（上位30曲）＋ NEW枠（上位20曲） 自動集計・JPEG出力</div></div><div class="btns" style="align-items:center"><span class="b-db" id="dbB">楽曲DB読込中...</span><span class="b-db" id="authBadge" style="cursor:pointer">未ログイン</span><a class="bx" href="https://x.com/chunigenerator" target="_blank" rel="noopener noreferrer" title="公式Xで最新情報を確認">𝕏 最新情報</a><button type="button" class="bi" id="bOpenNet" style="font-weight:900">🌐 NET連携</button><button type="button" class="bs" id="uTop" disabled>↩ 元に戻す</button><button type="button" class="bs" id="bExp">JSON保存</button><button type="button" class="bs" id="bImp">JSON読込</button><input type="file" id="jFile" accept=".json" hidden/><button type="button" class="ham" id="bMenu" aria-label="メニューを開く">☰</button></div></div></header><div class="drw-bg" id="drwBg"></div><aside class="drw" id="drw"><div class="drw-hd"><strong style="font-size:.98rem">メニュー</strong><button type="button" class="bs" id="bClsDrw" style="padding:4px 10px">✕ 閉じる</button></div><div class="drw-tabs"><button type="button" class="drw-tab on" data-tab="net">🌐 NET連携</button><button type="button" class="drw-tab" data-tab="stat">📊 定数別統計</button><button type="button" class="drw-tab" data-tab="newc">📋 全譜面定数表</button><button type="button" class="drw-tab" data-tab="sync">🔑 クラウド同期</button><button type="button" class="drw-tab" data-tab="opin">📮 意見箱</button></div><div class="drw-bd"><div id="tabNet" class="col" style="gap:10px"><div style="font-size:.79rem;color:#1e3a2f;background:#eef7f1;border:1px solid #cce3d4;padding:10px 11px;border-radius:8px;line-height:1.5">CHUNITHM-NET（無料会員OK）からマイレコード（スコア・FC/AJランプ）を取得して一括反映できます。</div><div class="step-box"><div style="font-size:.82rem;font-weight:900;color:#0f172a"><span class="step-badge">STEP 1</span>取得モードを選んでブックマークレットをコピー</div><div class="btns" id="bmModeGrp"><button type="button" class="cb on" data-bmm="hist">⚡ プレイ履歴のみ (直近50件・約1秒)</button><button type="button" class="cb" data-bmm="rank">📚 楽曲別ランキング (全曲一括)</button></div><div id="bmModeDesc" style="font-size:.74rem;color:#1d4ed8;line-height:1.45">CHUNITHM-NETの「レコード ＞ プレイ履歴」から直近50件のスコア・FC/AJランプを一瞬で取得します（自己ベストより高い記録のみ自動反映）。</div><textarea id="bmCode" rows="3" readonly onclick="this.select()"></textarea><button type="button" class="bi" id="bCopyBm" style="width:100%;padding:9px;font-size:.84rem">📋 ブックマークレットをコピー</button><div id="bmCopyMsg" class="msg-box"></div></div><div class="step-box"><div style="font-size:.82rem;font-weight:900;color:#0f172a"><span class="step-badge">STEP 2</span>CHUNITHM-NETでデータ取得</div><div id="bmStep2Txt" style="font-size:.74rem;color:#475569;line-height:1.5">1. CHUNITHM-NETにログインし、<b>レコード ＞ プレイ履歴</b>（またはTOPページ）を開く<br>2. 登録したブックマークレットを実行する<br>3. コピー完了のアラートが出たら下のSTEP3へ貼り付ける</div><a id="netOpenLink" class="bs" href="https://new.chunithm-net.com/chuni-mobile/html/mobile/record/playlog" target="_blank" rel="noopener noreferrer" style="text-align:center;text-decoration:none;font-weight:800;color:#1d4ed8">CHUNITHM-NET プレイ履歴を開く ↗</a></div><div class="step-box"><div style="font-size:.82rem;font-weight:900;color:#0f172a"><span class="step-badge">STEP 3</span>取得データを貼り付けて一括反映</div><textarea id="inNetJson" rows="4" placeholder='ここにコピーしたデータ（[{"title":"...","diff":"MASTER","score":1005998,"lamp":"AJ"},...]）を貼り付け'></textarea><label class="chk" style="font-size:.76rem;padding:6px 8px"><input type="checkbox" id="cNetForce"/><span>既存スコアより低い場合でも上書きする（通常は高い方のみ残します）</span></label><button type="button" class="bp" id="bImportNet" style="font-size:.9rem;padding:11px">⚡ 一括取り込みを実行する</button><div id="netImpMsg" class="msg-box"></div></div></div><div id="tabStat" style="display:none;flex-direction:column;gap:10px"><div class="btns" id="statMode"><button type="button" class="cb on" data-smode="mine">あなたの統計</button><button type="button" class="cb" data-smode="global">みんなの全体統計</button></div><div id="mineStatCtrl" class="col" style="gap:8px"><div style="font-size:.76rem;color:#52665a" id="statMeta">集計対象：対象枠（BEST30＋NEW20）※カードタップで曲内訳を表示</div><div class="btns" id="statScope"><button type="button" class="cb on" data-sc="top">対象枠のみ（BEST30＋NEW20）</button><button type="button" class="cb" data-sc="all">登録済み全曲</button></div></div><div id="globalStatCtrl" style="display:none;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:.76rem;color:#52665a" id="globalMeta">クラウド登録ユーザーの全体統計</span><button type="button" class="bs" id="bReloadStats" style="padding:4px 9px;font-size:.74rem">🔄 再読込</button></div><div class="btns" id="globalSubTabs"><button type="button" class="cb on" data-gsub="rate">🏆 プレイヤーレート分布</button><button type="button" class="cb" data-gsub="songs">🎵 全体登録曲・レート帯グラフ</button><button type="button" class="cb" data-gsub="const">📊 全体定数別平均</button></div><div id="globalSongSearchWrap" style="display:none;gap:6px;flex-direction:column"><input type="text" id="inGStatQ" placeholder="曲名で検索（曲カードタップでレート帯別グラフ表示）" style="font-size:.8rem;padding:6px 9px"/></div></div><div id="statChartTop"></div><div class="stat-list" id="statGrid"></div><div class="nc-grp" id="recBox"><div class="nc-hd"><div>🎯 おすすめ譜面（ID登録者限定）</div><button type="button" class="bs" id="bRefRec" style="padding:2px 8px;font-size:.7rem">🔄 未プレイ入替</button></div><div style="padding:6px 10px;font-size:.74rem;color:#36453c;background:#f4f9f6;border-bottom:1px solid #d6e4dc" id="recMeta"></div><div id="recList"></div></div></div><div id="tabNewc" style="display:none;flex-direction:column;gap:8px"><div class="btns" id="newcFilter"><button type="button" class="cb on" data-ncf="all">全譜面定数表</button><button type="button" class="cb" data-ncf="new">新曲枠のみ</button><button type="button" class="cb" data-ncf="mine">My定数表</button></div><div class="btns" id="newcDiff" style="gap:4px"><button type="button" class="cb on" data-ncd="all">全難易度</button><button type="button" class="cb" data-ncd="ULTIMA">ULT</button><button type="button" class="cb" data-ncd="MASTER">MAS</button><button type="button" class="cb" data-ncd="EXPERT">EXP</button><button type="button" class="cb" data-ncd="ADVANCED">ADV</button><button type="button" class="cb" data-ncd="BASIC">BAS</button></div><div id="verSelWrap" style="display:flex;gap:6px;align-items:center"><select id="selNcVer" style="font-size:.8rem;padding:6px 9px"><option value="all">全バージョン</option></select></div><div class="ver-prog" id="verProg"><div class="ver-prog-top"><span id="verProgLbl">登録進捗（全バージョン）</span><span class="ver-prog-num" id="verProgNum">0 / 0 曲 (0.0%)</span></div><div class="ver-bar-bg"><div class="ver-bar-fg" id="verProgBar" style="width:0%"></div></div></div><div id="myBar" style="display:none;flex-direction:column;gap:7px;background:#eef7f1;border:1.5px solid #b4d4c0;border-radius:8px;padding:8px 10px"><div class="btns" id="myModeGrp" style="gap:5px"><button type="button" class="cb on" data-mym="played">✅ プレイ済み譜面を表示</button><button type="button" class="cb" data-mym="unplayed">⬜ 未プレイ楽曲のみ表示</button></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span id="mySumTxt" style="font-size:.76rem;color:#1b3828;font-weight:800">My定数表</span><button type="button" class="bp" id="bMyJpeg" style="width:auto;padding:6px 12px;font-size:.78rem">📷 My定数表をJPEG保存</button></div><div id="myMod"><div style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:.8rem;color:#1b3828">My定数表を生成しました（長押し・右クリックで保存可）</strong><button type="button" class="bs" id="bClsMyM" style="padding:3px 8px;font-size:.72rem">閉じる</button></div><img id="iMyPrv" src="" alt=""/></div></div><div class="btns" id="newcGenre" style="gap:4px"></div><label class="chk" id="unregWrap" style="font-size:.75rem;padding:5px 9px"><input type="checkbox" id="cOnlyUnreg"/><span>未登録の楽曲のみ表示する（未埋め確認用）</span></label><div class="rng-box"><span style="font-size:.74rem;font-weight:800;color:#2f4236">定数範囲:</span><input type="number" id="inNcMin" class="rng-in" step="0.1" min="1" max="16" placeholder="下限"/><span style="font-size:.8rem;color:#52665a">〜</span><input type="number" id="inNcMax" class="rng-in" step="0.1" min="1" max="16" placeholder="上限"/><div class="btns" style="gap:4px;margin-left:auto"><button type="button" class="rng-q" data-rmin="15.0" data-rmax="15.0">15.0</button><button type="button" class="rng-q" data-rmin="15.0" data-rmax="15.3">15.0-15.3</button><button type="button" class="rng-q" data-rmin="14.5" data-rmax="14.9">14+</button><button type="button" class="rng-q" data-rmin="14.0" data-rmax="14.4">14</button><button type="button" class="rng-q" id="bClrRng" style="color:#c0392b;border-color:#f5c6cb">クリア</button></div></div><input type="text" id="inNewcQ" placeholder="曲名 または 定数 (例: 15.0 / Garakuta) で検索" style="font-size:.84rem;padding:8px 10px"/><div style="font-size:.75rem;color:#52665a" id="newcMeta">タップで登録フォームへ入力</div><div id="newcList" class="col" style="gap:10px"></div></div><div id="tabSync" style="display:none;flex-direction:column;gap:10px"><div style="font-size:.78rem;color:#1e3a2f;background:#eef7f1;border:1px solid #cce3d4;padding:9px 11px;border-radius:8px;line-height:1.45">引き継ぎIDと暗証番号（PIN）を設定すると、データをクラウドに保存し別端末から復元できます。<br><b>✨ 自動保存対応：</b>ログイン中は、譜面の登録・編集・削除やNET連携を行うと自動でクラウドへ同期されます。</div><div class="warn-note">⚠️ <b>重要：</b>自動再発行機能はありません。IDとPINを忘れるとクラウド上のデータを復元できなくなるため、必ずスクリーンショットやメモ等で控えてください。（どうしても忘れた場合は「意見箱」からIDとプレイヤー名をご連絡ください）</div><div class="cloud-box"><div class="fg"><label class="lbl">引き継ぎID（半角英数字・大文字小文字区別なし）</label><div style="display:flex;gap:6px"><input type="text" id="inSyncId" placeholder="例: CHUNI1234" maxlength="20" style="text-transform:uppercase"/><button type="button" class="bs" id="bGenId" style="white-space:nowrap">自動発行</button></div></div><div class="fg"><label class="lbl">暗証番号（PIN・4桁以上の数字など）</label><div style="display:flex;gap:6px"><input type="password" id="inSyncPin" placeholder="例: 1234" maxlength="20"/><button type="button" class="bs" id="bTogPin" style="white-space:nowrap">👁 表示</button></div></div><label class="chk" style="font-size:.78rem;padding:6px 8px"><input type="checkbox" id="cAutoSync" checked/><span>ログイン中は変更時に自動でクラウドへ保存する</span></label><div id="syncMsg" class="msg-box"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px"><button type="button" class="bp" id="bCloudSave" style="font-size:.86rem;padding:10px">☁ クラウドへ保存</button><button type="button" class="bi" id="bCloudLoad" style="font-size:.86rem;padding:10px">📥 クラウドから読込</button></div><div id="syncStatusText" style="font-size:.75rem;color:#4f6357;text-align:center"></div></div><button type="button" class="bd" id="bLogout" style="display:none;width:100%">ログアウト（この端末のID記憶を解除）</button></div><div id="tabOpin" style="display:none;flex-direction:column;gap:10px"><div class="x-card"><div style="min-width:0"><div style="font-size:.82rem;font-weight:900;color:#38bdf8">📢 最新情報・アップデートは公式Xで発信中！</div><div style="font-size:.72rem;color:#cbd5e1;margin-top:2px">新曲DBの更新や不具合修正のお知らせはこちら（@chunigenerator）</div></div><a class="x-card-btn" href="https://x.com/chunigenerator" target="_blank" rel="noopener noreferrer">𝕏 フォロー ↗</a></div><div style="font-size:.8rem;color:#36453c;background:#f2f8f4;border:1px solid #d5e6dc;padding:9px 11px;border-radius:8px">機能追加のリクエスト・定数修正要望・不具合報告はこちらから送信できます。</div><iframe class="gf-frame" src="https://docs.google.com/forms/d/e/1FAIpQLSekhjaOsxZfqBYXhSwN-nE8LscsGbMgP1K3d6wsG1hQpk66Wg/viewform?embedded=true" loading="lazy">読み込んでいます…</iframe><a class="bs" href="https://docs.google.com/forms/d/e/1FAIpQLSekhjaOsxZfqBYXhSwN-nE8LscsGbMgP1K3d6wsG1hQpk66Wg/viewform?usp=header" target="_blank" rel="noopener noreferrer" style="text-align:center;text-decoration:none">別タブでGoogleフォームを開く ↗</a></div></div></aside><main class="wrap"><section class="pnl"><div class="pnl-t"><span id="fTtl">譜面を登録・更新</span><button type="button" class="bs" id="bRst" style="display:none">新規登録に戻す</button></div><div class="grid"><div class="col"><div class="fg"><label class="lbl">楽曲名（文字入力で候補から定数・新曲枠・ジャケット自動入力） *</label><input type="text" id="inT" autocomplete="off" placeholder="例: Titania / 混沌を越えし / 祈"/><div class="ac" id="ac"></div></div><div class="fg"><label class="lbl">難易度</label><div class="btns" id="dGrp"></div></div><div class="fg"><label class="lbl">譜面定数 (1.0 〜 16.0)</label><div style="display:flex;gap:6px"><input type="number" id="inC" step="0.1" min="1" max="16" value="14.5"/><button type="button" class="adj" data-cd="-0.1">-0.1</button><button type="button" class="adj" data-cd="0.1">+0.1</button></div></div><label class="chk"><input type="checkbox" id="inN"/><span>新曲枠（NEW枠）の対象にする（※BEST枠には入りません）</span></label></div><div class="col"><div class="fg"><label class="lbl">スコア (0 〜 1,010,000)</label><input type="number" id="inS" min="0" max="1010000" value="1007500"/><div class="btns" id="sAdj" style="gap:5px"></div><div class="btns" id="sPre" style="gap:5px"></div></div><div class="fg"><label class="lbl">ランプ</label><div class="btns" id="lGrp"></div></div><div class="fg"><label class="lbl">ジャケット画像（候補選択で自動設定／手動変更も可）</label><div style="display:flex;align-items:center;gap:10px"><img id="jTh" class="th-sm" src="" alt=""/><input type="file" id="inJ" accept="image/*" style="font-size:.8rem"/><button type="button" class="bs" id="bClrJ">クリア</button></div></div></div></div><div class="col" style="margin-top:14px"><div class="cbox"><div><div style="font-size:.78rem;color:#a9c7b5">単曲レート / ランク</div><div style="font-size:.75rem;color:#cde3d6" id="lHnt"></div></div><div class="cval" id="lRt"></div></div><button type="button" class="bp" id="bSav">この譜面を登録する</button></div></section><section class="pnl"><div class="pnl-t"><span>画像設定・JPEG出力</span></div><div class="grid" style="align-items:end"><div class="fg"><label class="lbl">PLAYER NAME</label><input type="text" id="inP" placeholder="未設定" maxlength="20"/></div><div class="fg"><label class="lbl">クレジット表記（右上 by ○○）</label><input type="text" id="inCr" value="CHUNITHM" maxlength="20"/></div><label class="chk"><input type="checkbox" id="cLmp" checked/><span>ジャケットにFC/AJランプを表示</span></label></div><div style="margin-top:18px;display:flex;flex-direction:column;align-items:center;gap:10px"><button type="button" class="bpng" id="bPng">選択した画像をJPEGで保存</button><div id="mod"><div style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:.88rem;color:#1b3828">画像を生成しました（長押しまたは右クリックで保存できます）</strong><button type="button" class="bs" id="bClsM">閉じる</button></div><img id="iPrv" src="" alt=""/></div></div></section><div class="fit" id="fit"><div id="sBox" style="position:relative"><div id="cap"><div class="ihd"><div style="flex:1;display:flex;flex-direction:column;gap:6px"><div class="ittl">ベスト枠・新曲枠対象楽曲 <span style="font-size:16px;font-weight:800;color:#2e8b52" id="vCr">by CHUNITHM</span></div><div style="font-size:12px;font-weight:800;color:#4f6353">PLAYER NAME</div><div class="ipb" id="vP">未設定</div></div><div style="width:470px;display:flex;flex-direction:column;gap:4px"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#4f6353"><span>RATING</span><span style="font:700 13px 'Oswald',sans-serif" id="vTm"></span></div><div class="irb"><div class="irv rg" id="vTot">0.000</div></div><div class="isub">BEST<span id="vB">0.000</span>NEW<span id="vN">0.000</span>MAX<span id="vM">0.000</span>OP<span id="vOp" style="margin-right:0">0.00 (0.00%)</span></div></div></div><div class="sttl">BEST枠（上位30曲）</div><div class="tgrd" id="gB"></div><div class="sttl">NEW枠（上位20曲）</div><div class="tgrd" id="gN"></div><div style="margin-top:14px;text-align:center;font-size:10.5px;color:#465749">※掲載されている楽曲ジャケット画像等の著作権・各種権利は、各権利者に帰属します。本ツールは非公式のファン制作物です。</div></div></div></div><section class="pnl"><div class="pnl-t"><span>登録済みの譜面（<span id="rCnt">0</span>件中 <span id="rShowCnt">0</span>件表示）</span><div class="btns"><button type="button" class="bs" id="uBtn" disabled>↩ 元に戻す</button><button type="button" class="bi" id="bSync">登録曲の定数を最新DBで更新</button><button type="button" class="bw" id="bN2B">新曲枠 → ベスト枠へ移行</button><button type="button" class="bd" id="bClr">すべて削除</button></div></div><div class="tbl-ctrl"><input type="text" id="inTblQ" placeholder="登録済み楽曲を検索（曲名）" style="flex:1;min-width:180px;padding:6px 10px;font-size:.82rem"/><select id="selTblDiff" style="width:auto;padding:6px 10px;font-size:.82rem"><option value="all">全難易度</option><option value="ULTIMA">ULTIMA</option><option value="MASTER">MASTER</option><option value="EXPERT">EXPERT</option><option value="ADVANCED">ADVANCED</option><option value="BASIC">BASIC</option></select><span style="font-size:.74rem;color:#52665a">※軽量化のため上位100譜面まで表示（全データは内部DBに保存済）</span></div><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>枠</th><th>楽曲名</th><th>難易度</th><th>定数</th><th>スコア</th><th>ランプ</th><th>単曲レート</th><th>操作</th></tr></thead><tbody id="rBd"></tbody></table></div><div id="tblMoreWrap" style="margin-top:10px;text-align:center;display:none"><button type="button" class="bs" id="bTblMore" style="width:100%;padding:9px;font-weight:800">さらに100譜面を表示する</button></div></section></main><footer class="ft-x">📢 アップデート・新曲DB更新・メンテナンス等の最新情報は <a href="https://x.com/chunigenerator" target="_blank" rel="noopener noreferrer">公式X（@chunigenerator）</a> にてお知らせしています。</footer><script>
-document.addEventListener('DOMContentLoaded',()=>{
-  const GAS_URL='https://script.google.com/macros/s/AKfycbyB-2Za3qHMx2uBFfLIKza0ITievN2DVDmZyiqdFus1tCfJ7WJnTbiUDhuUEr3OtMXv/exec';
-  const [KEY,AUTH_KEY]=['chunithm_miig_style_rating_v1','chunithm_gas_auth_v1'];
-  const IDB_NAME='chunithm_rating_db_v1',IDB_STORE='kv';
-  const DIFFS=['BASIC','ADVANCED','EXPERT','MASTER','ULTIMA'];
-  const DBG={BASIC:'#2ecc71',ADVANCED:'#f39c12',EXPERT:'#e74c3c',MASTER:'#8e44ad',ULTIMA:'#1e272e'};
-  const DMAP={bas:'BASIC',basic:'BASIC',adv:'ADVANCED',advanced:'ADVANCED',exp:'EXPERT',expert:'EXPERT',mas:'MASTER',master:'MASTER',ult:'ULTIMA',ultima:'ULTIMA',0:'BASIC',1:'ADVANCED',2:'EXPERT',3:'MASTER',4:'ULTIMA'};
-  const L_ORD={NONE:0,'':0,FC:1,AJ:2,AJC:3};
-  const RBW=['#ff2a5f','#ff7b00','#eab308','#10b981','#0ea5e9','#9333ea'];
-  const $=id=>document.getElementById(id);
-  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const norm=s=>String(s||'').toLowerCase().replace(/[！-～]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[’'“”"・･\-‐‑–—―〜~：:！!？?（）()［］\[\]\s]/g,'');
-  const isWE=s=>/world.?s.?end|ワールズエンド/i.test(String(s||''));
-  const imgCache=new Map();
-
-  const idb={
-    _p:null,
-    open(){
-      if(this._p)return this._p;
-      this._p=new Promise((res,rej)=>{
-        if(!window.indexedDB)return rej(new Error('no idb'));
-        const req=indexedDB.open(IDB_NAME,1);
-        req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(IDB_STORE))req.result.createObjectStore(IDB_STORE);};
-        req.onsuccess=()=>res(req.result);
-        req.onerror=()=>rej(req.error);
-      });
-      return this._p;
-    },
-    async get(k){
-      try{const db=await this.open();return await new Promise((res,rej)=>{const tx=db.transaction(IDB_STORE,'readonly');const r=tx.objectStore(IDB_STORE).get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}catch{return null;}
-    },
-    async set(k,v){
-      try{const db=await this.open();await new Promise((res,rej)=>{const tx=db.transaction(IDB_STORE,'readwrite');tx.objectStore(IDB_STORE).put(v,k);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);});}catch{}
+    .stat-value {
+      font-size: 1.15rem;
+      font-weight: bold;
+      color: var(--accent-yellow);
+      font-variant-numeric: tabular-nums;
     }
-  };
 
-  async function toData(url){
-    if(!url||url.startsWith('data:'))return url||'';
-    if(typeof imgCache.get(url)==='string')return imgCache.get(url);
-    for(const src of[`https://wsrv.nl/?url=${encodeURIComponent(url)}&w=140&h=140&fit=cover&output=jpg&q=80`,url]){
-      const r=await new Promise(ok=>{
-        const im=new Image();im.crossOrigin='anonymous';
-        const tm=setTimeout(()=>{im.src='';ok(null);},3500);
-        im.onload=()=>{clearTimeout(tm);try{const cv=document.createElement('canvas');cv.width=cv.height=140;cv.getContext('2d').drawImage(im,0,0,140,140);ok(cv.toDataURL('image/jpeg',.80));}catch{ok(null);}};
-        im.onerror=()=>{clearTimeout(tm);ok(null);};
-        im.src=src;
-      });
-      if(r&&r.startsWith('data:')){imgCache.set(url,r);return r;}
+    .stat-hidden {
+      color: var(--text-muted);
     }
-    return '';
-  }
 
-  const BM_HIST=`javascript:(async()=>{if(!location.hostname.includes('chunithm-net'))return alert('CHUNITHM-NETを開いた状態で実行してください');const old=document.getElementById('__cnetHistUi');if(old)old.remove();const ui=document.createElement('div');ui.id='__cnetHistUi';ui.style='position:fixed;top:14px;left:14px;right:14px;max-width:440px;margin:auto;background:#0f172a;color:#fff;padding:16px;border-radius:12px;z-index:999999;box-shadow:0 12px 30px rgba(0,0,0,.6);font-family:sans-serif;border:2px solid #38bdf8';ui.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong style="font-size:14px;color:#38bdf8">CHUNITHM-NET プレイ履歴取得</strong><button id="ch_cls" style="background:none;border:none;color:#94a3b8;font-size:16px;cursor:pointer">✕</button></div><div id="ch_st" style="font-size:12.5px;margin-bottom:8px">プレイ履歴を取得中...</div><div style="background:#1e293b;height:8px;border-radius:4px;overflow:hidden;margin-bottom:10px"><div id="ch_bar" style="width:35%;height:100%;background:#38bdf8;transition:width .2s"></div></div><div style="display:flex;gap:8px"><button id="ch_copy" style="display:none;flex:1;background:#22c55e;color:#fff;border:none;padding:10px;border-radius:7px;cursor:pointer;font-weight:bold;font-size:13px">📋 結果をコピー</button></div><textarea id="ch_out" readonly style="display:none;width:100%;height:110px;margin-top:10px;background:#020617;color:#4ade80;border:1px solid #334155;border-radius:6px;padding:6px;font-size:11px"></textarea>';document.body.appendChild(ui);document.getElementById('ch_cls').onclick=()=>ui.remove();const stEl=document.getElementById('ch_st'),barEl=document.getElementById('ch_bar');try{const res=await fetch('/chuni-mobile/html/mobile/record/playlog',{credentials:'same-origin'});const html=await res.text();const doc=new DOMParser().parseFromString(html,'text/html');const out=[];doc.querySelectorAll('.frame02.w400').forEach(el=>{const t=el.querySelector('.play_musicdata_title')?.textContent?.trim();const sc=parseInt((el.querySelector('.play_musicdata_score_text')?.textContent||'').replace(/[^0-9]/g,''),10);const dfSrc=el.querySelector('.play_track_result img')?.getAttribute('src')||'';if(dfSrc.includes('worldsend'))return;const diff=dfSrc.includes('ultima')?'ULTIMA':dfSrc.includes('master')?'MASTER':dfSrc.includes('expert')?'EXPERT':dfSrc.includes('advanced')?'ADVANCED':'BASIC';const imgs=[...el.querySelectorAll('.play_musicdata_icon img')].map(i=>i.getAttribute('src')||'');const lamp=imgs.some(s=>s.includes('alljusticecritical'))?'AJC':imgs.some(s=>s.includes('alljustice'))?'AJ':imgs.some(s=>s.includes('fullcombo'))?'FC':'NONE';const rawImg=el.querySelector('.play_jacket_img img')?.getAttribute('data-original')||el.querySelector('.play_jacket_img img')?.getAttribute('src')||'';const jacket=rawImg?(rawImg.startsWith('http')?rawImg:location.origin+rawImg):'';if(t&&sc>0)out.push({title:t,diff,score:sc,lamp,jacket})});barEl.style.width='100%';if(!out.length){stEl.textContent='プレイ履歴が見つかりませんでした。CHUNITHM-NETにログイン中か確認してください。';return;}stEl.textContent='完了！プレイ履歴 '+out.length+' 件を取得しました。下のボタンでコピーしてください。';const outEl=document.getElementById('ch_out'),cpBtn=document.getElementById('ch_copy');outEl.style.display='block';cpBtn.style.display='block';outEl.value=JSON.stringify(out);outEl.focus();outEl.select();if(outEl.setSelectionRange)outEl.setSelectionRange(0,outEl.value.length);cpBtn.onclick=async()=>{outEl.focus();outEl.select();if(outEl.setSelectionRange)outEl.setSelectionRange(0,outEl.value.length);try{await navigator.clipboard.writeText(outEl.value);cpBtn.textContent='✅ コピー完了！ジェネレーターへ貼付'}catch(e){document.execCommand('copy');cpBtn.textContent='✅ コピー完了！'}};}catch(e){stEl.textContent='取得エラー: '+e.message;}})();`;
-  const BM_RANK=`javascript:(async()=>{if(window.__cnetRunning)return;const forms=[...document.querySelectorAll('form[action*="sendRankingDetail"]')];if(!forms.length)return alert('CHUNITHM-NETの「ランキング ＞ 楽曲別」（MASTERやEXPERT等）を開いた状態で実行してください');window.__cnetRunning=true;const diffMap={'0':'BASIC','1':'ADVANCED','2':'EXPERT','3':'MASTER','4':'ULTIMA'};let stop=false;const results=[];const ui=document.createElement('div');ui.style='position:fixed;top:14px;left:14px;right:14px;max-width:440px;margin:auto;background:#0f172a;color:#fff;padding:16px;border-radius:12px;z-index:999999;box-shadow:0 12px 30px rgba(0,0,0,.6);font-family:sans-serif;border:2px solid #38bdf8';ui.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong style="font-size:14px;color:#38bdf8">CHUNITHM-NET マイレコード取得</strong><button id="c_cls" style="background:none;border:none;color:#94a3b8;font-size:16px;cursor:pointer">✕</button></div><div id="c_st" style="font-size:12.5px;margin-bottom:8px">準備中...</div><div style="background:#1e293b;height:8px;border-radius:4px;overflow:hidden;margin-bottom:10px"><div id="c_bar" style="width:0%;height:100%;background:#38bdf8;transition:width .2s"></div></div><div style="display:flex;gap:8px"><button id="c_stop" style="flex:1;background:#ef4444;color:#fff;border:none;padding:8px;border-radius:7px;cursor:pointer;font-weight:bold;font-size:12px">停止してここまでの結果を出力</button><button id="c_copy" style="display:none;flex:1;background:#22c55e;color:#fff;border:none;padding:8px;border-radius:7px;cursor:pointer;font-weight:bold;font-size:13px">📋 結果をコピー</button></div><textarea id="c_out" readonly style="display:none;width:100%;height:110px;margin-top:10px;background:#020617;color:#4ade80;border:1px solid #334155;border-radius:6px;padding:6px;font-size:11px"></textarea>';document.body.appendChild(ui);document.getElementById('c_cls').onclick=()=>{stop=true;ui.remove();window.__cnetRunning=false};document.getElementById('c_stop').onclick=()=>{stop=true};const stEl=document.getElementById('c_st'),barEl=document.getElementById('c_bar'),parser=new DOMParser();for(let i=0;i<forms.length;i++){if(stop)break;const f=forms[i],formTitle=f.querySelector('.music_title')?.textContent.trim()||'',formDiff=diffMap[f.querySelector('input[name="diff"]')?.value||'3']||'MASTER',body=new URLSearchParams(new FormData(f));stEl.textContent='取得中 ('+(i+1)+'/'+forms.length+'曲): '+formTitle+' [発見:'+results.length+'曲]';barEl.style.width=Math.round(((i+1)/forms.length)*100)+'%';try{const res=await fetch(f.action,{method:'POST',body,credentials:'same-origin'}),html=await res.text(),doc=parser.parseFromString(html,'text/html'),title=doc.querySelector('.course_musicdata_title_text')?.textContent.trim()||formTitle,dfSrc=doc.querySelector('.play_track_result img')?.getAttribute('src')||'',diff=dfSrc.includes('ultima')?'ULTIMA':dfSrc.includes('master')?'MASTER':dfSrc.includes('expert')?'EXPERT':dfSrc.includes('advanced')?'ADVANCED':dfSrc.includes('basic')?'BASIC':formDiff,scTxt=doc.querySelector('.rank_playdata_highscore .text_b')?.textContent.trim();if(scTxt){const score=parseInt(scTxt.replace(/[^0-9]/g,''),10);if(!isNaN(score)&&score>0){const imgs=[...doc.querySelectorAll('.play_musicdata_icon img,.rank_playdata_block img')].map(x=>x.getAttribute('src')||'');const lamp=imgs.some(s=>s.includes('alljusticecritical'))?'AJC':imgs.some(s=>s.includes('alljustice'))?'AJ':imgs.some(s=>s.includes('fullcombo'))?'FC':'NONE';results.push({title,diff,score,lamp})}}}catch(e){}await new Promise(r=>setTimeout(r,600))}window.__cnetRunning=false;stEl.textContent='完了！プレイ済み '+results.length+' 曲を取得しました。下のボタンでコピーしてください。';document.getElementById('c_stop').style.display='none';const out=document.getElementById('c_out'),cpBtn=document.getElementById('c_copy');out.style.display='block';cpBtn.style.display='block';out.value=JSON.stringify(results);out.focus();out.select();if(out.setSelectionRange)out.setSelectionRange(0,out.value.length);cpBtn.onclick=async()=>{out.focus();out.select();if(out.setSelectionRange)out.setSelectionRange(0,out.value.length);try{await navigator.clipboard.writeText(out.value);cpBtn.textContent='✅ コピー完了！ジェネレーターへ貼付'}catch(e){document.execCommand('copy');cpBtn.textContent='✅ コピー完了！'}}})();`;
-  let bmMode='hist';
-  const updBmUI=()=>{
-    $('bmCode').value=bmMode==='hist'?BM_HIST:BM_RANK;
-    $('bmModeDesc').textContent=bmMode==='hist'?'CHUNITHM-NETの「レコード ＞ プレイ履歴」から直近50件のスコア・FC/AJランプを一瞬で取得します（自己ベストより高い記録のみ自動反映）。':'CHUNITHM-NETの「ランキング ＞ 楽曲別」を開いて実行すると、対象難易度のプレイ済み全曲を一括取得します。';
-    $('bmStep2Txt').innerHTML=bmMode==='hist'?'1. CHUNITHM-NETにログインし、<b>レコード ＞ プレイ履歴</b>（またはTOPページ）を開く<br>2. 登録したブックマークレットを実行する<br>3. 完了後に画面へ出る<b>「結果をコピー」</b>を押して下のSTEP3へ貼り付ける':'1. CHUNITHM-NETにログインし、<b>ランキング ＞ 楽曲別 ＞ MASTER</b>（またはEXPERT / ULTIMA等）を開く<br>2. 登録したブックマークレットを実行する<br>3. 完了後に画面へ出る<b>「結果をコピー」</b>を押す';
-    $('netOpenLink').href=bmMode==='hist'?'https://new.chunithm-net.com/chuni-mobile/html/mobile/record/playlog':'https://new.chunithm-net.com/chuni-mobile/html/mobile/ranking/master';
-    $('netOpenLink').textContent=bmMode==='hist'?'CHUNITHM-NET プレイ履歴を開く ↗':'CHUNITHM-NET 楽曲別ランキングを開く ↗';
-  };
-  updBmUI();
-  $('bmModeGrp').onclick=e=>{const m=e.target.dataset.bmm;if(!m)return;bmMode=m;document.querySelectorAll('#bmModeGrp .cb').forEach(b=>b.classList.toggle('on',b.dataset.bmm===m));updBmUI();};
+    /* コントロールボタン */
+    .controls {
+      text-align: center;
+      margin-top: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
 
-  $('bCopyBm').onclick=async()=>{
-    const el=$('bmCode'),msg=$('bmCopyMsg');el.select();
-    try{await navigator.clipboard.writeText(el.value);}catch{document.execCommand('copy');}
-    msg.textContent='✅ ブックマークレットをコピーしました！ブラウザのブックマークURL欄に貼り付けて保存してください。';
-    msg.className='msg-box msg-ok';
-  };
+    .main-btn {
+      font-family: var(--font-ui);
+      background: var(--accent-green);
+      color: var(--bg-base);
+      border: none;
+      padding: 10px 22px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.94rem;
+      font-weight: bold;
+      transition: background 0.15s;
+    }
 
-  $('bImportNet').onclick=()=>{
-    const raw=$('inNetJson').value.trim(),msg=$('netImpMsg'),force=$('cNetForce').checked;
-    if(!raw){msg.textContent='取得したJSONデータを貼り付けてください。';msg.className='msg-box msg-err';return;}
-    let arr;
-    try{arr=JSON.parse(raw);}catch{msg.textContent='JSONの形式が正しくありません。コピーした文字列全体をそのまま貼り付けてください。';msg.className='msg-box msg-err';return;}
-    if(!Array.isArray(arr)||!arr.length){msg.textContent='取り込める楽曲データが見つかりませんでした。';msg.className='msg-box msg-err';return;}
+    .main-btn:hover {
+      background: #94e2d5;
+    }
 
-    pushH();
-    const map=new Map(st.songs.map(s=>[`${norm(s.title)}_${s.diff}`,{...s}]));
-    let added=0,updated=0,skipped=0,unmatched=0;
+    .sub-btn {
+      font-family: var(--font-ui);
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 9px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: background 0.15s;
+    }
 
-    arr.forEach(item=>{
-      const rawTitle=String(item.title||'').trim();
-      const diff=DMAP[String(item.diff||'').toLowerCase()]||'MASTER';
-      const score=Math.max(0,Math.min(1010000,parseInt(item.score,10)||0));
-      const inLamp=score===1010000?'AJC':(['FC','AJ','AJC'].includes(item.lamp)?item.lamp:'NONE');
-      if(!rawTitle||score<=0)return;
+    .sub-btn:hover {
+      background: #45475a;
+    }
 
-      const key=`${norm(rawTitle)}_${diff}`;
-      const dbInfo=dbMap.get(norm(rawTitle));
-      const cVal=dbInfo?.ch?.[diff];
-      if(!dbInfo||cVal===undefined)unmatched++;
+    .finish-btn {
+      background: rgba(249, 226, 175, 0.15);
+      color: var(--accent-yellow);
+      border: 1px solid var(--accent-yellow);
+    }
 
-      const inJacket=String(item.jacket||'').trim();
-      const prev=map.get(key);
-      if(prev){
-        const bestLamp=(L_ORD[inLamp]||0)>(L_ORD[prev.lamp||'NONE']||0)?inLamp:(prev.lamp||'NONE');
-        const nextJacket=(!prev.jacket&&inJacket)?inJacket:(prev.jacket||'');
-        if(force||score>prev.score||bestLamp!==(prev.lamp||'NONE')||nextJacket!==(prev.jacket||'')){
-          if(force||score>prev.score)prev.score=score;
-          prev.lamp=bestLamp;
-          if(nextJacket)prev.jacket=nextJacket;
-          if(cVal!==undefined)prev.const=cVal;
-          if(dbInfo)prev.isNew=!!dbInfo.isNew;
-          updated++;
-        }else skipped++;
-      }else{
-        map.set(key,{id:'s_'+Date.now()+Math.random().toString(36).slice(2,6),title:dbInfo?.t||rawTitle,diff,const:cVal!==undefined?cVal:14.0,score,lamp:inLamp,isNew:!!dbInfo?.isNew,jacket:inJacket});
-        added++;
+    .finish-btn:hover {
+      background: rgba(249, 226, 175, 0.25);
+    }
+
+    .result-show-btn {
+      background: rgba(137, 180, 250, 0.22);
+      color: var(--accent-blue);
+      border: 1px solid var(--accent-blue);
+      font-weight: bold;
+    }
+
+    .result-show-btn:hover:not(:disabled) {
+      background: rgba(137, 180, 250, 0.35);
+    }
+
+    .result-show-btn:disabled {
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      border-color: var(--border-color);
+      cursor: not-allowed;
+      opacity: 0.6;
+      font-weight: normal;
+    }
+
+    .warning-toast {
+      display: none;
+      color: var(--accent-red);
+      font-size: 0.85rem;
+      font-weight: bold;
+      width: 100%;
+      margin-top: 4px;
+    }
+
+    .hint {
+      font-size: 0.82rem;
+      color: var(--text-sub);
+      width: 100%;
+      margin-top: 4px;
+    }
+
+    /* 採点結果モーダル */
+    .result-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 17, 27, 0.92);
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .result-card {
+      background: var(--bg-surface);
+      padding: 26px 32px;
+      border-radius: 18px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+      border: 1px solid var(--border-color);
+    }
+
+    .result-header-tags {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .res-tag {
+      font-size: 0.8rem;
+      padding: 3px 11px;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      color: var(--accent-blue);
+      border: 1px solid var(--border-color);
+      font-weight: bold;
+    }
+
+    .res-tag.tournament {
+      color: var(--accent-red);
+      border-color: var(--accent-red);
+    }
+
+    .result-title {
+      font-size: 1.4rem;
+      color: var(--accent-blue);
+      margin: 4px 0 8px;
+    }
+
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.6rem;
+      font-weight: 900;
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      margin: 4px 0 10px;
+      background: var(--bg-panel);
+      border: 3px solid var(--accent-yellow);
+    }
+
+    .rank-S { color: var(--accent-yellow); border-color: var(--accent-yellow); }
+    .rank-A { color: var(--accent-green); border-color: var(--accent-green); }
+    .rank-B { color: var(--accent-blue); border-color: var(--accent-blue); }
+    .rank-C { color: var(--accent-peach); border-color: var(--accent-peach); }
+    .rank-D { color: var(--accent-red); border-color: var(--accent-red); }
+
+    .score-display {
+      font-size: 1.45rem;
+      font-weight: bold;
+      color: var(--text-main);
+      margin-bottom: 14px;
+    }
+
+    .score-display span {
+      color: var(--accent-green);
+      font-size: 1.95rem;
+    }
+
+    .penalty-banner {
+      background: rgba(243, 139, 168, 0.14);
+      border: 1px solid var(--accent-red);
+      color: var(--accent-red);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: bold;
+      margin-bottom: 14px;
+    }
+
+    .penalty-banner.normal-banner {
+      background: rgba(137, 180, 250, 0.14);
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px 16px;
+      background: var(--bg-panel);
+      padding: 14px 18px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .result-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 4px;
+      border-bottom: 1px solid var(--bg-card);
+      font-size: 0.88rem;
+    }
+
+    .result-item strong {
+      color: var(--accent-yellow);
+    }
+
+    .result-item strong.penalty-text {
+      color: var(--accent-red);
+    }
+
+    .result-item strong.ten-min-text {
+      color: var(--accent-green);
+    }
+
+    .miss-summary-box {
+      background: var(--bg-panel);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      text-align: left;
+      border: 1px solid var(--border-color);
+    }
+
+    .miss-summary-title {
+      font-size: 0.9rem;
+      font-weight: bold;
+      color: var(--accent-red);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .miss-list {
+      max-height: 155px;
+      overflow-y: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .miss-chip {
+      background: var(--bg-card);
+      border: 1px solid rgba(243, 139, 168, 0.6);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.84rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .miss-pos {
+      color: var(--text-sub);
+      font-size: 0.76rem;
+    }
+
+    .miss-expected {
+      color: var(--accent-green);
+      font-weight: bold;
+    }
+
+    .miss-actual {
+      color: var(--accent-red);
+      font-weight: bold;
+    }
+
+    .miss-actual.strike {
+      text-decoration: line-through;
+    }
+
+    .no-miss-msg {
+      color: var(--accent-green);
+      font-size: 0.9rem;
+      font-weight: bold;
+    }
+
+    .result-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      font-family: var(--font-ui);
+      padding: 11px 24px;
+      font-size: 0.94rem;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent-blue);
+      color: var(--bg-base);
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .action-btn:hover {
+      background: #b4befe;
+    }
+
+    .review-btn {
+      font-family: var(--font-ui);
+      padding: 11px 20px;
+      font-size: 0.92rem;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .review-btn:hover {
+      background: #45475a;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="title-wrap">
+        <svg class="title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="4" width="20" height="16" rx="2" ry="2"></rect>
+          <path d="M6 8h.01"></path>
+          <path d="M10 8h.01"></path>
+          <path d="M14 8h.01"></path>
+          <path d="M18 8h.01"></path>
+          <path d="M8 12h.01"></path>
+          <path d="M12 12h.01"></path>
+          <path d="M16 12h.01"></path>
+          <path d="M7 16h10"></path>
+        </svg>
+        <h1 id="main-title">日本語長文タイピング検定</h1>
+      </div>
+      <div class="theme-selector-wrap">
+        <span class="setting-label">問題選択：</span>
+        <select id="theme-select" class="theme-select" onchange="selectStoryByIndex(this.value)">
+          <option value="0">読み込み中...</option>
+        </select>
+        <label class="file-load-btn" title="手元の articles.json ファイルを直接読み込みます">
+          JSON読込
+          <input type="file" id="json-file-input" accept=".json,application/json" style="display:none;" onchange="handleManualJsonUpload(event)">
+        </label>
+      </div>
+    </div>
+
+    <div class="settings-bar">
+      <div class="setting-group" id="mode-selector">
+        <span class="setting-label">モード：</span>
+        <button class="selector-btn active" id="btn-mode-normal" onclick="setMode('normal')">通常モード (1ミス -1文字)</button>
+        <button class="selector-btn" id="btn-mode-tournament" onclick="setMode('tournament')">大会モード (1ミス -10文字)</button>
+      </div>
+
+      <div class="setting-group" id="time-selector">
+        <span class="setting-label">制限時間：</span>
+        <button class="selector-btn" onclick="setDuration(60, this)">1分</button>
+        <button class="selector-btn" onclick="setDuration(180, this)">3分</button>
+        <button class="selector-btn" onclick="setDuration(300, this)">5分</button>
+        <button class="selector-btn active" onclick="setDuration(600, this)">10分</button>
+      </div>
+    </div>
+
+    <div class="doc-info">
+      <span id="doc-length-info">課題文字数：2050文字</span>
+      <span id="mode-info" class="mode-badge-normal">【通常モード】1ミスにつき -1文字 減点</span>
+      <span id="status-info">状態：待機中（打ち始めるとタイマー開始）</span>
+    </div>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <div class="sample-box" id="sample-box">
+      <div class="box-label">
+        <div class="box-label-left">
+          <span>問題文（段落冒頭1文字空き・改行あり）</span>
+          <span class="inline-timer-badge" id="inline-timer-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="13" r="8"></circle>
+              <path d="M12 9v4l2.5 2.5"></path>
+              <path d="M9 2h6"></path>
+            </svg>
+            残り時間 <span id="inline-time">10:00</span>
+          </span>
+        </div>
+        <span class="no-copy-badge">※コピー＆ペースト禁止</span>
+      </div>
+      <div class="aligned-text-area" id="sample-text">問題データを読み込んでいます...</div>
+    </div>
+
+    <div class="input-box" id="input-box">
+      <div class="box-label">
+        <span>解答欄（段落冒頭のスペースと改行も問題文通りに入力してください）</span>
+        <span style="color:#a6adc8; font-weight:normal;">※半角スペース・全角スペースどちらでも自動判定</span>
+      </div>
+      <textarea
+        id="user-input"
+        class="aligned-text-area"
+        placeholder="ここをクリックして最初のスペースから打ち始めるとタイマーがスタートします（Escキーでいつでも最初からやり直し）"
+        spellcheck="false"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+      ></textarea>
+    </div>
+
+    <div class="stats">
+      <div>
+        <div class="stat-label">残り時間</div>
+        <div class="stat-value"><span id="time">10:00</span></div>
+      </div>
+      <div>
+        <div class="stat-label">現在の入力文字数</div>
+        <div class="stat-value"><span id="typed-length">0</span> / <span id="target-length-stat">2050</span>文字</div>
+      </div>
+      <div>
+        <div class="stat-label">正誤判定</div>
+        <div class="stat-value stat-hidden" id="judge-status">終了後に採点</div>
+      </div>
+      <div>
+        <div class="stat-label">有効文字数 / 正確率</div>
+        <div class="stat-value stat-hidden" id="accuracy-status">終了後に算出</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="main-btn" onclick="manualStart()">スタート（入力欄にフォーカス）</button>
+      <button class="sub-btn" onclick="retrySameStory()">最初からやり直し (Esc)</button>
+      <button class="sub-btn" onclick="switchToRandomStory()">ランダムで別の問題に変更</button>
+      <button class="sub-btn result-show-btn" id="show-result-btn" onclick="openResultModal()" disabled title="採点完了後にスコア画面を再表示できます">採点結果を表示</button>
+      <button class="sub-btn finish-btn" id="finish-early-btn" onclick="finishAndGrade()" style="display:none;">途中で採点して終了する</button>
+      <div class="warning-toast" id="warning-toast">※コピー＆ペースト操作は禁止されています！</div>
+      <div class="hint" id="mode-hint">※制限時間終了で自動採点 ／ Escキーを押すといつでも同じ問題文の最初からやり直せます</div>
+    </div>
+  </div>
+
+  <!-- 一括自動採点結果モーダル -->
+  <div class="result-overlay" id="result-overlay" onclick="if (event.target === this) closeResultForReview()">
+    <div class="result-card">
+      <div class="result-header-tags">
+        <span class="res-tag" id="res-theme-tag">No.01</span>
+        <span class="res-tag" id="res-length-tag">全2050文字</span>
+        <span class="res-tag" id="res-mode-tag">通常モード</span>
+      </div>
+      <h2 class="result-title">一括自動採点結果</h2>
+      <div class="rank-badge" id="res-rank">A</div>
+      <div class="score-display">総合スコア：<span id="res-score">0</span> 点</div>
+
+      <div class="penalty-banner" id="res-penalty-banner">
+        減点内訳：ミス 0文字 × 1文字 ＝ -0文字 マイナス
+      </div>
+
+      <div class="result-grid">
+        <div class="result-item"><span>有効文字数</span><strong id="res-effective">0 文字</strong></div>
+        <div class="result-item"><span>純粋な正解文字数</span><strong id="res-correct">0 / 2050 文字</strong></div>
+        <div class="result-item"><span>10分換算（有効文字数）</span><strong id="res-ten-min" class="ten-min-text">0 文字</strong></div>
+        <div class="result-item"><span>ミス文字数</span><strong id="res-wrong" class="penalty-text">0 文字</strong></div>
+        <div class="result-item"><span>有効速度</span><strong id="res-cpm">0 文字/分</strong></div>
+        <div class="result-item"><span>正確率</span><strong id="res-acc">100 %</strong></div>
+        <div class="result-item"><span>設定時間</span><strong id="res-time">10 分</strong></div>
+        <div class="result-item"><span>実計測時間</span><strong id="res-elapsed">10分00秒</strong></div>
+      </div>
+
+      <div class="miss-summary-box">
+        <div class="miss-summary-title">
+          <span>ミスした文字・箇所まとめ（正解 → あなたの入力）</span>
+          <span id="miss-summary-count">0件</span>
+        </div>
+        <div class="miss-list" id="miss-list"></div>
+      </div>
+
+      <div class="result-actions">
+        <button class="review-btn" onclick="closeResultForReview()">問題文で全体の正誤を確認する</button>
+        <button class="review-btn" onclick="retrySameStory()">同じ問題でもう一度やり直す (Esc)</button>
+        <button class="action-btn" onclick="closeResultAndRestart()">別の問題文で再挑戦</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FULLWIDTH_SPACE = "\u3000";
+
+    const DEFAULT_ARTICLES = [
+      {
+        title: "模擬問題 1：日本の伝統的な和傘と微生物の発酵文化",
+        paragraphs: [
+          " 雨の日のお出掛けを心待ちにさせてくれる道具の一つに、竹と和紙で作られた伝統的な和傘があります。雨粒が張りのある和紙をたたく軽やかな音や、内側から透けて見える竹骨の美しい幾何学模様は、現代の洋傘にはない独特の風情を感じさせます。かつては日常の雨具として広く親しまれていましたが、現在では職人の手仕事による工芸品として、国内外から高い注目を集めています。",
+          " この和傘の制作には、実に多くの工程と専門的な技術が求められます。まず、良質な真竹を細かく割り、一本一本の骨を削り出す作業から始まります。数十本にも及ぶ骨の太さや長さがわずかに狂うだけでも、開閉の滑らかさや閉じたときの美しい姿が損なわれてしまうため、ミリ単位の精密な調整が欠かせません。次に、それらの骨を糸で編み上げて骨組みを完成させ、手すき和紙を丁寧に張り合わせていきます。",
+          " さらに、雨をはじくための防水加工として、和紙の表面にえごま油や亜麻仁油を塗り込み、太陽の光に当ててじっくりと乾燥させます。この油引きの工程を経ることで、和紙は半透明の美しいあめ色へと変化し、優れた耐久性と耐水性を備えるようになります。また、傘の開閉を支えるろくろと呼ばれる中心部品の加工や、糸飾りによる補強など、細部に至るまで機能美と堅牢性を両立させる工夫が凝らされています。一つの傘が完成するまでには数十もの工程があり、それぞれの分野を専門とする職人が分業で腕を振るうことで、初めて最高品質の一本が生み出されるのです。",
+          " 日本各地には、気候や風土に合わせて発展した伝統的な和傘の産地が今も残っています。たとえば、良質な和紙と竹の産地に恵まれた地域では、古くから丈夫で美しい和傘が作られ、旅人や庶民の暮らしを支えてきました。傘の骨組みを閉じる際に紙が整然と折り畳まれる構造は、限られた空間に効率よく収納するための優れた知恵でもあり、現代の折り畳み傘や工業製品の設計にも通じる発想と言えます。",
+          " 近年では、伝統的な技法を守りながらも、現代の住空間に合わせた照明器具やインテリアとして和傘の技術を活用する試みも広がっています。柔らかな光を通す和紙の特性は、室内に穏やかな陰影を生み出し、見る人の心を和ませてくれます。長い年月をかけて培われた先人の知恵と美意識は、形を変えながらも私たちの暮らしの中で息づき続けているのです。",
+          " 私たちの食卓に並ぶ身近な食品の中には、目に見えない小さな微生物の働きによって生み出されるものが数多く存在します。みそやしょうゆ、納豆、ヨーグルト、チーズといった発酵食品は、古くから世界各地の食文化を支えてきました。冷蔵庫や冷凍技術が存在しなかった時代において、食材を腐敗から守り、長期間保存するための生活の知恵として発展してきたものです。",
+          " そもそも、腐敗と発酵はどちらも微生物が有機物を分解する現象であり、科学的な仕組みそのものに大きな違いはありません。人間の体にとって有害な物質を作り出し、悪臭や食中毒の原因となる場合を腐敗と呼び、反対に栄養価が高まり、独特のうま味や香りが生まれて有益に働く場合を発酵と呼んで区別しています。先人たちは長い経験の中から、温度や湿度、塩分濃度を巧みに調整することで、有用な微生物だけを育てる技術を確立しました。",
+          " とりわけ、高温多湿な気候を持つわが国では、カビの一種である麹菌を活用した独自の発酵文化が花開きました。蒸した米や麦、大豆に麹菌を繁殖させることで作られる麹は、デンプンをブドウ糖に分解して甘みを引き出し、タンパク質をアミノ酸へと変化させて深いコクを生み出します。和食の基本となる調味料の多くが、この麹の働きを土台として作られているといっても過言ではありません。",
+          " さらに、発酵の過程では乳酸菌や酵母といった異なる種類の微生物が順番に働くことで、単一の食材からは想像もつかないほど複雑で奥行きのある風味が醸し出されます。木おけの中で何年もの歳月をかけて熟成させる伝統的な製法では、蔵に住み着いた固有の微生物が働き、その地域や蔵元ならではの個性豊かな味わいを形作っています。また、発酵によって生み出された食品は、元の食材よりも消化吸収が良くなるうえに、腸内環境を整える働きがあることでも知られています。",
+          " 現代では、科学技術の進歩によって微生物の働きが詳しく解明され、食品分野だけでなく医薬品や環境浄化、さらには新しいバイオ素材の生産にも応用されるようになりました。目には見えない小さな生命の力を借りて豊かな恵みを得るという発想は、自然との共生を大切にしてきた人々の知恵の結晶であり、これからも私たちの健康と未来を支え続けていくことでしょう。"
+        ]
+      },
+      {
+        title: "模擬問題 2：日本の活字印刷の歴史と地図測量の歩み",
+        paragraphs: [
+          " 私たちが日々手にする書籍や新聞、雑誌は、同じ内容の文章を大量かつ正確に複製できる印刷技術によって支えられています。日本における印刷の歴史は古く、奈良時代に木版を用いて仏教の経典を刷ったものが現存する最古の例として知られています。江戸時代に入ると、木版印刷の技術は飛躍的に向上し、浮世絵や草双紙といった大衆文化の出版物が数多く生み出され、庶民の識字率向上に大きく貢献しました。",
+          " しかし、一文字ずつ板に彫り込む木版印刷では、新しい本を作るたびに版木を最初から作り直さなければならず、多くの時間と労力を要しました。この課題を解決したのが、一文字ごとに独立した金属の活字を組み合わせて版を作る活版印刷です。十九世紀の後半に近代的な活版印刷技術が導入されると、新聞や教科書の発行部数が急速に拡大し、情報伝達の速度は劇的に変化しました。",
+          " 活版印刷の現場では、数千種類にも及ぶ漢字やひらがな、カタカナの活字が巨大な棚に整然と並べられていました。職人は原稿を読みながら必要な文字を一本ずつ素早く拾い出し、行間や余白のバランスを計算して枠の中に固定していきます。この緻密な手作業を経て刷り上げられた文字には、わずかなインクの凹凸と温かみがあり、デジタル印刷が主流となった現代でも多くの愛好家を魅了しています。",
+          " また、活版印刷の発展とともに、日本語の複雑な漢字と仮名を美しく読みやすく配置するための書体デザインも大きく進化しました。明朝体やゴシック体といった現在でも広く使われている書体は、もともとは金属活字の彫刻技術や印刷時のインクのにじみを計算して設計されたものです。一文字の太さやはらいの角度に至るまで徹底的に洗練された文字の形は、今日のデジタル画面上でも高い視認性を発揮しています。",
+          " 現在の出版業界では、パソコン上でレイアウトや書体を自由に設計できるシステムが一般的となり、誰もが手軽に美しい印刷物を作れる時代になりました。それでも、読みやすさを追求する文字組の法則や、紙とインクの調和を大切にする姿勢は、かつての活版職人たちが培った美意識から受け継がれているのです。",
+          " 旅行や日常の移動に欠かせない地図は、人類が自らの暮らす世界の広がりを正確に把握しようと試みてきた努力の結晶です。スマートフォンやカーナビゲーションの画面を開けば、現在地や目的地までの最短経路が瞬時に表示される現代では、正確な地図が存在することを当然のように感じています。しかし、精密な国土の地図が完成するまでには、想像を絶する苦労と長い歳月が費やされました。",
+          " 江戸時代後期、日本全国を自らの足で歩き、驚異的な精度を持つ日本地図を作り上げた人物の功績は広く知られています。当時は現代のような人工衛星や航空機はもちろん、精密な光学機器も限られていました。そのため、歩幅を一定に保ちながら距離を測る歩測や、縄や鎖を使った測量に加え、夜間に天体の高度を観測して緯度を算出するなど、地道な作業を何年も積み重ねていきました。",
+          " さらに、険しい山道や海岸線を進みながら、昼間は方位磁石で方角を測って野帳に記録し、夜は宿でその日の測量データを整理して計算を繰り返すという過酷な日々が続きました。こうした膨大な実測データの積み重ねによって完成した地図は、現代の衛星写真と重ね合わせても驚くほど誤差が少なく、当時の測量技術の高さに世界中の専門家が感嘆の声を上げました。",
+          " 明治時代になると、欧米から近代的な三角測量の技術が導入され、全国の山頂や見晴らしの良い場所に基準点となる三角点が設置されました。三角形の辺の長さと角度を精密に測定し、計算によって各地点の位置を割り出すこの手法により、国土全体の地形や標高が科学的に記録されるようになったのです。",
+          " 現在では、人工衛星からの電波を受信して位置を特定する測位システムや、航空機からレーザー光を照射して地形の立体データを取得する技術が確立されています。防災対策や都市計画、自動運転技術など、現代社会のあらゆる基盤を支える地図情報の背後には、先人たちのたゆまぬ探究心と計測技術の進化の歴史が刻まれているのです。"
+        ]
+      },
+      {
+        title: "模擬問題 3：日本の建築を支える木組みの知恵と雲・気象の科学",
+        paragraphs: [
+          " 日本各地に残る古い寺院や伝統的な木造家屋を訪れると、太い柱と梁が複雑に組み合わされた美しい構造に目を奪われます。古来より森林資源に恵まれてきたわが国では、木の性質を熟知した大工たちが、釘や金物をほとんど使わずに木材同士を組み合わせる独自の建築技法を発展させてきました。これは継手や仕口と呼ばれる技術であり、木材に精巧な凹凸を刻んでかみ合わせることで、強固な接合を生み出します。",
+          " 地震や台風といった自然災害が多い日本において、この伝統的な木組みの構造は極めて合理的な役割を果たしています。鉄やコンクリートで完全に固定された建物とは異なり、木材の接合部にはわずかな遊びと柔軟性が残されています。そのため、大きな揺れや強風が加わった際にも、建物全体がしなやかにたわむことで衝撃を吸収し、倒壊を防ぐ仕組みになっているのです。",
+          " また、職人は一本の木が山で育っていたときの方角や日当たりの違いまで見極め、それぞれの木材が持つ癖を計算に入れて適材適所に配置します。乾燥による収縮や反りの方向を予測し、時間がたつほど互いが強く締め付け合うように設計する知恵は、長年の経験に裏打ちされた芸術とも言えます。こうした高度な技術があったからこそ、千年以上の歳月を経た木造建築が今なお美しい姿を保ち続けているのです。",
+          " さらに、日本の伝統建築では、深い軒先を設けることで夏の強い日差しを遮り、冬の低い太陽光は部屋の奥まで取り込む工夫が施されています。壁に用いられる土壁や障子には、室内の湿度が高いときには湿気を吸い、乾燥しているときには水分を放出する優れた調湿作用があります。自然の力を無理に抑え込むのではなく、季節の変化に寄り添いながら快適に暮らす知恵が随所に生かされています。",
+          " 現代の建築現場では、最新の耐震基準や工業化された建材が主流となっていますが、伝統的な木組みの原理は現代の耐震構造や環境配慮型建築の研究にも大きな示唆を与えています。自然と調和しながら長く使い続けられる住まいをつくる思想は、次世代へと受け継ぐべき大切な財産です。",
+          " ふと空を見上げたとき、真っ白な綿菓子のように浮かぶ雲や、空一面に広がるうろこ雲など、雲は季節や時間帯によって実に多彩な表情を見せてくれます。雲は単なる空の飾りではなく、大気中の水蒸気や気流の動きを映し出す鏡のような存在であり、昔から人々は雲の形や動きを観察して天気を予測してきました。",
+          " そもそも雲は、太陽の熱によって温められた地面付近の空気が上昇し、上空で冷やされることで発生します。空気中には目に見えない水蒸気が含まれていますが、気温が下がると水蒸気として抱えきれる限界を超え、空気中の微細なちりや海塩の粒子を核として小さな水滴や氷の粒へと変化します。これらが無数に集まって光を散乱させるため、私たちの目には白や灰色の塊として見えるのです。",
+          " 雲の種類は発生する高さや形によって十種類に分類されており、それぞれ異なる気象条件を知らせてくれます。たとえば、夏の強い日差しによって上昇気流が発達すると、垂直方向に大きく成長する積乱雲が現れ、激しい雷雨や突風をもたらすことがあります。一方で、高い空に薄く広がる巻雲や巻積雲が見られるときは、低気圧や前線が近づいており、やがて天気が下り坂に向かうサインとされています。",
+          " また、高い山を越えて吹き降りる風によって発生するレンズ雲や、朝焼けや夕焼けに赤く染まる雲など、地形と大気の流れが織りなす現象は実に神秘的です。雲が白く見えるのは太陽のあらゆる色の光を均等に散乱させるためであり、雨雲が黒っぽく見えるのは雲の厚みが増して上からの光が底まで届きにくくなるためです。",
+          " 現在では、気象衛星からの観測データやスーパーコンピューターによる数値予報によって、数日先の天気まで高い精度で予測できるようになりました。それでも、日常生活の中で空の色や雲の流れに目を向ける習慣を持てば、急な天候の変化にいち早く気付き、四季の移ろいをより深く味わうことができるでしょう。"
+        ]
+      },
+      {
+        title: "模擬問題 4：日本の鉄道技術と時計・時間計測の進化",
+        paragraphs: [
+          " 日本の鉄道は、世界でも類を見ないほどの定時運行と高い安全性で知られています。通勤や通学、旅行など、私たちの日常生活の移動を支える鉄道ネットワークは、明治時代に最初の路線が開業して以来、百五十年以上にわたり発展を続けてきました。国土の多くを険しい山岳地帯が占め、河川や海岸線が入り組む日本において、安定した鉄道網を築くためには数多くの技術的課題を乗り越える必要がありました。",
+          " 特に重要な役割を果たしたのが、線路の保守管理と車両の制御技術です。列車が高速かつ安全に走行するためには、レールのわずかなゆがみや摩耗を早期に発見し、夜間などの運行終了後にミリ単位で修正する作業が欠かせません。現在では、走行しながら線路の状態や架線の高さをレーザーで自動計測する専用の検測車両が活躍しており、日々の安全運行を陰で支えています。",
+          " また、列車同士の間隔を安全に保つ信号保安システムや、地震の初期微動を検知して瞬時に列車へブレーキ指令を送る早期地震検知システムなど、多重の安全対策が組み込まれています。さらに、加速時に発生する運動エネルギーを電気に変換して架線へ戻す回生ブレーキの導入により、環境負荷の低減と省エネルギー化も大きく前進しました。",
+          " 加えて、都市部では複数の路線が相互に乗り入れを行い、数分間隔という極めて高密度なダイヤで運行されています。このような複雑な運行管理を可能にしているのは、全列車の現在位置や遅延状況をリアルタイムで把握し、進路の切り替えやダイヤの調整を瞬時に行う運行管理システムです。天候の急変や混雑によるわずかな遅れも、システムと指令員の連携によって迅速に回復させています。",
+          " このように、鉄道の定時性と安全性は、最先端の機械技術だけでなく、運転士や駅員、保線作業員といった現場を支える多くの人々の緻密な連携によって成り立っています。一分一秒を大切にする日本の鉄道文化は、これからも社会の信頼に応えながら進化を続けていくことでしょう。",
+          " 私たちが約束の時間に待ち合わせをしたり、計画通りに仕事や学習を進めたりすることができるのは、共通の基準となる正確な時計が存在するからです。人類が時間を測ろうとした歴史は古く、古代では太陽の動きによって影の位置が変わる日時計や、一定速度で水が流れ落ちる仕組みを利用した水時計が使われていました。しかし、これらは天候や気温の影響を受けやすく、正確な時間を知るには限界がありました。",
+          " 大きな転機となったのは、十七世紀に振り子の等時性を応用した振り子時計が発明されたことです。振り子が一度往復する時間は振れ幅に関わらずほぼ一定であるという法則を利用したことで、時計の精度は飛躍的に向上しました。その後、ぜんまいの力を利用した小型の懐中時計や腕時計が登場し、人々はいつでもどこでも自分の時間を確認できるようになりました。",
+          " 大航海時代に入ると、船が広い海の上で自らの現在位置、とりわけ経度を正確に知るために、船の揺れや気温の変化にも狂わない高精度な機械式時計の開発が急務となりました。多くの技術者が挑戦を重ねた末に完成した航海用クロノメーターは、安全な遠洋航海の実現と世界地図の完成に計り知れない貢献を果たしました。",
+          " 二十世紀に入ると、電圧をかけると一定の周波数で振動する水晶の性質を利用したクオーツ時計が実用化され、月差わずか数秒という驚異的な精度が一般家庭にも普及しました。さらに現在では、原子が放出する電磁波の振動数を基準とする原子時計が開発されており、数千万年に一秒しか狂わないほどの究極の正確さを実現しています。",
+          " この原子時計によって刻まれる標準時は、電波時計やインターネットを通じて世界中の通信機器や金融システム、衛星測位システムと同期されています。目には見えない時間の流れを精密に捉える技術は、現代の高度情報化社会を根底から支える不可欠な基盤となっているのです。"
+        ]
+      },
+      {
+        title: "模擬問題 5：日本の陶磁器文化と図書館・記録保存の役割",
+        paragraphs: [
+          " 毎日の食事で使う茶わんや湯飲み、季節の料理を盛り付ける大皿など、陶磁器は日本の食卓を豊かに彩る欠かせない存在です。粘土を成形して高温で焼き上げるやきものの歴史は縄文時代にまでさかのぼり、各地で良質な陶土が採掘されたことから、日本全国に個性豊かな産地が誕生しました。素朴な風合いと温かみのある陶器と、硬質で滑らかな白肌を持つ磁器は、それぞれの土地の風土や歴史を映し出しています。",
+          " 陶磁器の魅力は、土の配合や成形の技法だけでなく、表面を覆う釉薬と炎の働きによって生み出される奥深い表情にあります。窯の中で千二百度を超える高温にさらされることで、釉薬に含まれる鉱物成分が溶けてガラス質となり、鮮やかな青や緑、深い黒など多彩な色彩が浮かび上がります。わずかな温度や酸素濃度の違いによって焼き上がりが変化するため、同じ窯で焼いても二つとして全く同じ模様にはなりません。",
+          " 日本では古くから、器を単なる日用品としてではなく、手触りや重み、口当たりまでを含めて味わう工芸品として大切にしてきました。また、割れたり欠けたりした器を漆で継ぎ、金粉を蒔いて修復する金継ぎという技法も受け継がれています。傷跡を隠すのではなく新たな景色として生かすその発想には、物を長く慈しむ日本人の美意識が表れています。",
+          " さらに、日本の食文化では料理の種類や季節に合わせて器の形や絵柄を選ぶ習慣が根付いています。夏には涼しげな白磁やガラスの器を合わせ、冬には温もりを感じる厚手の陶器を用いることで、視覚と触覚の両面から季節の移ろいを楽しみます。料理を盛り付けたときの余白の美しさを大切にする姿勢も、日本の陶磁器文化を独自の高みへと押し上げてきました。",
+          " 現代でも伝統の技を守る窯元では、古来の製法を継承しつつ、現代の食生活に寄り添う新しいデザインの器づくりに挑戦し続けています。職人の手から生まれた器は、日々の暮らしに静かな潤いと豊かさをもたらしてくれます。",
+          " 人類が長い歴史の中で積み重ねてきた知識や経験、物語を次の世代へと確実に引き継ぐ場所として、図書館は極めて重要な役割を担っています。古代メソポタミアで粘土板の文書が保管されて以来、パピルスの巻物や羊皮紙の写本、そして紙の書籍へと記録の媒体は変化してきましたが、知の遺産を集めて整理し、必要な人へ届けるという図書館の使命は変わっていません。",
+          " 現代の公共図書館は、単に本を無料で貸し出すだけの施設ではなく、地域の情報拠点や生涯学習の場として多様な機能を備えています。新聞や雑誌、専門書に加え、地域の歴史資料や行政文書を保存し、誰でも自由に閲覧できる環境を整えることは、市民の知る権利と主体的な学びを支える基盤となっています。",
+          " また、膨大な蔵書の中から利用者が求める一冊を迅速に見つけ出すため、日本十進分類法などの体系的な分類ルールが整備されています。主題ごとに番号を割り振って書架に並べる工夫により、特定の本を探すだけでなく、その隣に並んでいる関連書籍との思いがけない出会いが生まれることも図書館ならではの醍醐味です。",
+          " さらに、専門知識を持つ司書が利用者の調べものを手助けするレファレンスサービスは、インターネット検索だけではたどり着けない信頼性の高い情報へ導く大切な役割を果たしています。子ども向けの読み聞かせ会や地域講座の開催などを通じて、世代を超えた交流が生まれる場としても親しまれています。",
+          " 近年では、電子書籍の貸し出しや貴重資料のデジタルアーカイブ化も進み、自宅にいながら貴重な文献にアクセスできる環境が広がっています。紙の本が持つ一覧性や手触りの良さと、デジタル技術の利便性を組み合わせながら、図書館はこれからも人々の好奇心と創造力を育み続けていくことでしょう。"
+        ]
       }
-    });
-
-    st.songs=[...map.values()];
-    tblLimit=100;
-    render(true);
-    $('inNetJson').value='';
-    msg.innerHTML=`✅ 取り込み完了！<br>新規追加: <b>${added}曲</b> ／ 更新: <b>${updated}曲</b> ／ スキップ(既存が上位): <b>${skipped}曲</b>`+(unmatched>0?`<br><span style="color:#b45309;font-size:.73rem">※うち ${unmatched}曲 はDB未収録のため仮定数(14.0)で登録しました。</span>`:'');
-    msg.className='msg-box msg-ok';
-  };
-
-  $('dGrp').innerHTML=DIFFS.map(d=>`<button type="button" class="cb${d==='MASTER'?' on':''}" data-d="${d}">${d}</button>`).join('');
-  $('lGrp').innerHTML=[['NONE','なし'],['FC','FULL COMBO'],['AJ','ALL JUSTICE'],['AJC','AJC']].map(([k,v],i)=>`<button type="button" class="cb${!i?' on':''}" data-l="${k}">${v}</button>`).join('');
-  $('sAdj').innerHTML=[-1000,-100,-10,-1,1,10,100,1000].map(n=>`<button type="button" class="adj" data-sd="${n}">${n>0?'+'+n:n}</button>`).join('');
-  $('sPre').innerHTML=[['理論値',1010000],['SSS+',1009000],['SSS',1007500],['SS+',1005000],['SS',1000000],['S+',990000],['S',975000]].map(([l,v])=>`<button type="button" class="adj pre" data-ss="${v}">${l}</button>`).join('');
-
-  let db=[],dbMap=new Map(),verOrder=[],sel=null,edId=null,diff='MASTER',lamp='NONE',jkt='',hist=[];
-  let statMode='mine',statScope='top',globalSub='rate',ncFilter='all',ncDiff='all',ncGenre='all',ncVer='all',myMode='played',globalCache=null,lastAll=[],lastBest=[],lastNews=[];
-  let tblLimit=100;
-  let st={playerName:'',creditName:'CHUNITHM',showLamp:true,songs:[],maxRate:0,maxRateSig:''};
-  const MAX_KEY='chunithm_max_rate_lock_v1';
-  function signMaxRate(v){
-    const n=Math.max(0,Math.min(18,Math.floor((Number(v)||0)*1000+1e-6)/1000));
-    if(n<=0)return '';
-    const s=`CHU_MAX_LOCK_${n.toFixed(3)}_982451653`;
-    let h1=0x811c9dc5,h2=0x1b873593;
-    for(let i=0;i<s.length;i++){
-      const c=s.charCodeAt(i);
-      h1^=c;h1=Math.imul(h1,0x01000193);
-      h2^=(c+i);h2=Math.imul(h2,0x85ebca6b);
-    }
-    return ((h1>>>0).toString(36)+(h2>>>0).toString(36)).toUpperCase();
-  }
-  function readVerifiedMax(val,sig){
-    const n=Math.floor((Number(val)||0)*1000+1e-6)/1000;
-    if(!(n>0&&n<=18))return 0;
-    if(sig&&signMaxRate(n)===sig)return n;
-    return 0;
-  }
-  function getLockedMaxRate(){
-    let best=readVerifiedMax(st.maxRate,st.maxRateSig);
-    try{
-      const raw=JSON.parse(localStorage.getItem(MAX_KEY)||'null');
-      if(raw)best=Math.max(best,readVerifiedMax(raw.v,raw.s));
-    }catch{}
-    return best;
-  }
-  function updateLockedMaxRate(candidate){
-    const c=Math.max(0,Math.min(18,Math.floor((Number(candidate)||0)*1000+1e-6)/1000));
-    const next=Math.max(getLockedMaxRate(),c);
-    if(next>0){
-      const sig=signMaxRate(next);
-      st.maxRate=next;
-      st.maxRateSig=sig;
-      try{localStorage.setItem(MAX_KEY,JSON.stringify({v:next,s:sig}));}catch{}
-    }
-    return next;
-  }
-  let auth={id:'',pin:'',lastSync:'',autoSync:true};
-  let autoSyncTimer=null,isCloudBusy=false;
-
-  function dedupeSongs(list){
-    const m=new Map();
-    (Array.isArray(list)?list:[]).forEach(s=>{
-      if(!s||!s.title)return;
-      const k=`${norm(s.title)}_${s.diff}`;
-      const prev=m.get(k);
-      if(!prev||(Number(s.score)||0)>=(Number(prev.score)||0))m.set(k,s);
-    });
-    return [...m.values()];
-  }
-
-  const save=()=>{
-    idb.set(KEY,st);
-    try{
-      const sorted=[...st.songs].map(s=>({...s,_rt:calc(s.const,s.score)})).sort((a,b)=>(b._rt-a._rt)||(b.score-a.score));
-      const top50=[...sorted.filter(s=>!s.isNew).slice(0,30),...sorted.filter(s=>s.isNew).slice(0,20)].map(({_rt,...rest})=>rest);
-      localStorage.setItem(KEY,JSON.stringify({playerName:st.playerName,creditName:st.creditName,showLamp:st.showLamp,maxRate:st.maxRate||0,maxRateSig:st.maxRateSig||'',songs:top50,_cachedOnly:true}));
-    }catch{}
-  };
-  const saveAuth=()=>{try{localStorage.setItem(AUTH_KEY,JSON.stringify(auth));}catch{}updAuthUI();renderRec();};
-  const pushH=()=>{hist.push(JSON.stringify(st));if(hist.length>5)hist.shift();updU();};
-  const updU=()=>{$('uBtn').disabled=$('uTop').disabled=!hist.length;};
-  const setTh=(s,fb)=>{const e=$('jTh');if(!s)return(e.style.display='none',e.src='');e.onerror=()=>{if(fb&&e.src!==fb)e.src=fb;};e.src=s;e.style.display='block';};
-
-  function updAuthUI(syncState){
-    const b=$('authBadge'),on=!!auth.id;
-    b.classList.remove('ok','err','syncing');
-    if(!on)b.textContent='未ログイン';
-    else if(syncState==='syncing'){b.textContent=`☁ 同期中... (${auth.id})`;b.classList.add('syncing');}
-    else if(syncState==='err'){b.textContent=`⚠ 同期失敗 (${auth.id})`;b.classList.add('err');}
-    else{b.textContent=`☁ ${auth.id}`;b.classList.add('ok');}
-    $('bLogout').style.display=on?'block':'none';
-    $('syncStatusText').textContent=on?(auth.lastSync?`最終クラウド同期: ${auth.lastSync}（${auth.autoSync!==false?'自動保存ON':'手動保存'}）`:`ログイン中: ${auth.id}`):'未ログイン（端末内のみ保存中）';
-  }
-
-  function scheduleAutoSync(delayMs=1200){
-    if(!auth.id||!auth.pin||auth.autoSync===false||!st.songs.length)return;
-    clearTimeout(autoSyncTimer);
-    updAuthUI('syncing');
-    autoSyncTimer=setTimeout(()=>execCloudSave({silent:true}),delayMs);
-  }
-
-  function switchTab(t){
-    document.querySelectorAll('.drw-tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
-    ['net','stat','newc','sync','opin'].forEach(k=>$('tab'+k[0].toUpperCase()+k.slice(1)).style.display=k===t?'flex':'none');
-    if(t==='stat'){renderRec();if(statMode==='global'&&!globalCache)loadGlobalStats();}
-    if(t==='newc')renderConstTable();
-  }
-  const openDrw=t=>{if(t)switchTab(t);$('drw').classList.add('open');$('drwBg').classList.add('open');};
-  const closeDrw=()=>{$('drw').classList.remove('open');$('drwBg').classList.remove('open');};
-  $('bMenu').onclick=()=>openDrw();
-  $('bOpenNet').onclick=()=>openDrw('net');
-  $('authBadge').onclick=()=>openDrw('sync');
-  $('bClsDrw').onclick=$('drwBg').onclick=closeDrw;
-  document.querySelectorAll('.drw-tab').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
-
-  $('bTogPin').onclick=()=>{const ip=$('inSyncPin'),show=ip.type==='password';ip.type=show?'text':'password';$('bTogPin').textContent=show?'🙈 隠す':'👁 表示';};
-  $('cAutoSync').onchange=e=>{auth.autoSync=e.target.checked;saveAuth();if(auth.autoSync&&auth.id&&st.songs.length)scheduleAutoSync(400);};
-
-  function startEdit(t){
-    if(!t)return;
-    edId=t.id;$('inT').value=t.title;$('inC').value=t.const.toFixed(1);$('inS').value=t.score;
-    $('inN').checked=!!t.isNew;jkt=t.jacket||dbMap.get(norm(t.title))?.img||'';setTh(jkt);setD(t.diff);setL(t.lamp||'NONE');
-    $('fTtl').textContent=`編集中：${t.title}`;$('bSav').textContent='変更を更新する';$('bRst').style.display='inline-block';
-    live();window.scrollTo({top:0,behavior:'smooth'});
-  }
-
-  function reqScoreForRate(c,targetRt){
-    if(calc(c,1010000)<=targetRt+1e-6)return null;
-    if(calc(c,800000)>targetRt+1e-6)return 800000;
-    let lo=800000,hi=1010000;
-    while(lo<hi){const mid=(lo+hi)>>>1;if(calc(c,mid)>targetRt+1e-6)hi=mid;else lo=mid+1;}
-    return lo;
-  }
-
-  function renderRec(){
-    const loggedIn=!!auth.id,best=lastBest;
-    $('bRefRec').style.display=loggedIn?'inline-block':'none';
-    if(!loggedIn){
-      $('recMeta').innerHTML='🔒 この機能は<b>引き継ぎIDを登録・ログインした方限定</b>です。';
-      $('recList').innerHTML=`<div style="padding:12px;text-align:center"><button type="button" class="bp" id="bGoSync" style="font-size:.82rem;padding:8px 12px">🔑 クラウド同期でIDを登録する</button></div>`;
-      $('bGoSync').onclick=()=>switchTab('sync');
-      return;
-    }
-    if(!best.length)return($('recMeta').textContent='BEST枠を登録するとおすすめ譜面を表示します',$('recList').innerHTML='');
-    const avg=best.reduce((a,b)=>a+b.rt,0)/best.length;
-    const borderRt=best.length>=30?best[29].rt:Math.max(0,avg-0.15);
-    const bench=lastAll.filter(s=>!s.isNew).slice(30);
-    const nearSongs=bench.map(s=>{
-      const reqSc=reqScoreForRate(s.const,borderRt);
-      if(reqSc===null)return null;
-      const easyEnter=reqSc<=1007500,diffSc=Math.max(0,reqSc-s.score),newRt=calc(s.const,reqSc);
-      return{s,easyEnter,diffSc,targetLbl:`目標 <b>${reqSc.toLocaleString()}</b> (${rank(reqSc).l}) でBEST入り（あと+${diffSc.toLocaleString()}点 / ${newRt.toFixed(3)}）`};
-    }).filter(Boolean).sort((a,b)=>(b.easyEnter-a.easyEnter)||(a.diffSc-b.diffSc));
-    const pickedNear=nearSongs.slice(0,10);
-    const minC=Math.max(1,Math.round((avg-1.9)*10)/10),maxC=Math.min(16,Math.round((avg-1.7)*10)/10);
-    const owned=new Set(st.songs.map(s=>`${norm(s.title)}_${s.diff}`));
-    const pool=[];
-    db.forEach(s=>DIFFS.forEach(d=>{const c=s.ch[d];if(c!==undefined&&c>=minC-0.001&&c<=maxC+0.001&&!owned.has(`${norm(s.t)}_${d}`))pool.push({s,d,c});}));
-    for(let i=pool.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pool[i],pool[j]]=[pool[j],pool[i]];}
-    const pickedRand=pool.slice(0,10);
-    $('recMeta').innerHTML=`BEST枠30位ボーダー: <b>${borderRt.toFixed(3)}</b> / 平均: <b>${avg.toFixed(3)}</b><br>プレイ済み候補 <b>${pickedNear.length}曲</b> ／ 未プレイ候補 <b>${pickedRand.length}曲</b>（定数${minC.toFixed(1)}〜${maxC.toFixed(1)}）`;
-    const nearHtml=`<div class="nc-sec">🔥 プレイ済み候補（${pickedNear.length} / 10曲）</div>`+(pickedNear.length?pickedNear.map(({s,targetLbl})=>{const img=s.jacket||dbMap.get(norm(s.title))?.img||'';const th=img?`<img class="nc-th" src="${img}" loading="lazy" onerror="this.style.visibility='hidden'"/>`:`<div class="nc-th"></div>`;return`<div class="nc-it" data-edid="${esc(s.id)}">${th}<span class="bm" style="background:${DBG[s.diff]};flex-shrink:0">${s.diff.slice(0,3)} ${s.const.toFixed(1)}</span><div style="min-width:0;flex:1"><div class="nc-tt">${esc(s.title)}</div><div class="nc-sub">現在 ${s.score.toLocaleString()} (${s.rt.toFixed(3)})<br>${targetLbl}</div></div></div>`;}).join(''):'<div style="padding:10px;text-align:center;font-size:.75rem;color:#607066">30位に届くプレイ済み候補はありません。</div>');
-    const randHtml=`<div class="nc-sec">🆕 未プレイ候補（${pickedRand.length} / 10曲）</div>`+(pickedRand.length?pickedRand.map(({s,d,c})=>{const th=s.img?`<img class="nc-th" src="${s.img}" loading="lazy" onerror="this.style.visibility='hidden'"/>`:`<div class="nc-th"></div>`;const reqSc=reqScoreForRate(c,borderRt);const hint=reqSc?`30位入り目安: ${reqSc.toLocaleString()} (${rank(reqSc).l})`:'';return`<div class="nc-it" data-nct="${esc(norm(s.t))}" data-ncd="${d}">${th}<span class="bm" style="background:${DBG[d]};flex-shrink:0">${d.slice(0,3)} ${c.toFixed(1)}</span>${s.isNew?'<span class="b-new">NEW</span>':''}<div style="min-width:0;flex:1"><div class="nc-tt">${esc(s.t)}</div>${hint?`<div class="nc-sub">${hint}</div>`:''}</div></div>`;}).join(''):'<div style="padding:10px;text-align:center;font-size:.75rem;color:#607066">該当する未プレイ候補が見つかりませんでした。</div>');
-    $('recList').innerHTML=nearHtml+randHtml;
-  }
-  $('bRefRec').onclick=renderRec;
-
-  function renderGenreButtons(){
-    const genres=[...new Set(db.map(s=>s.cat).filter(g=>g&&!isWE(g)))];
-    if(!genres.includes(ncGenre))ncGenre='all';
-    $('newcGenre').innerHTML=genres.length?['all',...genres].map(g=>`<button type="button" class="cb${ncGenre===g?' on':''}" data-ncg="${esc(g)}">${g==='all'?'全ジャンル':esc(g)}</button>`).join(''):'';
-  }
-
-  function renderVerSelect(){
-    const selEl=$('selNcVer');
-    const activeDiffs=ncDiff==='all'?DIFFS:[ncDiff];
-    const verCounts=new Map();
-    db.forEach(s=>{
-      if(!s.ver)return;
-      const cnt=ncDiff==='all'
-        ?activeDiffs.filter(d=>s.ch[d]!==undefined).length
-        :(activeDiffs.some(d=>s.ch[d]!==undefined)?1:0);
-      if(!cnt)return;
-      verCounts.set(s.ver,(verCounts.get(s.ver)||0)+cnt);
-    });
-    const ordered=[...verOrder.filter(v=>verCounts.has(v)),...[...verCounts.keys()].filter(v=>!verOrder.includes(v))];
-    if(ncVer!=='all'&&!verCounts.has(ncVer))ncVer='all';
-    const totalAll=[...verCounts.values()].reduce((a,b)=>a+b,0);
-    const unit=ncDiff==='all'?'譜面':'曲';
-    selEl.innerHTML=`<option value="all">全バージョン（計${totalAll}${unit}）</option>`+ordered.reverse().map(v=>`<option value="${esc(v)}">${esc(v)}（${verCounts.get(v)}${unit}）</option>`).join('');
-    selEl.value=ncVer;
-  }
-
-  function getMySongMap(){
-    const m=new Map();
-    st.songs.forEach(s=>m.set(`${norm(s.title)}_${s.diff}`,s));
-    return m;
-  }
-
-  function getMyTableItems(){
-    const qRaw=$('inNewcQ').value.trim(),qNorm=norm(qRaw);
-    const minStr=$('inNcMin').value.trim(),maxStr=$('inNcMax').value.trim();
-    const minVal=minStr!==''?parseFloat(minStr):null,maxVal=maxStr!==''?parseFloat(maxStr):null;
-    const inRange=c=>(minVal===null||isNaN(minVal)||c>=minVal-1e-6)&&(maxVal===null||isNaN(maxVal)||c<=maxVal+1e-6);
-
-    if(myMode==='played'){
-      return st.songs.filter(s=>{
-        if(ncDiff!=='all'&&s.diff!==ncDiff)return false;
-        const cNum=Number(s.const);
-        if(!inRange(cNum))return false;
-        if(ncVer!=='all'){const v=dbMap.get(norm(s.title))?.ver||'';if(v!==ncVer)return false;}
-        if(qRaw&&!norm(s.title).includes(qNorm)&&!cNum.toFixed(1).includes(qRaw))return false;
-        return true;
-      }).map(s=>({
-        isUnplayed:false,id:s.id,title:s.title,diff:s.diff,const:Number(s.const),
-        score:Number(s.score),lamp:s.lamp||'NONE',isNew:!!s.isNew,
-        jacket:s.jacket||dbMap.get(norm(s.title))?.img||'',
-        notes:dbMap.get(norm(s.title))?.notes?.[s.diff]||0
-      }));
-    }
-
-    const playedSongKeys=new Set(
-      st.songs.filter(s=>ncDiff==='all'||s.diff===ncDiff).map(s=>norm(s.title))
-    );
-    const activeDiffs=ncDiff==='all'?DIFFS:[ncDiff];
-    const items=[];
-    db.forEach(s=>{
-      if(!s.ver)return;
-      if(ncVer!=='all'&&s.ver!==ncVer)return;
-      const sKey=norm(s.t);
-      if(playedSongKeys.has(sKey))return;
-      const candDiffs=activeDiffs.filter(d=>s.ch[d]!==undefined&&inRange(s.ch[d]));
-      if(!candDiffs.length)return;
-      const d=ncDiff==='all'?(candDiffs.find(x=>x==='ULTIMA')||candDiffs.find(x=>x==='MASTER')||candDiffs[0]):candDiffs[0];
-      const cNum=s.ch[d];
-      if(qRaw&&!sKey.includes(qNorm)&&!cNum.toFixed(1).includes(qRaw))return;
-      items.push({
-        isUnplayed:true,id:'',title:s.t,diff:d,const:cNum,
-        score:0,lamp:'NONE',isNew:!!s.isNew,jacket:s.img||'',
-        notes:s.notes?.[d]||0
-      });
-    });
-    return items;
-  }
-
-  function renderConstTable(){
-    const qRaw=$('inNewcQ').value.trim(),qNorm=norm(qRaw);
-    const minStr=$('inNcMin').value.trim(),maxStr=$('inNcMax').value.trim();
-    const minVal=minStr!==''?parseFloat(minStr):null,maxVal=maxStr!==''?parseFloat(maxStr):null;
-    const inRange=c=>(minVal===null||isNaN(minVal)||c>=minVal-1e-6)&&(maxVal===null||isNaN(maxVal)||c<=maxVal+1e-6);
-    const hasRng=(minVal!==null&&!isNaN(minVal))||(maxVal!==null&&!isNaN(maxVal));
-    const rngLabel=hasRng?` [${minStr||'1.0'}〜${maxStr||'16.0'}]`:'';
-    const dOrder={ULTIMA:0,MASTER:1,EXPERT:2,ADVANCED:3,BASIC:4};
-    const activeDiffs=ncDiff==='all'?DIFFS:[ncDiff];
-    const diffLabel=ncDiff==='all'?'全難易度':ncDiff.slice(0,3);
-    const myMap=getMySongMap();
-    const onlyUnreg=$('cOnlyUnreg').checked;
-
-    $('verSelWrap').style.display=ncFilter==='new'?'none':'flex';
-    const effVer=ncFilter==='new'?'all':ncVer;
-
-    let verTotal=0,verOwned=0;
-    db.forEach(s=>{
-      if(!s.ver)return;
-      if(effVer!=='all'&&s.ver!==effVer)return;
-      if(ncFilter==='new'&&!s.isNew)return;
-      const matchDiffs=activeDiffs.filter(d=>s.ch[d]!==undefined&&inRange(s.ch[d]));
-      if(!matchDiffs.length)return;
-      if(ncDiff==='all'){
-        verTotal+=matchDiffs.length;
-        matchDiffs.forEach(d=>{if(myMap.has(`${norm(s.t)}_${d}`))verOwned++;});
-      }else{
-        verTotal++;
-        if(matchDiffs.some(d=>myMap.has(`${norm(s.t)}_${d}`)))verOwned++;
-      }
-    });
-    const pct=verTotal>0?((verOwned/verTotal)*100):0;
-    const scopeName=ncFilter==='new'?'新曲枠':(effVer==='all'?'全バージョン':effVer);
-    const progUnit=ncDiff==='all'?'譜面':'曲';
-    $('verProgLbl').textContent=`進捗（${scopeName} / ${diffLabel}${rngLabel}）`;
-    $('verProgNum').textContent=`${verOwned} / ${verTotal} ${progUnit} (${pct.toFixed(1)}%)`;
-    $('verProgBar').style.width=`${Math.min(100,pct)}%`;
-
-    if(ncFilter==='mine'){
-      $('newcGenre').style.display='none';
-      $('unregWrap').style.display='none';
-      $('myBar').style.display='flex';
-      const filtered=getMyTableItems();
-
-      if(myMode==='played'&&!st.songs.length){
-        $('mySumTxt').textContent='プレイ済み譜面：0件';
-        $('newcMeta').textContent='登録済み楽曲がありません';
-        $('newcList').innerHTML='<div style="text-align:center;color:#607066;padding:18px;font-size:.82rem">まだ楽曲が登録されていません。フォームまたはNET連携から登録してください。</div>';
-        return;
-      }
-
-      const byConst=new Map();
-      filtered.forEach(s=>{const cStr=Number(s.const).toFixed(1);(byConst.get(cStr)||byConst.set(cStr,[]).get(cStr)).push(s);});
-      const sortedKeys=[...byConst.keys()].sort((a,b)=>parseFloat(b)-parseFloat(a));
-
-      if(myMode==='played'){
-        const sssp=filtered.filter(s=>s.score>=1009000).length;
-        const aj=filtered.filter(s=>s.lamp==='AJ'||s.lamp==='AJC').length;
-        const fc=filtered.filter(s=>s.lamp&&s.lamp!=='NONE').length;
-        $('mySumTxt').textContent=`プレイ済み ${filtered.length}譜面 | SSS+:${sssp} / AJ:${aj} / FC:${fc}`;
-      }else{
-        $('mySumTxt').textContent=`未プレイ楽曲：${filtered.length}曲`;
-      }
-
-      if(!sortedKeys.length){
-        $('newcMeta').textContent=`My定数表${rngLabel}：0件`;
-        $('newcList').innerHTML=`<div style="text-align:center;color:#607066;padding:18px;font-size:.82rem">${myMode==='played'?'指定した条件に一致するプレイ済み譜面がありません。':'未プレイ楽曲はありません（コンプリート済み、または該当なし）！'}</div>`;
-        return;
-      }
-
-      const limit=(!qRaw&&!hasRng&&effVer==='all'&&ncDiff==='all')?400:1000;
-      let shown=0,html='';
-      for(const cStr of sortedKeys){
-        if(shown>=limit)break;
-        const allItems=byConst.get(cStr).sort((a,b)=>(b.score-a.score)||(dOrder[a.diff]-dOrder[b.diff])||a.title.localeCompare(b.title,'ja'));
-        const items=allItems.slice(0,limit-shown);shown+=items.length;
-        let dbCntForC=0;
-        db.forEach(s=>{
-          if(!s.ver)return;
-          if(effVer!=='all'&&s.ver!==effVer)return;
-          if(activeDiffs.some(d=>s.ch[d]!==undefined&&s.ch[d].toFixed(1)===cStr))dbCntForC++;
-        });
-        const rows=items.map(s=>{
-          const th=s.jacket?`<img class="nc-th" src="${s.jacket}" loading="lazy" onerror="this.style.visibility='hidden'"/>`:`<div class="nc-th"></div>`;
-          if(s.isUnplayed){
-            const nBadge=s.notes?`<span class="b-notes" title="総ノーツ数">${s.notes.toLocaleString()} notes</span>`:'';
-            return`<div class="nc-it" data-nct="${esc(norm(s.title))}" data-ncd="${s.diff}">${th}<span class="bm" style="background:${DBG[s.diff]};flex-shrink:0">${s.diff.slice(0,3)}</span>${s.isNew?'<span class="b-new">NEW</span>':''}<div class="nc-tt">${esc(s.title)}</div>${nBadge}</div>`;
-          }
-          const rk=rank(s.score),lmp=(s.lamp&&s.lamp!=='NONE')?`<span class="b-lmp ${esc(s.lamp)}">${esc(s.lamp)}</span>`:'';
-          const rkColor=rk.l.startsWith('SSS')?'#b45309':rk.l.startsWith('SS')?'#c2410c':rk.l.startsWith('S')?'#b91c1c':'#334155';
-          const rkBg=rk.l.startsWith('SSS')?'#fef3c7':rk.l.startsWith('SS')?'#ffedd5':rk.l.startsWith('S')?'#fee2e2':'#e2e8f0';
-          return`<div class="nc-it" data-edid="${esc(s.id)}">${th}<span class="bm" style="background:${DBG[s.diff]};flex-shrink:0">${s.diff.slice(0,3)}</span>${s.isNew?'<span class="b-new">NEW</span>':''}<div class="nc-tt">${esc(s.title)}</div><div class="b-mysc"><div class="b-mysc-top"><span>${Number(s.score).toLocaleString()}</span><span class="b-rk" style="background:${rkBg};color:${rkColor}">${rk.l}</span></div>${lmp}</div></div>`;
-        }).join('');
-        const hdSub=myMode==='played'?(dbCntForC?`${allItems.length} / ${dbCntForC} 曲`:`${allItems.length}譜面`):`未プレイ ${allItems.length}曲`;
-        html+=`<div class="nc-grp"><div class="nc-hd"><div>定数 ${cStr}</div><span>${hdSub}</span></div>${rows}</div>`;
-      }
-      $('newcMeta').textContent=(myMode==='played'
-        ?`プレイ済み譜面${rngLabel}：${filtered.length}件（タップで編集）`
-        :`未プレイ楽曲${rngLabel}：${filtered.length}曲（タップで登録フォームへ入力）`)+(filtered.length>shown?` ※上位${shown}件を表示中`:'');
-      $('newcList').innerHTML=html;
-      return;
-    }
-
-    $('myBar').style.display='none';
-    $('newcGenre').style.display='flex';
-    $('unregWrap').style.display='flex';
-    let srcSongs=db.filter(s=>!!s.ver);
-    if(ncFilter==='new')srcSongs=srcSongs.filter(s=>s.isNew);
-    if(effVer!=='all')srcSongs=srcSongs.filter(s=>s.ver===effVer);
-    if(ncGenre!=='all')srcSongs=srcSongs.filter(s=>s.cat===ncGenre);
-    if(!srcSongs.length)return($('newcList').innerHTML='<div style="text-align:center;color:#607066;padding:18px;font-size:.82rem">データを読み込み中、または該当データがありません。</div>');
-
-    const byConst=new Map();
-    const matchedSongKeys=new Set(),ownedSongKeys=new Set();
-    srcSongs.forEach(s=>{
-      const sKey=norm(s.t);
-      activeDiffs.forEach(d=>{
-        const c=s.ch[d];if(c===undefined||!inRange(c))return;
-        const cStr=c.toFixed(1);
-        if(qRaw&&!sKey.includes(qNorm)&&!cStr.includes(qRaw))return;
-        const mine=myMap.get(`${sKey}_${d}`);
-        matchedSongKeys.add(sKey);
-        if(mine)ownedSongKeys.add(sKey);
-        if(onlyUnreg&&mine)return;
-        (byConst.get(cStr)||byConst.set(cStr,[]).get(cStr)).push({s,d,mine});
-      });
-    });
-
-    const sortedKeys=[...byConst.keys()].sort((a,b)=>parseFloat(b)-parseFloat(a));
-    if(!sortedKeys.length){
-      $('newcMeta').textContent=`該当${rngLabel}：${ownedSongKeys.size} / ${matchedSongKeys.size} 曲登録済`;
-      $('newcList').innerHTML='<div style="text-align:center;color:#607066;padding:18px;font-size:.82rem">該当する楽曲がありません。</div>';
-      return;
-    }
-
-    const limit=(!qRaw&&!hasRng&&effVer==='all'&&ncFilter==='all'&&ncDiff==='all'&&ncGenre==='all'&&!onlyUnreg)?200:800;
-    let shown=0,html='';
-    for(const cStr of sortedKeys){
-      if(shown>=limit)break;
-      const allItems=byConst.get(cStr).sort((a,b)=>(dOrder[a.d]-dOrder[b.d])||a.s.t.localeCompare(b.s.t,'ja'));
-      const grpTotalKeys=new Set(),grpOwnedKeys=new Set();
-      srcSongs.forEach(s=>{
-        const sKey=norm(s.t);
-        activeDiffs.forEach(d=>{
-          if(s.ch[d]!==undefined&&s.ch[d].toFixed(1)===cStr&&(!qRaw||sKey.includes(qNorm)||cStr.includes(qRaw))){
-            grpTotalKeys.add(sKey);
-            if(myMap.has(`${sKey}_${d}`))grpOwnedKeys.add(sKey);
-          }
-        });
-      });
-      const slice=allItems.slice(0,limit-shown);shown+=slice.length;
-      const rows=slice.map(({s,d,mine})=>{
-        const th=s.img?`<img class="nc-th" src="${s.img}" loading="lazy" onerror="this.style.visibility='hidden'"/>`:`<div class="nc-th"></div>`;
-        const nVal=s.notes?.[d];
-        const nBadge=nVal?`<span class="b-notes" title="総ノーツ数">${nVal.toLocaleString()} notes</span>`:'';
-        const ownedBadge=mine?`<span class="b-owned">登録済</span>`:'';
-        return`<div class="nc-it${mine?' owned':''}" data-nct="${esc(norm(s.t))}" data-ncd="${d}">${th}<span class="bm" style="background:${DBG[d]};flex-shrink:0">${d.slice(0,3)}</span>${s.isNew?'<span class="b-new">NEW</span>':''}${ownedBadge}<div class="nc-tt">${esc(s.t)}</div>${nBadge}</div>`;
-      }).join('');
-      html+=`<div class="nc-grp"><div class="nc-hd"><div>定数 ${cStr}</div><span>${grpOwnedKeys.size} / ${grpTotalKeys.size} 曲</span></div>${rows}</div>`;
-    }
-    $('newcMeta').textContent=`該当${rngLabel}：${ownedSongKeys.size} / ${matchedSongKeys.size} 曲登録済${matchedSongKeys.size>shown?`（上位${shown}件表示中）`:''}`;
-    $('newcList').innerHTML=html;
-  }
-
-  $('newcFilter').onclick=e=>{const f=e.target.dataset.ncf;if(!f)return;ncFilter=f;document.querySelectorAll('#newcFilter .cb').forEach(b=>b.classList.toggle('on',b.dataset.ncf===f));renderConstTable();};
-  $('newcDiff').onclick=e=>{const d=e.target.dataset.ncd;if(!d)return;ncDiff=d;document.querySelectorAll('#newcDiff .cb').forEach(b=>b.classList.toggle('on',b.dataset.ncd===d));renderVerSelect();renderConstTable();};
-  $('myModeGrp').onclick=e=>{const m=e.target.dataset.mym;if(!m)return;myMode=m;document.querySelectorAll('#myModeGrp .cb').forEach(b=>b.classList.toggle('on',b.dataset.mym===m));renderConstTable();};
-  $('newcGenre').onclick=e=>{const g=e.target.dataset.ncg;if(!g)return;ncGenre=g;document.querySelectorAll('#newcGenre .cb').forEach(b=>b.classList.toggle('on',b.dataset.ncg===g));renderConstTable();};
-  $('selNcVer').onchange=e=>{ncVer=e.target.value;renderConstTable();};
-  $('cOnlyUnreg').onchange=renderConstTable;
-  $('inNewcQ').oninput=$('inNcMin').oninput=$('inNcMax').oninput=renderConstTable;
-  document.querySelectorAll('.rng-q').forEach(b=>b.onclick=()=>{if(b.id==='bClrRng'){$('inNcMin').value=$('inNcMax').value='';}else{$('inNcMin').value=b.dataset.rmin;$('inNcMax').value=b.dataset.rmax;}renderConstTable();});
-
-  $('bMyJpeg').onclick=async()=>{
-    const list=getMyTableItems();
-    if(!list.length)return alert('出力対象の楽曲がありません。');
-    const btn=$('bMyJpeg');btn.disabled=true;btn.textContent='⏳ 生成中...';
-    try{
-      const urls=[...new Set(list.map(s=>s.jacket||'').filter(u=>u&&!u.startsWith('data:')&&typeof imgCache.get(u)!=='string'))];
-      if(urls.length){let i=0;await Promise.all(Array.from({length:Math.min(8,urls.length)},async()=>{while(i<urls.length)await toData(urls[i++]);}));}
-      const loadedImgs=new Map();
-      await Promise.all(list.map((s,idx)=>new Promise(ok=>{
-        const key=s.id||`u_${idx}`;
-        const rawUrl=s.jacket||'';
-        const dataUrl=rawUrl.startsWith('data:')?rawUrl:imgCache.get(rawUrl);
-        if(!dataUrl||!dataUrl.startsWith('data:')||loadedImgs.has(key))return ok();
-        const im=new Image();im.onload=()=>{loadedImgs.set(key,im);ok();};im.onerror=()=>ok();im.src=dataUrl;
-      })));
-
-      const dOrder={ULTIMA:0,MASTER:1,EXPERT:2,ADVANCED:3,BASIC:4};
-      const byConst=new Map();
-      list.forEach((s,idx)=>{const cStr=Number(s.const).toFixed(1);(byConst.get(cStr)||byConst.set(cStr,[]).get(cStr)).push({...s,_k:s.id||`u_${idx}`});});
-      const keys=[...byConst.keys()].sort((a,b)=>parseFloat(b)-parseFloat(a));
-
-      const W=960,pad=20,gap=8,cols=4,cw=(W-pad*2-gap*(cols-1))/cols,ch=68;
-      let H=104;
-      keys.forEach(k=>{H+=34+Math.ceil(byConst.get(k).length/cols)*(ch+gap)+10;});
-      H+=24;
-
-      const sc=1.5,cv=document.createElement('canvas');cv.width=W*sc;cv.height=H*sc;
-      const ctx=cv.getContext('2d');ctx.scale(sc,sc);
-      const rRect=(x,y,w,h,r,fill,stroke,lw=1)=>{ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke();}};
-
-      ctx.fillStyle='#eef5f0';ctx.fillRect(0,0,W,H);
-      ctx.fillStyle='#1b3828';ctx.fillRect(0,0,W,86);
-      ctx.textBaseline='top';ctx.textAlign='left';
-      ctx.fillStyle='#ffffff';ctx.font='900 24px "M PLUS 1p",sans-serif';
-      const dTag=ncDiff!=='all'?` (${ncDiff})`:'';
-      const mTag=myMode==='unplayed'?' [未プレイ一覧]':'';
-      ctx.fillText(`CHUNITHM My定数表${dTag}${ncVer!=='all'?' ['+ncVer+']':''}${mTag}`,pad,16);
-
-      const minStr=$('inNcMin').value.trim(),maxStr=$('inNcMax').value.trim();
-      const rngTxt=(minStr||maxStr)?`定数 ${minStr||'1.0'}〜${maxStr||'16.0'}`:'全定数';
-      ctx.fillStyle='#ffeaa7';ctx.font='800 13px "M PLUS 1p",sans-serif';
-      if(myMode==='played'){
-        const sssp=list.filter(s=>s.score>=1009000).length,aj=list.filter(s=>s.lamp==='AJ'||s.lamp==='AJC').length,fc=list.filter(s=>s.lamp&&s.lamp!=='NONE').length;
-        ctx.fillText(`PLAYER: ${st.playerName.trim()||'未設定'}  |  範囲: ${rngTxt}  |  対象: ${list.length}譜面 (SSS+: ${sssp} / AJ: ${aj} / FC: ${fc})`,pad,52);
-      }else{
-        ctx.fillText(`PLAYER: ${st.playerName.trim()||'未設定'}  |  範囲: ${rngTxt}  |  未プレイ楽曲: ${list.length}曲`,pad,52);
-      }
-
-      let y=102;
-      for(const k of keys){
-        const items=byConst.get(k).sort((a,b)=>(b.score-a.score)||(dOrder[a.diff]-dOrder[b.diff])||a.title.localeCompare(b.title,'ja'));
-        rRect(pad,y,W-pad*2,28,6,'#227a4b');
-        ctx.fillStyle='#ffffff';ctx.font='900 15px "M PLUS 1p",sans-serif';
-        ctx.fillText(`定数 ${k}  (${items.length}${myMode==='played'?'譜面':'曲'})`,pad+12,y+5);
-        y+=34;
-
-        items.forEach((s,idx)=>{
-          const col=idx%cols,row=(idx/cols)|0,tx=pad+col*(cw+gap),ty=y+row*(ch+gap);
-          rRect(tx,ty,cw,ch,6,'#ffffff',DBG[s.diff],2);
-          const jx=tx+6,jy=ty+6,js=56;
-          rRect(jx,jy,js,js,4,'#2b2e2c');
-          const im=loadedImgs.get(s._k);
-          ctx.save();ctx.beginPath();if(ctx.roundRect)ctx.roundRect(jx,jy,js,js,4);else ctx.rect(jx,jy,js,js);ctx.clip();
-          if(im)ctx.drawImage(im,jx,jy,js,js);else{ctx.fillStyle=DBG[s.diff];ctx.fillRect(jx,jy,js,js);}
-          ctx.restore();
-          ctx.fillStyle=DBG[s.diff];ctx.fillRect(jx,jy,17,15);
-          ctx.fillStyle='#fff';ctx.font='900 10px "Oswald",sans-serif';ctx.textAlign='center';ctx.fillText(s.diff[0],jx+8.5,jy+2);
-
-          const rx=jx+js+7,rw=cw-js-19;
-          ctx.textAlign='left';ctx.fillStyle='#1c2520';ctx.font='800 11px "M PLUS 1p",sans-serif';
-          let nm=s.title;while(nm.length>1&&ctx.measureText(nm).width>rw)nm=nm.slice(0,-1);if(nm!==s.title)nm+='…';
-          ctx.fillText(nm,rx,ty+7);
-
-          if(s.isUnplayed){
-            ctx.fillStyle='#64748b';ctx.font='800 12px "M PLUS 1p",sans-serif';
-            ctx.fillText('UNPLAYED',rx,ty+27);
-            if(s.notes){
-              ctx.fillStyle='#2f4236';ctx.font='700 11px "Oswald",sans-serif';
-              ctx.fillText(`${s.notes.toLocaleString()} notes`,rx,ty+45);
-            }
-          }else{
-            ctx.fillStyle='#1b3828';ctx.font='700 17px "Oswald",sans-serif';
-            ctx.fillText(Number(s.score).toLocaleString(),rx,ty+24);
-
-            const rk=rank(s.score);
-            ctx.fillStyle='#227a4b';ctx.font='700 11px "Oswald",sans-serif';
-            ctx.fillText(rk.l,rx,ty+46);
-
-            if(s.lamp&&s.lamp!=='NONE'){
-              const lCol=s.lamp==='FC'?'#16a34a':s.lamp==='AJ'?'#d97706':'#e11d48';
-              rRect(tx+cw-40,ty+44,33,16,3,lCol);
-              ctx.textAlign='center';ctx.fillStyle='#ffffff';ctx.font='900 9.5px "M PLUS 1p",sans-serif';
-              ctx.fillText(s.lamp,tx+cw-23.5,ty+46);
-            }
-          }
-        });
-        y+=Math.ceil(items.length/cols)*(ch+gap)+10;
-      }
-
-      const u=cv.toDataURL('image/jpeg',0.92);
-      $('iMyPrv').src=u;$('myMod').style.display='block';
-      cv.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.download=`chunithm_my_const_${Date.now()}.jpg`;a.href=url;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);},'image/jpeg',0.92);
-    }catch(e){alert('画像生成失敗: '+e.message);}
-    finally{btn.disabled=false;btn.textContent='📷 My定数表をJPEG保存';}
-  };
-  $('bClsMyM').onclick=()=>$('myMod').style.display='none';
-
-  const pickChart=e=>{
-    const edIt=e.target.closest('[data-edid]');
-    if(edIt){const t=st.songs.find(s=>s.id===edIt.dataset.edid);if(t){closeDrw();startEdit(t);}return;}
-    const it=e.target.closest('[data-nct]');if(!it)return;
-    const s=dbMap.get(it.dataset.nct);if(!s)return;
-    closeDrw();applySongToForm(s,it.dataset.ncd);window.scrollTo({top:0,behavior:'smooth'});
-  };
-  $('newcList').onclick=$('recList').onclick=pickChart;
-
-  function applySongToForm(s,preferDiff){
-    sel=s;$('inT').value=s.t;$('ac').style.display='none';
-    const td=(preferDiff&&s.ch[preferDiff]!==undefined)?preferDiff:(s.ch[diff]!==undefined?diff:['MASTER','ULTIMA','EXPERT','ADVANCED','BASIC'].find(d=>s.ch[d]!==undefined));
-    if(td){setD(td);$('inC').value=s.ch[td].toFixed(1);}
-    $('inN').checked=!!s.isNew;live();jkt=s.img||'';setTh(jkt);
-  }
-
-  const showSyncMsg=(t,err)=>{const e=$('syncMsg');e.textContent=t;e.className='msg-box '+(err?'msg-err':'msg-ok');};
-  $('bGenId').onclick=()=>{const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';$('inSyncId').value='CHU-'+Array.from({length:6},()=>c[Math.random()*c.length|0]).join('');};
-
-  async function apiPost(payload){
-    const json=await(await fetch(GAS_URL,{method:'POST',body:JSON.stringify(payload)})).json();
-    if(!json.ok)throw new Error(json.error||'通信エラー');
-    return json;
-  }
-
-  async function execCloudSave({silent=false}={}){
-    const id=(silent?auth.id:$('inSyncId').value).trim().toUpperCase();
-    const pin=(silent?auth.pin:$('inSyncPin').value).trim();
-    if(!id||pin.length<4){if(!silent)showSyncMsg('引き継ぎIDと、4桁以上の暗証番号（PIN）を入力してください。',true);return;}
-    if(!silent&&!st.songs.length){if(!confirm('現在登録されている譜面が「0曲」です。\nこのまま保存するとクラウド上の曲データが0件で上書きされますが、本当に保存しますか？\n（別端末のデータを読み込みたい場合は、右の「クラウドから読込」を押してください）'))return;}
-    if(isCloudBusy){if(silent)scheduleAutoSync(1500);return;}
-    isCloudBusy=true;
-    if(!silent){$('bCloudSave').disabled=$('bCloudLoad').disabled=true;showSyncMsg('クラウドへ保存しています...');}
-    updAuthUI('syncing');
-    try{
-      const json=await apiPost({action:'save',id,pin,data:{playerName:st.playerName,creditName:st.creditName,showLamp:st.showLamp,maxRate:st.maxRate||0,maxRateSig:st.maxRateSig||'',songs:st.songs.map(({id,title,diff,const:c,score,lamp,isNew})=>({id,title,diff,const:c,score,lamp,isNew}))}});
-      auth={id,pin,lastSync:json.updatedAt||'たった今',autoSync:$('cAutoSync').checked};
-      saveAuth();globalCache=null;
-      if(!silent)showSyncMsg(`保存完了！ID「${id}」（${st.songs.length}曲）をクラウドに同期しました。`);
-    }catch(e){updAuthUI('err');if(!silent)showSyncMsg('エラー: '+e.message,true);}
-    finally{isCloudBusy=false;if(!silent)$('bCloudSave').disabled=$('bCloudLoad').disabled=false;}
-  }
-
-  $('bCloudSave').onclick=()=>execCloudSave({silent:false});
-  $('bCloudLoad').onclick=async()=>{
-    const id=$('inSyncId').value.trim().toUpperCase(),pin=$('inSyncPin').value.trim();
-    if(!id||!pin)return showSyncMsg('引き継ぎIDと暗証番号（PIN）を入力してください。',true);
-    clearTimeout(autoSyncTimer);$('bCloudSave').disabled=$('bCloudLoad').disabled=true;showSyncMsg('クラウドからデータを取得中...');
-    try{
-      const{data:d={}}=await apiPost({action:'login',id,pin});
-      if(!Array.isArray(d.songs))throw new Error('保存データが見つかりません');
-      pushH();
-      const prevMax=getLockedMaxRate();
-      const cloudMax=readVerifiedMax(d.maxRate,d.maxRateSig);
-      st={playerName:d.playerName||'',creditName:d.creditName||'CHUNITHM',showLamp:d.showLamp!==false,songs:dedupeSongs(d.songs).map(s=>({...s,jacket:''})),maxRate:0,maxRateSig:''};
-      updateLockedMaxRate(Math.max(prevMax,cloudMax));
-      $('inP').value=st.playerName;$('inCr').value=st.creditName;$('cLmp').checked=st.showLamp;
-      tblLimit=100;
-      render(false);
-      auth={id,pin,lastSync:'読込完了',autoSync:$('cAutoSync').checked};
-      saveAuth();
-      showSyncMsg(`ログイン成功！${st.songs.length}曲のデータを復元しました。`);
-    }catch(e){showSyncMsg('エラー: '+e.message,true);}
-    finally{$('bCloudSave').disabled=$('bCloudLoad').disabled=false;}
-  };
-
-  $('bLogout').onclick=()=>{clearTimeout(autoSyncTimer);auth={id:'',pin:'',lastSync:'',autoSync:true};$('inSyncId').value=$('inSyncPin').value='';$('syncMsg').className='msg-box';saveAuth();};
-
-  async function loadGlobalStats(){
-    $('globalMeta').textContent='クラウドから全体統計を取得中...';
-    $('statChartTop').innerHTML='';
-    $('statGrid').innerHTML='<div style="text-align:center;color:#607066;padding:14px;font-size:.82rem">読み込み中...</div>';
-    try{const json=await(await fetch(`${GAS_URL}?action=stats`)).json();if(!json.ok)throw new Error(json.error||'統計取得失敗');globalCache=json;render(false);}
-    catch(e){$('globalMeta').textContent='統計の取得に失敗しました';$('statGrid').innerHTML=`<div style="text-align:center;color:#c0392b;padding:14px;font-size:.82rem">${esc(e.message)}</div>`;}
-  }
-  $('bReloadStats').onclick=loadGlobalStats;
-
-  function calc(c,s){
-    c=+c||0;s=Math.max(0,Math.min(1010000,+s||0));
-    if(s<800000)return 0;
-    const b=s>=1009000?2.15:s>=1007500?2+Math.floor((s-1007500)/100)*.01:s>=1005000?1.5+Math.floor((s-1005000)/50)*.01:s>=1000000?1+Math.floor((s-1000000)/100)*.01:s>=975000?Math.floor((s-975000)/250)*.01:s>=925000?-3+((s-925000)/50000)*3:s>=900000?-5+((s-900000)/25000)*2:((c-5)/2)-c+((s-800000)/100000)*((c-5)/2);
-    return Math.max(0,Math.floor((c+b)*1000+1e-6)/1000);
-  }
-
-  function calcSongOp(c,s,lmp){
-    c=+c||0;s=Math.max(0,Math.min(1010000,+s||0));
-    if(s<=0)return 0;
-    const l=(s===1010000)?'AJC':(lmp||'NONE');
-    const c1=l==='AJC'?1.25:l==='AJ'?1.0:l==='FC'?0.5:0;
-    if(s>1007500){
-      const c2=(s-1007500)*0.0015;
-      return Math.max(0,(c+2)*5+c1+c2);
-    }
-    return Math.max(0,calc(c,s)*5+c1);
-  }
-
-  function calcTotalOp(songs){
-    const byTitle=new Map();
-    (songs||[]).forEach(s=>{
-      const op=calcSongOp(s.const,s.score,s.lamp);
-      const k=norm(s.title);
-      if(!byTitle.has(k)||op>byTitle.get(k))byTitle.set(k,op);
-    });
-    let sum=0;
-    byTitle.forEach(v=>{sum+=v;});
-    return Math.floor(sum*100+1e-6)/100;
-  }
-
-  function calcMaxTotalOp(){
-    let maxSum=0;
-    if(db.length){
-      db.forEach(s=>{
-        if(!s||!s.ch)return;
-        const vals=Object.values(s.ch).filter(v=>typeof v==='number'&&v>0);
-        if(!vals.length)return;
-        const maxC=Math.max(...vals);
-        maxSum+=calcSongOp(maxC,1010000,'AJC');
-      });
-    }else{
-      const byTitle=new Map();
-      (st.songs||[]).forEach(s=>{
-        const op=calcSongOp(s.const,1010000,'AJC');
-        const k=norm(s.title);
-        if(!byTitle.has(k)||op>byTitle.get(k))byTitle.set(k,op);
-      });
-      byTitle.forEach(v=>{maxSum+=v;});
-    }
-    return maxSum;
-  }
-
-  function rank(s){
-    for(const[m,l,c]of[[1009000,'SSS+','#fffa65'],[1007500,'SSS','#ffd32a'],[1005000,'SS+','#ff9f43'],[1000000,'SS','#ff9f43'],[990000,'S+','#ff6b6b'],[975000,'S','#ff6b6b'],[950000,'AAA','#54a0ff'],[925000,'AA','#54a0ff'],[900000,'A','#54a0ff']])if(s>=m)return{l,c};
-    return{l:'BBB',c:'#c8d6e5'};
-  }
-
-  function live(){const c=+$('inC').value||0,s=+$('inS').value||0,r=calc(c,s),rk=rank(s),d=(r-c).toFixed(2);$('lRt').textContent=`${r.toFixed(3)} (${rk.l})`;$('lHnt').textContent=`${s.toLocaleString()} (${rk.l}) = 定数 ${c.toFixed(1)} ${d>=0?'+':''}${d}`;}
-  function setD(d){diff=d;document.querySelectorAll('#dGrp .cb').forEach(b=>b.classList.toggle('on',b.dataset.d===d));if(sel?.ch[d]!==undefined){$('inC').value=sel.ch[d].toFixed(1);live();}}
-  const setL=l=>{lamp=l;document.querySelectorAll('#lGrp .cb').forEach(b=>b.classList.toggle('on',b.dataset.l===l));};
-  function fit(){const w=$('fit').clientWidth;if(!w)return;const sc=Math.min(1,w/920),cp=$('cap');cp.style.transform=`scale(${sc})`;$('sBox').style.width=`${920*sc}px`;$('sBox').style.height=`${cp.offsetHeight*sc}px`;}
-  window.addEventListener('resize',fit);
-
-  async function fetchJson(urls){for(const u of urls){try{const r=await fetch(u,{cache:'no-store'});if(r.ok)return await r.json();}catch{}}return null;}
-
-  async function loadDB(){
-    const[reiwaRec,reiwaAll,metaData]=await Promise.all([
-      fetchJson(['https://reiwa.f5.si/chunithm_record.json','https://corsproxy.io/?'+encodeURIComponent('https://reiwa.f5.si/chunithm_record.json'),'https://api.allorigins.win/raw?url='+encodeURIComponent('https://reiwa.f5.si/chunithm_record.json')]),
-      fetchJson(['https://reiwa.f5.si/chunirec_all.json','https://corsproxy.io/?'+encodeURIComponent('https://reiwa.f5.si/chunirec_all.json')]),
-      fetchJson(['https://dp4p6x0xfi5o9.cloudfront.net/chunithm/data.json','https://cdn.jsdelivr.net/gh/zetaraku/arcade-songs-fetch@master/data/chunithm/songs.json'])
-    ]);
-    const songMap=new Map(),metaList=Array.isArray(metaData?.songs)?metaData.songs:Array.isArray(metaData)?metaData:[],hasMetaDB=metaList.length>500;
-    const verDefs=Array.isArray(metaData?.versions)?metaData.versions.map(v=>typeof v==='string'?v:(v.version||v.name||'')).filter(Boolean):[],seenRaw=[];
-    metaList.forEach(s=>{const raw=String(s.version||'').trim();if(raw&&!seenRaw.some(x=>norm(x)===norm(raw)))seenRaw.push(raw);});
-    verOrder=[...verDefs];seenRaw.forEach(v=>{if(!verOrder.some(x=>norm(x)===norm(v)))verOrder.push(v);});
-    const currentVerRaw=verOrder.at(-1)||'',currentVerNorm=norm(currentVerRaw);
-
-    let currentCat=null,inNewBlock=false;
-    metaList.forEach(s=>{
-      const t=s.title||s.name;if(!t)return;
-      const cat=String(s.category||'').trim();if(cat!==currentCat){currentCat=cat;inNewBlock=false;}
-      if(isWE(cat))return;
-      const ver=String(s.version||'').trim(),nv=norm(ver);if(currentVerNorm&&nv===currentVerNorm)inNewBlock=true;
-      const ch={},notes={};let sheetIsNew=false;
-      (s.sheets||[]).forEach(sh=>{
-        const d=DMAP[String(sh.difficulty||sh.diff||'').toLowerCase()],raw=String(sh.internalLevelValue??sh.internalLevel??sh.levelValue??sh.level??'').trim();
-        const v=raw.endsWith('+')?parseFloat(raw)+.5:parseFloat(raw);
-        if(d&&v>0)ch[d]=v;
-        const nc=Number(sh.noteCounts?.total??sh.notes?.total??sh.noteCount??sh.notes??0);
-        if(d&&nc>0)notes[d]=nc;
-        if(sh.isNew)sheetIsNew=true;
-      });
-      if(!Object.keys(ch).length&&s.sheets?.length)return;
-      const im=s.imageName||s.image||'',img=im?(im.startsWith('http')?im:`https://dp4p6x0xfi5o9.cloudfront.net/chunithm/img/cover/${im}`):'',key=norm(t);
-      if(!songMap.has(key))songMap.set(key,{t,ch,notes,cat,ver,isNew:!!(s.isNew||sheetIsNew||inNewBlock||(currentVerNorm&&nv===currentVerNorm)),img});
-    });
-
-    if(Array.isArray(reiwaAll)){
-      const rVers=[];
-      reiwaAll.forEach(it=>{
-        const m=it.meta||it,nv=norm(m.version||m.ver||'');if(nv&&!rVers.includes(nv))rVers.push(nv);
-      });
-      const latestR=rVers.at(-1)||'';
-      reiwaAll.forEach(it=>{
-        const m=it.meta||it,t=m.title||m.name,rCat=String(m.genre||m.category||'').trim();
-        if(!t||isWE(rCat))return;
-        const ch={},notes={};
-        Object.entries(it.data||it.const||{}).forEach(([k,o])=>{
-          const d=DMAP[k.toLowerCase()],v=parseFloat(typeof o==='object'?(o.const??o.level):o);
-          if(d&&v>0&&v<=16.5)ch[d]=v;
-          if(d&&typeof o==='object'){const nc=Number(o.notes??o.total_notes??o.note_count??0);if(nc>0)notes[d]=nc;}
-        });
-        if(!Object.keys(ch).length)return;
-        const key=norm(t),prev=songMap.get(key),rVer=String(m.version||m.ver||'').trim(),rNv=norm(rVer);
-        if(hasMetaDB&&!prev&&!(m.isNew||m.new||(currentVerNorm&&rNv===currentVerNorm)))return;
-        const isNew=!!(prev?.isNew||m.isNew||m.new||(hasMetaDB&&!prev)||(currentVerNorm&&rNv===currentVerNorm)||(!currentVerNorm&&latestR&&rNv===latestR));
-        const finalVer=prev?.ver||rVer||(isNew?currentVerRaw:'');
-        if(finalVer&&!verOrder.some(x=>norm(x)===norm(finalVer)))verOrder.push(finalVer);
-        songMap.set(key,{t:prev?.t||t,ch:{...(prev?.ch||{}),...ch},notes:{...(prev?.notes||{}),...notes},cat:prev?.cat||rCat,ver:finalVer,isNew,img:prev?.img||''});
-      });
-    }
-
-    if(Array.isArray(reiwaRec)){
-      reiwaRec.forEach(r=>{
-        const t=r.title||r.name,d=DMAP[String(r.diff??r.difficulty??'').toLowerCase()],v=parseFloat(r.const??r.internalLevel??r.level),rCat=String(r.genre||r.category||'').trim();
-        if(!t||!d||!(v>0&&v<=16.5)||isWE(rCat))return;
-        const key=norm(t),prev=songMap.get(key),rVer=String(r.version||r.ver||'').trim(),rNv=norm(rVer);
-        if(hasMetaDB&&!prev&&!(r.isNew||r.new||(currentVerNorm&&rNv===currentVerNorm)))return;
-        const obj=prev||{t,ch:{},notes:{},cat:rCat,ver:rVer,isNew:false,img:''};
-        obj.ch[d]=v;if(!obj.cat&&rCat)obj.cat=rCat;
-        const nc=Number(r.notes??r.total_notes??r.note_count??0);
-        if(nc>0)(obj.notes||(obj.notes={}))[d]=nc;
-        if((hasMetaDB&&!prev)||r.isNew||r.new||(currentVerNorm&&rNv===currentVerNorm))obj.isNew=true;
-        if(!obj.ver)obj.ver=rVer||(obj.isNew?currentVerRaw:'');
-        songMap.set(key,obj);
-      });
-    }
-
-    dbMap=songMap;db=[...songMap.values()].filter(s=>!hasMetaDB||!!s.ver);renderGenreButtons();renderVerSelect();render(false);
-    if($('tabNewc').style.display!=='none')renderConstTable();
-    const newCount=db.filter(x=>x.isNew).length;
-    if(db.length>50){$('dbB').textContent=currentVerRaw?`DB適用 (${currentVerRaw} / 新曲${newCount}曲)`:`DB適用済 (${db.length}曲 / 新曲${newCount}曲)`;$('dbB').classList.add('ok');}
-    else{$('dbB').textContent='DB接続失敗（手動入力可）';$('dbB').classList.add('err');}
-  }
-
-  $('bSync').onclick=()=>{
-    if(!st.songs.length)return alert('登録済みの譜面がありません。');
-    if(!dbMap.size)return alert('楽曲DBが読み込まれていません。');
-    let upd=0;const next=st.songs.map(s=>{const nc=dbMap.get(norm(s.title))?.ch?.[s.diff];return(nc&&Math.abs(nc-s.const)>.001)?(upd++,{...s,const:nc}):s;});
-    if(!upd)return alert('すべての登録曲はすでに最新の定数と一致しています。');
-    if(confirm(`${upd} 曲の譜面定数を最新DBの値に更新しますか？`)){pushH();st.songs=next;render(true);}
-  };
-
-  $('inT').oninput=()=>{
-    const q=norm($('inT').value),el=$('ac');if(!q||!db.length)return(el.style.display='none');
-    const m=db.filter(s=>norm(s.t).includes(q)).slice(0,30);if(!m.length)return(el.style.display='none');
-    el._m=m;
-    el.innerHTML=m.map((s,i)=>{
-      const cs=DIFFS.filter(d=>s.ch[d]!==undefined).map(d=>`<span class="ac-c" data-pd="${d}" style="background:${DBG[d]}">${d.slice(0,3)} ${s.ch[d].toFixed(1)}</span>`).join('');
-      const th=s.img?`<img class="ac-th" src="${s.img}" onerror="this.style.visibility='hidden'"/>`:`<div class="ac-th"></div>`;
-      return`<div class="ac-i" data-i="${i}">${th}<div style="min-width:0;flex:1"><div class="ac-tt">${s.isNew?'<span class="b-new">NEW</span>':''}<span style="overflow:hidden;text-overflow:ellipsis">${esc(s.t)}</span></div><div>${cs||'<span style="font-size:.7rem;color:#888">定数なし</span>'}</div></div></div>`;
-    }).join('');
-    el.style.display='block';
-  };
-
-  $('ac').onclick=e=>{const it=e.target.closest('[data-i]');if(it&&$('ac')._m)applySongToForm($('ac')._m[+it.dataset.i],e.target.closest('[data-pd]')?.dataset.pd);};
-  document.onclick=e=>{if(!e.target.closest('#inT')&&!e.target.closest('#ac'))$('ac').style.display='none';};
-  document.querySelectorAll('[data-sd]').forEach(b=>b.onclick=()=>{$('inS').value=Math.max(0,Math.min(1010000,(+$('inS').value||0)+ +b.dataset.sd));live();});
-  document.querySelectorAll('[data-ss]').forEach(b=>b.onclick=()=>{const v=+b.dataset.ss;$('inS').value=v;if(v===1010000)setL('AJC');live();});
-  document.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>{$('inC').value=Math.max(1,Math.min(16,Math.round(((+$('inC').value||1)+ +b.dataset.cd)*10)/10)).toFixed(1);live();});
-  $('dGrp').onclick=e=>e.target.dataset.d&&setD(e.target.dataset.d);
-  $('lGrp').onclick=e=>e.target.dataset.l&&setL(e.target.dataset.l);
-  $('inC').oninput=$('inS').oninput=live;
-
-  $('inJ').onchange=e=>{
-    const f=e.target.files[0];if(!f)return;const r=new FileReader();
-    r.onload=ev=>{const im=new Image();im.onload=()=>{const cv=document.createElement('canvas');cv.width=cv.height=140;const m=Math.min(im.width,im.height);cv.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,140,140);jkt=cv.toDataURL('image/jpeg',.80);setTh(jkt);};im.src=ev.target.result;};
-    r.readAsDataURL(f);
-  };
-  $('bClrJ').onclick=()=>{$('inJ').value='';jkt='';setTh('');};
-
-  function rst(){edId=sel=null;$('inT').value='';$('inC').value='14.5';$('inS').value='1007500';$('inN').checked=false;$('inJ').value='';jkt='';setTh('');setD('MASTER');setL('NONE');$('fTtl').textContent='譜面を登録・更新';$('bSav').textContent='この譜面を登録する';$('bRst').style.display='none';live();}
-  $('bRst').onclick=rst;
-
-  $('bSav').onclick=()=>{
-    const title=$('inT').value.trim();if(!title)return alert('楽曲名を入力してください。');
-    const cVal=Math.max(1,Math.min(16,Math.round((+$('inC').value||1)*10)/10));
-    const sVal=Math.max(0,Math.min(1010000,parseInt($('inS').value,10)||0));
-    const dup=st.songs.find(s=>s.id!==edId&&norm(s.title)===norm(title)&&s.diff===diff);
-    let targetId=edId;
-    if(dup){
-      if(!confirm(`「${dup.title}」(${diff}) はすでに登録されています（現在: ${dup.score.toLocaleString()}点）。\n重複して追加はできません。この登録データのスコア・設定を上書き更新しますか？`))return;
-      targetId=dup.id;
-    }
-    pushH();
-    const obj={id:targetId||'s_'+Date.now()+Math.random().toString(36).slice(2,5),title:dup?dup.title:title,diff,const:cVal,score:sVal,lamp,isNew:$('inN').checked,jacket:jkt||(targetId?st.songs.find(s=>s.id===targetId)?.jacket||'':'')};
-    st.songs=targetId?dedupeSongs(st.songs.filter(s=>s.id!==edId||s.id===targetId).map(s=>s.id===targetId?obj:s)):[...st.songs,obj];
-    rst();render(true);
-  };
-
-  $('statMode').onclick=e=>{
-    const m=e.target.dataset.smode;if(!m)return;statMode=m;
-    document.querySelectorAll('#statMode .cb').forEach(b=>b.classList.toggle('on',b.dataset.smode===m));
-    $('mineStatCtrl').style.display=m==='mine'?'flex':'none';
-    $('globalStatCtrl').style.display=m==='global'?'flex':'none';
-    if(m==='global'&&!globalCache)loadGlobalStats();else render(false);
-  };
-  $('statScope').onclick=e=>{const sc=e.target.dataset.sc;if(!sc)return;statScope=sc;document.querySelectorAll('#statScope .cb').forEach(b=>b.classList.toggle('on',b.dataset.sc===sc));render(false);};
-  $('globalSubTabs').onclick=e=>{
-    const g=e.target.dataset.gsub;if(!g)return;globalSub=g;
-    document.querySelectorAll('#globalSubTabs .cb').forEach(b=>b.classList.toggle('on',b.dataset.gsub===g));
-    $('globalSongSearchWrap').style.display=g==='songs'?'flex':'none';
-    render(false);
-  };
-  $('inGStatQ').oninput=()=>{if(statMode==='global'&&globalSub==='songs')render(false);};
-
-  function buildRankBarHtml(cntObj,total){
-    if(!total)return '';
-    const defs=[
-      ['SSSp','SSS+','SSS+','#eab308'],
-      ['SSS','SSS','SSS','#f59e0b'],
-      ['SSp','SS+','SS+','#fb923c'],
-      ['SS','SS','SS','#f97316'],
-      ['Sp','S+','S+','#f87171'],
-      ['S','S','S','#ef4444'],
-      ['other','AAA以下','AAA以下','#94a3b8']
     ];
-    const barSegs=defs.map(([k1,k2,,col])=>{
-      const v=(cntObj[k1]??cntObj[k2])||0;if(!v)return '';
-      const pct=(v/total)*100;
-      return`<div class="rk-seg" style="width:${pct.toFixed(1)}%;background:${col}" title="${k2}: ${v}件 (${pct.toFixed(1)}%)"></div>`;
-    }).join('');
-    const legs=defs.map(([k1,k2,lbl,col])=>{
-      const v=(cntObj[k1]??cntObj[k2])||0;if(!v)return '';
-      const pct=Math.round((v/total)*100);
-      return`<span><i class="rk-dot" style="background:${col}"></i>${lbl}:${v}(${pct}%)</span>`;
-    }).join('');
-    return`<div class="rk-bar">${barSegs}</div><div class="rk-leg">${legs}</div>`;
-  }
 
-  function buildLampBarHtml(lmpObj,total){
-    if(!total)return '';
-    const ajc=lmpObj.AJC||0,aj=lmpObj.AJ||0,fc=lmpObj.FC||0;
-    const none=Math.max(0,total-ajc-aj-fc);
-    const pAjc=(ajc/total)*100,pAj=(aj/total)*100,pFc=(fc/total)*100,pNone=(none/total)*100;
-    return`<div class="lmp-bar"><div style="width:${pAjc.toFixed(1)}%;background:linear-gradient(90deg,#ff4757,#ffa502,#2ed573,#1e90ff)"></div><div style="width:${pAj.toFixed(1)}%;background:#f59e0b"></div><div style="width:${pFc.toFixed(1)}%;background:#16a34a"></div><div style="width:${pNone.toFixed(1)}%;background:#cbd5e1"></div></div><div class="rk-leg"><span><i class="rk-dot" style="background:#ef4444"></i>AJC:${ajc}(${Math.round(pAjc)}%)</span><span><i class="rk-dot" style="background:#f59e0b"></i>AJ:${aj}(${Math.round(pAj)}%)</span><span><i class="rk-dot" style="background:#16a34a"></i>FC:${fc}(${Math.round(pFc)}%)</span></div>`;
-  }
+    let LONG_ARTICLES = [];
+    let currentStoryIndex = 0;
+    let gameMode = "normal";
+    let duration = 600;
+    let timeLeft = 600;
+    let targetText = "";
+    let isPlaying = false;
+    let isFinished = false;
+    let isComposing = false;
+    let timer = null;
+    let warningTimer = null;
 
-  function countRanksFromScores(scores){
-    const r={SSSp:0,SSS:0,SSp:0,SS:0,Sp:0,S:0,other:0};
-    scores.forEach(sc=>{
-      if(sc>=1009000)r.SSSp++;
-      else if(sc>=1007500)r.SSS++;
-      else if(sc>=1005000)r.SSp++;
-      else if(sc>=1000000)r.SS++;
-      else if(sc>=990000)r.Sp++;
-      else if(sc>=975000)r.S++;
-      else r.other++;
-    });
-    return r;
-  }
+    const mainTitleEl = document.getElementById("main-title");
+    const themeSelectEl = document.getElementById("theme-select");
+    const sampleBoxEl = document.getElementById("sample-box");
+    const sampleEl = document.getElementById("sample-text");
+    const inputBoxEl = document.getElementById("input-box");
+    const inputEl = document.getElementById("user-input");
+    const timeEl = document.getElementById("time");
+    const inlineTimeEl = document.getElementById("inline-time");
+    const inlineTimerBadgeEl = document.getElementById("inline-timer-badge");
+    const docLengthInfoEl = document.getElementById("doc-length-info");
+    const modeInfoEl = document.getElementById("mode-info");
+    const statusInfoEl = document.getElementById("status-info");
+    const progressFillEl = document.getElementById("progress-fill");
+    const typedLengthEl = document.getElementById("typed-length");
+    const targetLengthStatEl = document.getElementById("target-length-stat");
+    const judgeStatusEl = document.getElementById("judge-status");
+    const accuracyStatusEl = document.getElementById("accuracy-status");
+    const finishEarlyBtn = document.getElementById("finish-early-btn");
+    const showResultBtn = document.getElementById("show-result-btn");
+    const warningToastEl = document.getElementById("warning-toast");
+    const resultOverlay = document.getElementById("result-overlay");
 
-  function fmtBandAxisLabel(raw){
-    const s=String(raw||'').trim();
-    if(!s)return '';
-    if(s.startsWith('~')||s.startsWith('〜'))return s.replace('〜','~');
-    const parts=s.split(/[~〜]/);
-    if(parts.length>=2&&parts[1].trim())return `~${parts[1].trim()}`;
-    return s;
-  }
-
-  // 縦軸: スコアランプ(S〜SSS+) / 横軸: レート帯(~14.99, ~15.24, ..., ~16.24) の縦棒グラフ
-  function buildScoreBarChartSvg(bands){
-    if(!bands||!bands.length)return '';
-    const W=400,H=168,padL=42,padR=12,padT=18,padB=34;
-    const plotW=W-padL-padR,plotH=H-padT-padB;
-    const minY=970000,maxY=1010000,spanY=maxY-minY;
-    const getY=sc=>padT+plotH-((Math.max(minY,Math.min(maxY,sc))-minY)/spanY)*plotH;
-
-    const yTicks=[
-      [1010000,'MAX'],
-      [1009000,'SSS+'],
-      [1007500,'SSS'],
-      [1005000,'SS+'],
-      [1000000,'SS'],
-      [990000,'S+'],
-      [975000,'S']
-    ];
-    const gridLines=yTicks.map(([v,lbl])=>{
-      const y=getY(v);
-      return`<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W-padR}" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-dasharray="2,2" stroke-width="1"/><text x="${padL-5}" y="${(y+3).toFixed(1)}" text-anchor="end" font-size="8.5" font-weight="800" fill="#475569" font-family="Oswald,sans-serif">${lbl}</text>`;
-    }).join('');
-
-    const slotW=plotW/bands.length;
-    const barW=Math.min(34,Math.max(12,slotW*0.62));
-    const bars=bands.map((b,i)=>{
-      const avgSc=Number(b.avgScore||0);
-      const rk=rank(avgSc);
-      const topY=getY(avgSc);
-      const botY=padT+plotH;
-      const barH=Math.max(3,botY-topY);
-      const cx=padL+slotW*(i+0.5);
-      const bx=cx-barW/2;
-      const barCol=avgSc>=1009000?'#eab308':avgSc>=1007500?'#f59e0b':avgSc>=1005000?'#fb923c':avgSc>=1000000?'#f97316':avgSc>=990000?'#f87171':avgSc>=975000?'#ef4444':'#64748b';
-      const xLbl=fmtBandAxisLabel(b.label||b.band||'');
-      return`<rect x="${bx.toFixed(1)}" y="${topY.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="3" fill="${barCol}"/><text x="${cx.toFixed(1)}" y="${Math.max(10,topY-4).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="900" fill="#1e293b" font-family="Oswald,sans-serif">${rk.l}</text><text x="${cx.toFixed(1)}" y="${H-18}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#1e293b" font-family="Oswald,sans-serif">${esc(xLbl)}</text><text x="${cx.toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="7.5" font-weight="700" fill="#64748b">${b.count}人</text>`;
-    }).join('');
-
-    return`<div class="svg-box"><div class="svg-ttl"><span>📊 レート帯別 平均ランク縦棒グラフ</span><span style="font-size:.66rem;color:#64748b">縦軸: ランク / 横軸: レート帯</span></div><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${gridLines}<line x1="${padL}" y1="${padT+plotH}" x2="${W-padR}" y2="${padT+plotH}" stroke="#94a3b8" stroke-width="1.2"/>${bars}</svg></div>`;
-  }
-
-  function buildMyConstChartSvg(groups){
-    if(!groups||groups.length<2)return '';
-    const slice=groups.slice(0,12);
-    const W=400,rowH=21,padL=42,padR=62,padT=8,padB=8;
-    const H=padT+padB+slice.length*rowH;
-    const plotW=W-padL-padR;
-    const bars=slice.map((g,i)=>{
-      const y=padT+i*rowH;
-      const pct=Math.max(4,Math.min(100,((g.avgSc-950000)/60000)*100));
-      const bw=(pct/100)*plotW;
-      const col=g.avgSc>=1009000?'#eab308':g.avgSc>=1007500?'#227a4b':g.avgSc>=1005000?'#0ea5e9':'#64748b';
-      return`<text x="${padL-6}" y="${y+13}" text-anchor="end" font-size="10" font-weight="800" fill="#1b3828" font-family="Oswald,sans-serif">${g.c.toFixed(1)}</text><rect x="${padL}" y="${y+3}" width="${plotW}" height="13" rx="3" fill="#e2e8f0"/><rect x="${padL}" y="${y+3}" width="${bw.toFixed(1)}" height="13" rx="3" fill="${col}"/><text x="${padL+plotW+5}" y="${y+13}" text-anchor="start" font-size="9.5" font-weight="800" fill="#1f2923" font-family="Oswald,sans-serif">${g.avgSc.toLocaleString()}</text>`;
-    }).join('');
-    return`<div class="svg-box" style="margin-bottom:2px"><div class="svg-ttl"><span>📊 定数別 平均スコア比較グラフ</span><span style="font-size:.66rem;color:#64748b">上位${slice.length}定数</span></div><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${bars}</svg></div>`;
-  }
-
-  function getPlayerRateBands(cache){
-    const defs=[
-      {key:'~14.99',label:'〜14.99',min:0,max:14.999,col:'#64748b'},
-      {key:'~15.25',label:'15.00〜15.24',min:15.0,max:15.249,col:'#6366f1'},
-      {key:'~15.50',label:'15.25〜15.49',min:15.25,max:15.499,col:'#3b82f6'},
-      {key:'~15.75',label:'15.50〜15.74',min:15.5,max:15.749,col:'#0ea5e9'},
-      {key:'~16.00',label:'15.75〜15.99',min:15.75,max:15.999,col:'#10b981'},
-      {key:'~16.25',label:'16.00〜16.24',min:16.0,max:16.249,col:'#f59e0b'},
-      {key:'16.25~',label:'16.25〜',min:16.25,max:99,col:'#ec4899'}
-    ];
-    const counts=new Map(defs.map(d=>[d.key,0]));
-    let isEstimated=false;
-
-    if(Array.isArray(cache.playerRates)){
-      cache.playerRates.forEach(r=>{
-        const v=Number(r);if(!(v>0))return;
-        const hit=defs.find(d=>v>=d.min&&v<=d.max)||defs[0];
-        counts.set(hit.key,(counts.get(hit.key)||0)+1);
-      });
-    }else if(Array.isArray(cache.rateDist)){
-      cache.rateDist.forEach(b=>{
-        const raw=String(b.label||b.band||'').replace('〜','~').trim();
-        const cnt=Number(b.count||0);
-        if(raw.includes('14.99'))counts.set('~14.99',(counts.get('~14.99')||0)+cnt);
-        else if(raw.includes('15.24')||raw.includes('15.25'))counts.set('~15.25',(counts.get('~15.25')||0)+cnt);
-        else if(raw.includes('15.49')||raw.includes('15.50'))counts.set('~15.50',(counts.get('~15.50')||0)+cnt);
-        else if(raw.includes('15.74')||raw.includes('15.75'))counts.set('~15.75',(counts.get('~15.75')||0)+cnt);
-        else if(raw.includes('15.99')||raw.includes('16.00'))counts.set('~16.00',(counts.get('~16.00')||0)+cnt);
-        else if(raw.includes('16.24'))counts.set('~16.25',(counts.get('~16.25')||0)+cnt);
-        else counts.set('16.25~',(counts.get('16.25~')||0)+cnt);
-      });
-    }else if(Array.isArray(cache.songs)&&cache.songs.length){
-      isEstimated=true;
-      cache.songs.forEach(s=>{
-        (s.rateBands||[]).forEach(b=>{
-          const raw=String(b.label||b.band||'').replace('〜','~').trim();
-          const cnt=Number(b.count||0);
-          let k='~14.99';
-          if(raw.includes('14.99'))k='~14.99';
-          else if(raw.includes('15.24')||raw.includes('15.25'))k='~15.25';
-          else if(raw.includes('15.49')||raw.includes('15.50'))k='~15.50';
-          else if(raw.includes('15.74')||raw.includes('15.75'))k='~15.75';
-          else if(raw.includes('15.99')||raw.includes('16.00'))k='~16.00';
-          else if(raw.includes('16.24'))k='~16.25';
-          else if(raw.includes('16.25')||raw.includes('16.5'))k='16.25~';
-          if(cnt>(counts.get(k)||0))counts.set(k,cnt);
-        });
-      });
+    function normalizeUnicodeAndNewlines(str) {
+      let text = typeof str.normalize === "function" ? str.normalize("NFC") : str;
+      return text.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
     }
-    const items=defs.map(d=>({...d,count:counts.get(d.key)||0}));
-    const total=items.reduce((a,b)=>a+b.count,0);
-    return{items,total,isEstimated};
-  }
 
-  function buildPlayerRateChartSvg(items,myTot){
-    const W=400,H=168,padL=34,padR=10,padT=20,padB=34;
-    const plotW=W-padL-padR,plotH=H-padT-padB;
-    const maxCnt=Math.max(1,...items.map(x=>x.count));
-    const slotW=plotW/items.length;
-    const barW=Math.min(34,Math.max(14,slotW*0.6));
+    function updateTimerDisplay() {
+      const formatted = formatTime(timeLeft);
+      timeEl.textContent = formatted;
+      inlineTimeEl.textContent = formatted;
 
-    const yLines=[0,0.5,1].map(r=>{
-      const y=padT+plotH*(1-r);
-      const val=Math.round(maxCnt*r);
-      return`<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W-padR}" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-dasharray="2,2" stroke-width="1"/><text x="${padL-4}" y="${(y+3).toFixed(1)}" text-anchor="end" font-size="8.5" font-weight="800" fill="#64748b" font-family="Oswald,sans-serif">${val}</text>`;
-    }).join('');
-
-    const myBandKey=myTot>0?(myTot<15?'~14.99':myTot<15.25?'~15.25':myTot<15.5?'~15.50':myTot<15.75?'~15.75':myTot<16?'~16.00':myTot<16.25?'~16.25':'16.25~'):'';
-
-    const bars=items.map((b,i)=>{
-      const bh=b.count>0?Math.max(4,(b.count/maxCnt)*plotH):0;
-      const topY=padT+plotH-bh;
-      const cx=padL+slotW*(i+0.5);
-      const bx=cx-barW/2;
-      const isMe=b.key===myBandKey;
-      const stroke=isMe?' stroke="#1b3828" stroke-width="2"':'';
-      const meTag=isMe?`<text x="${cx.toFixed(1)}" y="${Math.max(9,topY-13).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="900" fill="#1b3828">▼あなた</text>`:'';
-      return`${meTag}<rect x="${bx.toFixed(1)}" y="${topY.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${b.col}"${stroke}/><text x="${cx.toFixed(1)}" y="${Math.max(10,topY-3).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="900" fill="#1e293b" font-family="Oswald,sans-serif">${b.count}人</text><text x="${cx.toFixed(1)}" y="${H-17}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#1e293b" font-family="Oswald,sans-serif">${esc(b.key)}</text><text x="${cx.toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="7" font-weight="700" fill="#64748b">${b.count>0?Math.round((b.count/Math.max(1,items.reduce((a,x)=>a+x.count,0)))*100)+'%':'0%'}</text>`;
-    }).join('');
-
-    return`<div class="svg-box"><div class="svg-ttl"><span>🏆 クラウド登録者 プレイヤーレート分布</span><span style="font-size:.66rem;color:#64748b">0.25刻み人数分布</span></div><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${yLines}<line x1="${padL}" y1="${padT+plotH}" x2="${W-padR}" y2="${padT+plotH}" stroke="#94a3b8" stroke-width="1.2"/>${bars}</svg></div>`;
-  }
-
-  function renderStats(targetSongs){
-    if(statMode==='global'){
-      if(!globalCache)return;
-      const uCnt=globalCache.userCount||0;
-      $('globalMeta').textContent=`クラウド登録人数: ${uCnt}人（レート帯別・曲別統計）`;
-
-      if(globalSub==='rate'){
-        const{items,total,isEstimated}=getPlayerRateBands(globalCache);
-        const myTot=parseFloat($('vTot').textContent)||0;
-        const myBand=myTot>0?(items.find(d=>myTot>=d.min&&myTot<=d.max)||items[0]):null;
-        $('statChartTop').innerHTML=total>0?buildPlayerRateChartSvg(items,myTot):'';
-        let cum=0;
-        const cards=[...items].reverse().map(b=>{
-          const prevCum=cum;
-          cum+=b.count;
-          const pct=total>0?((b.count/total)*100):0;
-          const topPct=total>0?((cum/total)*100):0;
-          const isMe=myBand&&myBand.key===b.key;
-          return`<div class="stat-card" style="${isMe?'border:2px solid #227a4b;background:#eef8f2':''}"><div class="stat-top"><div style="display:flex;align-items:center;gap:6px"><span class="rb-lbl" style="background:${b.col};color:#fff">${esc(b.key)}</span><span style="font-size:.78rem;font-weight:800;color:#334155">(${esc(b.label)})</span>${isMe?'<span class="b-owned">あなた</span>':''}</div><span class="stat-n">${b.count}人 (${pct.toFixed(1)}%)</span></div><div class="sc-bar-bg"><div class="sc-bar-fg" style="width:${pct.toFixed(1)}%;background:${b.col}"></div></div><div class="stat-sub"><span>このレート帯の人数: <b>${b.count}人</b></span><span>上位累計: <b>${cum}人</b>（上位 ${topPct.toFixed(1)}%）</span></div></div>`;
-        }).join('');
-        const note=isEstimated?`<div style="font-size:.71rem;color:#64748b;background:#f8fafc;border:1px solid #e2e8f0;padding:7px 9px;border-radius:7px">※現在GASの曲別集計データから各レート帯の人数を算出しています。</div>`:'';
-        $('statGrid').innerHTML=total>0?(cards+note):'<div style="text-align:center;color:#607066;padding:14px;font-size:.82rem">まだクラウドにレート統計データがありません。</div>';
-        return;
-      }
-
-      if(globalSub==='songs'){
-        const rawSongs=Array.isArray(globalCache.songs)?globalCache.songs:[];
-        if(!rawSongs.length){
-          $('statChartTop').innerHTML='';
-          $('statGrid').innerHTML=`<div class="stat-card" style="background:#fffbeb;border-color:#fcd34d"><div style="font-size:.8rem;font-weight:800;color:#92400e">⚠️ 曲別の全体データがありません</div><div style="font-size:.75rem;color:#78350f;line-height:1.5">GAS側の <code>calcGlobalStats()</code> を最新版に更新して新バージョンでデプロイすると、各曲の登録者数・平均スコア・レート帯別グラフが表示されます。</div></div>`;
-          return;
+      inlineTimerBadgeEl.classList.remove("running", "urgent");
+      if (isPlaying) {
+        if (timeLeft <= 10) {
+          inlineTimerBadgeEl.classList.add("urgent");
+        } else {
+          inlineTimerBadgeEl.classList.add("running");
         }
-        const qRaw=$('inGStatQ').value.trim(),qNorm=norm(qRaw);
-        const filtered=rawSongs.filter(s=>!qRaw||norm(s.title).includes(qNorm)).sort((a,b)=>(b.count-a.count)||(b.avgScore-a.avgScore));
-        const slice=filtered.slice(0,120);
-        $('statChartTop').innerHTML='';
-        $('statGrid').innerHTML=slice.length?slice.map(s=>{
-          const d=DMAP[String(s.diff||'').toLowerCase()]||'MASTER';
-          const cVal=Number(s.const||s.c||dbMap.get(norm(s.title))?.ch?.[d]||0);
-          const lmp=s.lamps||{AJC:s.ajc||0,AJ:s.aj||0,FC:s.fc||0};
-          const bands=Array.isArray(s.rateBands)?s.rateBands:[];
-          const barSvg=bands.length?buildScoreBarChartSvg(bands):'';
-          const bandGraphs=bands.length?bands.map(b=>{
-            const tot=b.count||0;
-            const avgSc=Number(b.avgScore||0);
-            const scPct=Math.max(0,Math.min(100,((avgSc-950000)/60000)*100));
-            const rkHtml=b.ranks?buildRankBarHtml(b.ranks,tot):'';
-            const lmpHtml=b.lamps?buildLampBarHtml(b.lamps,tot):'';
-            const bandName=fmtBandAxisLabel(b.label||b.band||'');
-            return`<div class="rb-chart"><div class="rb-hd"><span class="rb-lbl">RATE ${esc(bandName)}</span><span class="stat-n">${tot}人</span></div><div class="rb-hd"><span style="font-size:.7rem;color:#475569">平均スコア</span><span class="rb-sc">${avgSc.toLocaleString()} <span style="color:#227a4b;font-size:.74rem">(${rank(avgSc).l})</span></span></div><div class="sc-bar-bg"><div class="sc-bar-fg" style="width:${scPct.toFixed(1)}%"></div></div><div style="font-size:.67rem;color:#475569;margin-top:2px">スコアランク割合</div>${rkHtml}<div style="font-size:.67rem;color:#475569;margin-top:2px">FC / AJ ランプ割合</div>${lmpHtml}</div>`;
-          }).join(''):'<div style="font-size:.74rem;color:#64748b;padding:4px">※GASを最新版に更新するとレート帯別グラフが表示されます。</div>';
+      }
+    }
 
-          return`<div class="stat-card clickable" data-stat-toggle="1"><div class="stat-top"><div style="display:flex;align-items:center;gap:5px;min-width:0;flex:1"><span class="bm" style="background:${DBG[d]};flex-shrink:0">${d.slice(0,3)}${cVal?' '+cVal.toFixed(1):''}</span><span style="font-size:.84rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(s.title)}</span></div><span class="stat-n">${s.count}人登録 ▼</span></div><div class="stat-sc"><span>平均 ${Number(s.avgScore||0).toLocaleString()} <span style="font-size:.76rem;color:#227a4b">(${rank(s.avgScore||0).l})</span></span>${s.maxScore?`<span style="font-size:.74rem;color:#b45309">最高 ${Number(s.maxScore).toLocaleString()}</span>`:''}</div><div class="stat-sub"><span>AJC:${lmp.AJC||0} / AJ:${lmp.AJ||0} / FC:${lmp.FC||0}</span><span style="color:#227a4b;font-weight:800">タップでレート帯別グラフ</span></div><div class="stat-det"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:.72rem;font-weight:800;color:#1b3828">📊 レート帯別 ランク・ランプ分布</span><button type="button" class="bs" data-nct="${esc(norm(s.title))}" data-ncd="${d}" style="padding:2px 8px;font-size:.68rem">＋ フォームへ入力</button></div>${barSvg}${bandGraphs}</div></div>`;
-        }).join(''):'<div style="text-align:center;color:#607066;padding:14px;font-size:.82rem">一致する楽曲がありません。</div>';
+    async function loadArticlesData() {
+      try {
+        const response = await fetch("./articles.json", { cache: "no-store" });
+        if (!response.ok) {
+          throw new Error(`HTTPエラー: ${response.status}`);
+        }
+        const data = await response.json();
+        if (!Array.isArray(data) || data.length === 0) {
+          throw new Error("問題データが空です");
+        }
+        LONG_ARTICLES = data;
+      } catch (err) {
+        LONG_ARTICLES = DEFAULT_ARTICLES;
+      }
+      mainTitleEl.textContent = `日本語長文タイピング検定（全${LONG_ARTICLES.length}問収録）`;
+      initThemeDropdown();
+      prepareDocument();
+    }
+
+    function handleManualJsonUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed) || parsed.length === 0 || !parsed[0].paragraphs) {
+            throw new Error("JSONの形式が正しくありません");
+          }
+          LONG_ARTICLES = parsed;
+          currentStoryIndex = 0;
+          mainTitleEl.textContent = `日本語長文タイピング検定（全${LONG_ARTICLES.length}問収録）`;
+          initThemeDropdown();
+          resetWithCurrentStory();
+        } catch (err) {
+          alert("選択されたJSONファイルの読み込みに失敗しました。\nタイトル(title)と段落配列(paragraphs)を含むJSONを選択してください。");
+        }
+      };
+      reader.readAsText(file, "UTF-8");
+      event.target.value = "";
+    }
+
+    function initThemeDropdown() {
+      themeSelectEl.innerHTML = LONG_ARTICLES.map((art, idx) => {
+        return `<option value="${idx}">${escapeHtml(art.title)}</option>`;
+      }).join("");
+    }
+
+    function selectStoryByIndex(idxStr) {
+      if (LONG_ARTICLES.length === 0) return;
+      currentStoryIndex = parseInt(idxStr, 10) || 0;
+      resetWithCurrentStory();
+      inputEl.focus();
+    }
+
+    function showNoCopyWarning() {
+      warningToastEl.style.display = "block";
+      clearTimeout(warningTimer);
+      warningTimer = setTimeout(() => {
+        warningToastEl.style.display = "none";
+      }, 2500);
+    }
+
+    ["copy", "cut", "contextmenu", "selectstart", "dragstart"].forEach(evt => {
+      sampleBoxEl.addEventListener(evt, (e) => {
+        e.preventDefault();
+        showNoCopyWarning();
+      });
+    });
+
+    ["paste", "drop"].forEach(evt => {
+      inputEl.addEventListener(evt, (e) => {
+        e.preventDefault();
+        showNoCopyWarning();
+      });
+    });
+
+    inputEl.addEventListener("compositionstart", () => {
+      isComposing = true;
+      if (!isPlaying && !isFinished && timeLeft === duration) {
+        startTimer();
+      }
+    });
+
+    inputEl.addEventListener("compositionend", () => {
+      isComposing = false;
+      updateTypedCount();
+      syncSampleScroll();
+    });
+
+    inputEl.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && ["v", "c", "x"].includes(e.key.toLowerCase())) {
+        e.preventDefault();
+        showNoCopyWarning();
         return;
       }
 
-      $('statChartTop').innerHTML='';
-      const list=globalCache.stats||[];
-      $('statGrid').innerHTML=list.length?list.map(g=>{
-        const rkHtml=g.ranks?buildRankBarHtml(g.ranks,g.count):'';
-        return`<div class="stat-card"><div class="stat-top"><span class="stat-c">定数 ${Number(g.c).toFixed(1)}</span><span class="stat-n">計${g.count}件</span></div><div class="stat-sc"><span>平均 ${Number(g.avgScore).toLocaleString()} <span style="font-size:.76rem;color:#227a4b">(${rank(g.avgScore).l})</span></span><span style="font-size:.78rem;color:#4f6357">平均レート ${calc(g.c,g.avgScore).toFixed(3)}</span></div>${rkHtml}</div>`;
-      }).join(''):'<div style="text-align:center;color:#607066;padding:14px;font-size:.82rem">まだクラウドに統計データがありません。</div>';
-      return;
-    }
-
-    $('statMeta').textContent=`集計対象：${statScope==='top'?'対象枠（BEST30＋NEW20）':'登録済み全曲'}（${targetSongs.length}曲）※カードタップで曲内訳を開閉`;
-    if(!targetSongs.length){
-      $('statChartTop').innerHTML='';
-      $('statGrid').innerHTML='<div style="text-align:center;color:#607066;padding:14px;font-size:.82rem">譜面を登録すると定数ごとの平均スコアとグラフが表示されます。</div>';
-      return;
-    }
-    const groups=new Map();
-    targetSongs.forEach(s=>{
-      const k=s.const.toFixed(1);
-      const g=groups.get(k)||{c:s.const,items:[]};
-      g.items.push(s);
-      groups.set(k,g);
+      if (e.key === "Escape" && !e.isComposing && !isComposing && e.keyCode !== 229) {
+        e.preventDefault();
+        retrySameStory();
+      }
     });
-    const sortedGroups=[...groups.values()].sort((a,b)=>b.c-a.c).map(g=>{
-      const items=[...g.items].sort((a,b)=>b.score-a.score);
-      const avgSc=Math.round(items.reduce((a,b)=>a+b.score,0)/items.length);
-      return{...g,items,avgSc};
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && document.activeElement !== inputEl) {
+        e.preventDefault();
+        retrySameStory();
+      }
     });
-    $('statChartTop').innerHTML=buildMyConstChartSvg(sortedGroups);
-    $('statGrid').innerHTML=sortedGroups.map(g=>{
-      const items=g.items;
-      const n=items.length;
-      const avgSc=g.avgSc;
-      const avgRt=(items.reduce((a,b)=>a+b.rt,0)/n).toFixed(3);
-      const rkCounts=countRanksFromScores(items.map(x=>x.score));
-      const ajc=items.filter(x=>x.lamp==='AJC').length;
-      const aj=items.filter(x=>x.lamp==='AJ').length;
-      const fc=items.filter(x=>x.lamp==='FC').length;
-      const detRows=items.map(s=>{
-        const rk=rank(s.score);
-        const lmp=(s.lamp&&s.lamp!=='NONE')?`<span class="b-lmp ${esc(s.lamp)}">${esc(s.lamp)}</span>`:'';
-        return`<div class="stat-det-row" data-edid="${esc(s.id)}"><span class="bm" style="background:${DBG[s.diff]};flex-shrink:0">${s.diff.slice(0,3)}</span><span style="flex:1;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(s.title)}</span>${lmp}<span style="font:700 .78rem 'Oswald',sans-serif">${s.score.toLocaleString()} (${rk.l})</span></div>`;
-      }).join('');
-      return`<div class="stat-card clickable" data-stat-toggle="1"><div class="stat-top"><span class="stat-c">定数 ${g.c.toFixed(1)} <span style="font-size:.7rem;color:#227a4b;font-family:'M PLUS 1p',sans-serif">▼内訳</span></span><span class="stat-n">${n}曲</span></div><div class="stat-sc"><span>平均 ${avgSc.toLocaleString()} <span style="font-size:.76rem;color:#227a4b">(${rank(avgSc).l})</span></span><span style="font-size:.8rem;color:#4f6357">平均レート ${avgRt}</span></div>${buildRankBarHtml(rkCounts,n)}<div class="stat-sub"><span>ランプ内訳: AJC ${ajc} / AJ ${aj} / FC ${fc}</span></div><div class="stat-det">${detRows}</div></div>`;
-    }).join('');
-  }
 
-  $('statGrid').onclick=e=>{
-    const edRow=e.target.closest('[data-edid]');
-    if(edRow){const t=st.songs.find(s=>s.id===edRow.dataset.edid);if(t){closeDrw();startEdit(t);}return;}
-    const ncRow=e.target.closest('[data-nct]');
-    if(ncRow){e.stopPropagation();const s=dbMap.get(ncRow.dataset.nct);if(s){closeDrw();applySongToForm(s,ncRow.dataset.ncd);window.scrollTo({top:0,behavior:'smooth'});}return;}
-    if(e.target.closest('.stat-det'))return;
-    const card=e.target.closest('[data-stat-toggle]');
-    if(card){const det=card.querySelector('.stat-det');if(det)det.classList.toggle('open');}
-  };
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, "0");
+      const s = (sec % 60).toString().padStart(2, "0");
+      return `${m}:${s}`;
+    }
 
-  const tile=(s,i)=>{
-    const rk=rank(s.score);
-    const imgUrl=s.jacket||dbMap.get(norm(s.title))?.img||'';
-    const ji=imgUrl?`<img src="${imgUrl}" loading="lazy" onerror="this.style.display='none'"/>`:`<div class="tl-p" style="background:linear-gradient(135deg,${DBG[s.diff]},#1f2937)">${esc(s.title)}</div>`;
-    const mp=st.showLamp&&s.lamp!=='NONE'?`<span class="tl-mp mp-${s.lamp}">${s.lamp}</span>`:'';
-    return`<div class="tl"><div class="tl-t"><div class="tl-s"><div class="tl-r">#${i}</div><div><span class="tl-l">CONST</span><span class="tl-n">${s.const.toFixed(1)}</span></div><div><span class="tl-l">RATE</span><span class="tl-n" style="color:#ffeaa7">${s.rt.toFixed(3)}</span></div></div><div class="tl-j">${ji}<div class="tl-d bg-${s.diff}"><span>${s.diff[0]}</span></div>${mp}<div class="tl-sb"><span style="color:#fff">${s.score.toLocaleString()}</span><span style="font-size:10px;color:${rk.c}">${rk.l}</span></div></div></div><div class="tl-tt">${esc(s.title)}</div></div>`;
-  };
+    function setMode(mode) {
+      if (isPlaying) return;
+      gameMode = mode;
+      const normalBtn = document.getElementById("btn-mode-normal");
+      const tourneyBtn = document.getElementById("btn-mode-tournament");
 
-  function renderSongTable(all){
-    const qRaw=$('inTblQ').value.trim(),qNorm=norm(qRaw);
-    const fDiff=$('selTblDiff').value;
-    const filtered=all.filter(s=>{
-      if(fDiff!=='all'&&s.diff!==fDiff)return false;
-      if(qRaw&&!norm(s.title).includes(qNorm))return false;
-      return true;
+      if (mode === "normal") {
+        normalBtn.classList.add("active");
+        tourneyBtn.classList.remove("tournament-active");
+        modeInfoEl.textContent = "【通常モード】1ミスにつき -1文字 減点";
+        modeInfoEl.className = "mode-badge-normal";
+        inputBoxEl.classList.remove("tournament-border");
+        progressFillEl.classList.remove("tournament");
+      } else {
+        normalBtn.classList.remove("active");
+        tourneyBtn.classList.add("tournament-active");
+        modeInfoEl.textContent = "【大会モード】1ミスにつき -10文字 減点";
+        modeInfoEl.className = "mode-badge-tournament";
+        inputBoxEl.classList.add("tournament-border");
+        progressFillEl.classList.add("tournament");
+      }
+    }
+
+    function setDuration(sec, btn) {
+      if (isPlaying) return;
+      duration = sec;
+      timeLeft = sec;
+      updateTimerDisplay();
+      document.querySelectorAll("#time-selector .selector-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function formatCharForDisplay(ch) {
+      if (ch === "\n") return "(改行)";
+      if (ch === FULLWIDTH_SPACE || ch === " ") return "(スペース)";
+      return ch;
+    }
+
+    function isSameChar(targetCh, userCh) {
+      if (targetCh === userCh) return true;
+      const isTargetSpace = targetCh === FULLWIDTH_SPACE || targetCh === " ";
+      const isUserSpace = userCh === FULLWIDTH_SPACE || userCh === " ";
+      return isTargetSpace && isUserSpace;
+    }
+
+    function normalizeUserInput(rawText) {
+      let text = normalizeUnicodeAndNewlines(rawText);
+      text = text.replace(/(^|\n) +/g, (match, p1) => p1 + FULLWIDTH_SPACE.repeat(match.length - p1.length));
+      return text;
+    }
+
+    function prepareDocument() {
+      if (LONG_ARTICLES.length === 0) return;
+      const article = LONG_ARTICLES[currentStoryIndex];
+      targetText = normalizeUnicodeAndNewlines(article.paragraphs.join("\n"));
+
+      isFinished = false;
+      isComposing = false;
+      inputEl.value = "";
+      inputEl.disabled = false;
+      inputEl.scrollTop = 0;
+      sampleEl.innerHTML = escapeHtml(targetText);
+      sampleEl.scrollTop = 0;
+
+      themeSelectEl.value = String(currentStoryIndex);
+      docLengthInfoEl.textContent = `課題文字数：${targetText.length}文字`;
+      targetLengthStatEl.textContent = String(targetText.length);
+      statusInfoEl.textContent = "状態：待機中（打ち始めるとタイマー開始）";
+      typedLengthEl.textContent = "0";
+      progressFillEl.style.width = "0%";
+      updateTimerDisplay();
+
+      judgeStatusEl.textContent = "終了後に採点";
+      judgeStatusEl.className = "stat-value stat-hidden";
+      accuracyStatusEl.textContent = "終了後に算出";
+      accuracyStatusEl.className = "stat-value stat-hidden";
+      finishEarlyBtn.style.display = "none";
+      showResultBtn.disabled = true;
+    }
+
+    function resetWithCurrentStory() {
+      if (LONG_ARTICLES.length === 0) return;
+      clearInterval(timer);
+      isPlaying = false;
+      timeLeft = duration;
+      updateTimerDisplay();
+      resultOverlay.style.display = "none";
+      prepareDocument();
+    }
+
+    function retrySameStory() {
+      if (LONG_ARTICLES.length === 0) return;
+      resetWithCurrentStory();
+      inputEl.focus();
+    }
+
+    function switchToRandomStory() {
+      if (LONG_ARTICLES.length === 0) return;
+      if (LONG_ARTICLES.length > 1) {
+        let nextIdx;
+        do {
+          nextIdx = Math.floor(Math.random() * LONG_ARTICLES.length);
+        } while (nextIdx === currentStoryIndex);
+        currentStoryIndex = nextIdx;
+      }
+      resetWithCurrentStory();
+    }
+
+    function manualStart() {
+      if (LONG_ARTICLES.length === 0) return;
+      if (isFinished) {
+        resetWithCurrentStory();
+      }
+      if (!isPlaying) {
+        startTimer();
+      }
+      inputEl.focus();
+    }
+
+    function startTimer() {
+      if (isPlaying || isFinished || LONG_ARTICLES.length === 0) return;
+      isPlaying = true;
+      updateTimerDisplay();
+      statusInfoEl.textContent = "状態：計測中（正誤判定は終了後に一括表示）";
+      finishEarlyBtn.style.display = "inline-block";
+      showResultBtn.disabled = true;
+
+      clearInterval(timer);
+      timer = setInterval(() => {
+        timeLeft--;
+        updateTimerDisplay();
+        if (timeLeft <= 0) {
+          finishAndGrade();
+        }
+      }, 1000);
+    }
+
+    function syncSampleScroll() {
+      if (isFinished) {
+        sampleEl.scrollTop = inputEl.scrollTop;
+        return;
+      }
+
+      const lineHeightPx = 18 * 1.85;
+      const charsPerLine = Math.max(1, Math.floor(inputEl.clientWidth / 18));
+      const lines = normalizeUnicodeAndNewlines(inputEl.value).split("\n");
+      let totalVisualLines = 0;
+
+      for (let i = 0; i < lines.length; i++) {
+        const len = lines[i].length;
+        totalVisualLines += Math.max(1, Math.ceil((len + 1) / charsPerLine));
+      }
+
+      const lookahead = totalVisualLines >= 5 ? lineHeightPx : 0;
+      sampleEl.scrollTop = inputEl.scrollTop + lookahead;
+    }
+
+    function updateTypedCount() {
+      const normalizedVal = normalizeUserInput(inputEl.value);
+      const len = normalizedVal.length;
+      typedLengthEl.textContent = String(len);
+
+      const pct = targetText.length > 0 ? Math.min(100, (len / targetText.length) * 100) : 0;
+      progressFillEl.style.width = `${pct}%`;
+    }
+
+    inputEl.addEventListener("input", () => {
+      if (!isPlaying && !isFinished && timeLeft === duration && inputEl.value.length > 0) {
+        startTimer();
+      }
+      if (!isComposing) {
+        updateTypedCount();
+      }
+      syncSampleScroll();
     });
-    const slice=filtered.slice(0,tblLimit);
-    $('rCnt').textContent=all.length;
-    $('rShowCnt').textContent=slice.length;
-    $('rBd').innerHTML=slice.length?slice.map(s=>`<tr><td>${s.isNew?'<span class="bm" style="background:#e67e22">NEW</span>':'BEST'}</td><td style="font-weight:800">${esc(s.title)}</td><td><span class="bm bg-${s.diff}">${s.diff}</span></td><td>${s.const.toFixed(1)}</td><td>${s.score.toLocaleString()}</td><td>${s.lamp==='NONE'?'-':s.lamp}</td><td style="font-weight:800;color:var(--g)">${s.rt.toFixed(3)}</td><td style="white-space:nowrap">${s.isNew?`<button type="button" class="bw" data-mv="${s.id}" style="padding:4px 8px;font-size:.72rem">BESTへ</button> `:''}<button type="button" class="bs" data-ed="${s.id}" style="padding:4px 8px;font-size:.72rem">編集</button> <button type="button" class="bd" data-dl="${s.id}" style="padding:4px 8px;font-size:.72rem">削除</button></td></tr>`).join(''):`<tr><td colspan="8" style="text-align:center;color:#607066;padding:18px">${all.length?'条件に一致する譜面がありません。':'登録された譜面はまだありません。'}</td></tr>`;
-    if(filtered.length>slice.length){
-      $('tblMoreWrap').style.display='block';
-      $('bTblMore').textContent=`さらに100譜面を表示する（残り ${filtered.length-slice.length}件）`;
-    }else{
-      $('tblMoreWrap').style.display='none';
+
+    inputEl.addEventListener("scroll", () => {
+      syncSampleScroll();
+    });
+
+    function evaluateTypedRange(targetStr, userStr) {
+      const m = userStr.length;
+      if (m === 0) {
+        let untypedHtml = "";
+        for (let i = 0; i < targetStr.length; i++) {
+          const ch = targetStr[i];
+          untypedHtml += ch === "\n" ? "\n" : `<span class="char-untyped">${escapeHtml(ch)}</span>`;
+        }
+        return { correct: 0, wrong: 0, missDetails: [], reviewHtml: untypedHtml };
+      }
+
+      const maxAllowance = Math.min(5, Math.ceil(m * 0.03));
+      const searchLimit = Math.min(targetStr.length, m + maxAllowance);
+      const subTarget = targetStr.slice(0, searchLimit);
+      const n = subTarget.length;
+
+      const dp = Array.from({ length: n + 1 }, () => new Int32Array(m + 1));
+      for (let i = 1; i <= n; i++) dp[i][0] = -3 * i;
+      for (let j = 1; j <= m; j++) dp[0][j] = -3 * j;
+
+      for (let i = 1; i <= n; i++) {
+        const tc = subTarget[i - 1];
+        const rowPrev = dp[i - 1];
+        const rowCurr = dp[i];
+        for (let j = 1; j <= m; j++) {
+          const diag = rowPrev[j - 1] + (isSameChar(tc, userStr[j - 1]) ? 4 : -2);
+          const del = rowPrev[j] - 3;
+          const ins = rowCurr[j - 1] - 3;
+          let best = diag;
+          if (del > best) best = del;
+          if (ins > best) best = ins;
+          rowCurr[j] = best;
+        }
+      }
+
+      let bestScore = -99999999;
+      let endTargetLen = Math.min(n, m);
+      const minEnd = Math.max(1, Math.min(n, m - maxAllowance));
+      for (let i = minEnd; i <= n; i++) {
+        const lengthBias = -Math.abs(i - m);
+        const total = dp[i][m] + lengthBias;
+        if (total > bestScore) {
+          bestScore = total;
+          endTargetLen = i;
+        }
+      }
+
+      let i = endTargetLen;
+      let j = m;
+      const ops = [];
+
+      while (i > 0 || j > 0) {
+        if (i > 0 && j > 0) {
+          const stepScore = isSameChar(subTarget[i - 1], userStr[j - 1]) ? 4 : -2;
+          if (dp[i][j] === dp[i - 1][j - 1] + stepScore) {
+            ops.push({ type: stepScore > 0 ? "match" : "replace", tIdx: i - 1, uIdx: j - 1 });
+            i--;
+            j--;
+            continue;
+          }
+        }
+        if (i > 0 && dp[i][j] === dp[i - 1][j] - 3) {
+          ops.push({ type: "del", tIdx: i - 1, uIdx: j });
+          i--;
+        } else {
+          ops.push({ type: "ins", tIdx: i, uIdx: j - 1 });
+          j--;
+        }
+      }
+      ops.reverse();
+
+      const targetStatus = new Array(targetStr.length).fill("untyped");
+      let correct = 0;
+      let wrong = 0;
+      const missDetails = [];
+
+      for (let k = 0; k < ops.length; k++) {
+        const op = ops[k];
+        if (op.type === "match") {
+          targetStatus[op.tIdx] = "correct";
+          correct++;
+        } else if (op.type === "replace") {
+          targetStatus[op.tIdx] = "wrong";
+          wrong++;
+          missDetails.push({
+            pos: op.tIdx + 1,
+            expected: formatCharForDisplay(targetStr[op.tIdx]),
+            actual: formatCharForDisplay(userStr[op.uIdx]),
+            kind: "replace"
+          });
+        } else if (op.type === "del") {
+          targetStatus[op.tIdx] = "wrong";
+          wrong++;
+          missDetails.push({
+            pos: op.tIdx + 1,
+            expected: formatCharForDisplay(targetStr[op.tIdx]),
+            actual: "(抜け)",
+            kind: "missing"
+          });
+        } else if (op.type === "ins") {
+          const approxPos = Math.min(targetStr.length, op.tIdx + 1);
+          wrong++;
+          missDetails.push({
+            pos: approxPos,
+            expected: "(文字なし)",
+            actual: formatCharForDisplay(userStr[op.uIdx]),
+            kind: "extra"
+          });
+        }
+      }
+
+      let reviewHtml = "";
+      for (let idx = 0; idx < targetStr.length; idx++) {
+        const rawCh = targetStr[idx];
+        const status = targetStatus[idx];
+
+        if (rawCh === "\n") {
+          reviewHtml += "\n";
+        } else {
+          const ch = escapeHtml(rawCh);
+          if (status === "correct") {
+            reviewHtml += `<span class="char-correct">${ch}</span>`;
+          } else if (status === "wrong") {
+            reviewHtml += `<span class="char-wrong">${ch}</span>`;
+          } else {
+            reviewHtml += `<span class="char-untyped">${ch}</span>`;
+          }
+        }
+      }
+
+      return { correct, wrong, missDetails, reviewHtml };
     }
-  }
 
-  $('inTblQ').oninput=$('selTblDiff').onchange=()=>{tblLimit=100;renderSongTable(lastAll);};
-  $('bTblMore').onclick=()=>{tblLimit+=100;renderSongTable(lastAll);};
+    function finishAndGrade() {
+      if (LONG_ARTICLES.length === 0) return;
+      isPlaying = false;
+      isFinished = true;
+      isComposing = false;
+      clearInterval(timer);
+      updateTimerDisplay();
+      inputEl.disabled = true;
+      finishEarlyBtn.style.display = "none";
+      showResultBtn.disabled = false;
+      statusInfoEl.textContent = "状態：採点完了";
 
-  function render(triggerSync=false){
-    const d=new Date(),p2=n=>String(n).padStart(2,'0');
-    $('vTm').textContent=`${d.getFullYear()}/${p2(d.getMonth()+1)}/${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
-    $('vP').textContent=st.playerName.trim()||'未設定';
-    $('vCr').textContent=st.creditName.trim()?`by ${st.creditName.trim()}`:'';
-    st.songs=dedupeSongs(st.songs);
-    const all=st.songs.map(s=>({...s,rt:calc(s.const,s.score)})).sort((a,b)=>(b.rt-a.rt)||(b.score-a.score));
-    const best=all.filter(s=>!s.isNew).slice(0,30),news=all.filter(s=>s.isNew).slice(0,20);
-    const activeIds=new Set([...best,...news].map(s=>s.id));
-    st.songs.forEach(s=>{if(activeIds.has(s.id)){if(!s.jacket)s.jacket=dbMap.get(norm(s.title))?.img||'';}else s.jacket='';});
-    save();
-    if(triggerSync)scheduleAutoSync();
-    lastAll=all;lastBest=best;lastNews=news;
-    const bS=best.reduce((a,b)=>a+b.rt,0),nS=news.reduce((a,b)=>a+b.rt,0),tot=(bS+nS)/50;
-    const histMax=updateLockedMaxRate(tot);
-    save();
-    const vT=$('vTot'),ts=tot.toFixed(3);
-    if(tot>=16){vT.className='irv';vT.innerHTML=ts.split('').map((c,i)=>`<span style="color:${RBW[i%RBW.length]}">${c}</span>`).join('');}
-    else{vT.className='irv '+(tot>=15.25?'rpl':tot>=14.5?'rgd':tot>=13.25?'rs':tot>=12?'rb':tot>=10?'rp':tot>=7?'rr':tot>=4?'ro':'rg');vT.textContent=ts;}
-    $('vB').textContent=(best.length?bS/30:0).toFixed(3);
-    $('vN').textContent=(news.length?nS/20:0).toFixed(3);
-    $('vM').textContent=Math.max(tot,histMax).toFixed(3);
-    const curOp=calcTotalOp(st.songs),maxOp=calcMaxTotalOp(),opPct=maxOp>0?(Math.floor((curOp/maxOp)*10000+1e-6)/100):0;
-    $('vOp').textContent=`${curOp.toFixed(2)} (${opPct.toFixed(2)}%)`;
-    $('gB').innerHTML=best.length?best.map((s,i)=>tile(s,i+1)).join(''):'<div class="emp">対象曲がありません。</div>';
-    $('gN').innerHTML=news.length?news.map((s,i)=>tile(s,i+1)).join(''):'<div class="emp">新曲枠の対象曲がありません。</div>';
-    renderStats(statScope==='top'?[...best,...news]:all);
-    if($('tabNewc').style.display!=='none')renderConstTable();
-    renderSongTable(all);
-    requestAnimationFrame(fit);
-  }
+      const userText = normalizeUserInput(inputEl.value);
+      const { correct, wrong, missDetails, reviewHtml } = evaluateTypedRange(targetText, userText);
 
-  $('rBd').onclick=e=>{
-    const{ed,dl,mv}=e.target.dataset;
-    if(mv){pushH();st.songs=st.songs.map(s=>s.id===mv?{...s,isNew:false}:s);render(true);}
-    else if(ed)startEdit(st.songs.find(s=>s.id===ed));
-    else if(dl){pushH();st.songs=st.songs.filter(s=>s.id!==dl);if(edId===dl)rst();render(true);}
-  };
+      sampleEl.innerHTML = reviewHtml;
+      syncSampleScroll();
 
-  $('uBtn').onclick=$('uTop').onclick=()=>{if(!hist.length)return;const keepMax=getLockedMaxRate();st=JSON.parse(hist.pop());st.maxRate=0;st.maxRateSig='';updateLockedMaxRate(keepMax);$('inP').value=st.playerName;$('inCr').value=st.creditName;$('cLmp').checked=st.showLamp;rst();render(true);updU();};
-  $('bN2B').onclick=()=>{const n=st.songs.filter(s=>s.isNew).length;if(!n)return alert('新曲枠（NEW）に登録されている曲はありません。');if(confirm(`新曲枠の ${n} 曲をすべてベスト枠へ移行しますか？`)){pushH();st.songs=st.songs.map(s=>s.isNew?{...s,isNew:false}:s);render(true);}};
-  $('bClr').onclick=()=>{if(st.songs.length&&confirm('すべて削除しますか？')){pushH();st.songs=[];tblLimit=100;rst();render(false);}};
-  $('inP').oninput=e=>{st.playerName=e.target.value;$('vP').textContent=st.playerName.trim()||'未設定';save();scheduleAutoSync(1800);};
-  $('inCr').oninput=e=>{st.creditName=e.target.value;$('vCr').textContent=st.creditName.trim()?`by ${st.creditName.trim()}`:'';save();scheduleAutoSync(1800);};
-  $('cLmp').onchange=e=>{st.showLamp=e.target.checked;render(true);};
+      const penaltyPerMiss = gameMode === "tournament" ? 10 : 1;
+      const penaltyChars = wrong * penaltyPerMiss;
+      const effectiveChars = Math.max(0, correct - penaltyChars);
 
-  $('bPng').onclick=async()=>{
-    const b=$('bPng');b.disabled=true;
-    try{
-      const best=lastBest,news=lastNews,topSongs=[...best,...news];
-      b.textContent='ジャケット準備中...';
-      const urls=[...new Set(topSongs.map(s=>s.jacket||dbMap.get(norm(s.title))?.img||'').filter(u=>u&&!u.startsWith('data:')&&typeof imgCache.get(u)!=='string'))];
-      if(urls.length){let idx=0;await Promise.all(Array.from({length:Math.min(8,urls.length)},async()=>{while(idx<urls.length)await toData(urls[idx++]);}));}
-      b.textContent='JPEG描画中...';
-      await new Promise(r=>requestAnimationFrame(r));
-      const bRows=Math.max(1,Math.ceil(best.length/5)),nRows=Math.max(1,Math.ceil(news.length/5)),rowH=114,gap=6,pad=8;
-      const bBoxH=best.length?(pad*2+bRows*rowH+(bRows-1)*gap):80,nBoxH=news.length?(pad*2+nRows*rowH+(nRows-1)*gap):80;
-      const W=920,H=20+96+34+bBoxH+34+nBoxH+38,sc=1.5,cv=document.createElement('canvas');
-      cv.width=W*sc;cv.height=H*sc;const ctx=cv.getContext('2d');ctx.scale(sc,sc);
-      ctx.fillStyle='#e4f1d8';ctx.fillRect(0,0,W,H);
-      ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();ctx.strokeStyle='rgba(255,255,255,0.42)';ctx.lineWidth=18;
-      for(let x=-H;x<W+H;x+=36){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+H,H);ctx.stroke();}
-      ctx.restore();ctx.strokeStyle='#c3d9b4';ctx.lineWidth=1;ctx.strokeRect(0.5,0.5,W-1,H-1);
-      const rRect=(x,y,w,h,r,fill,stroke,lw=1)=>{ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke();}};
-      ctx.textBaseline='top';ctx.fillStyle='#227a43';ctx.font='900 25px "M PLUS 1p",sans-serif';ctx.fillText('ベスト枠・新曲枠対象楽曲',22,20);
-      const tW=ctx.measureText('ベスト枠・新曲枠対象楽曲').width;
-      if(st.creditName.trim()){ctx.fillStyle='#2e8b52';ctx.font='800 16px "M PLUS 1p",sans-serif';ctx.fillText(`by ${st.creditName.trim()}`,22+tW+10,28);}
-      ctx.fillStyle='#4f6353';ctx.font='800 12px "M PLUS 1p",sans-serif';ctx.fillText('PLAYER NAME',22,55);
-      rRect(22,74,390,40,6,'rgba(255,255,255,0.65)');
-      ctx.fillStyle='#3a4a3d';ctx.font='800 18px "M PLUS 1p",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(st.playerName.trim()||'未設定',22+195,74+20);
-      const rx=W-22-470;ctx.textAlign='left';ctx.textBaseline='top';ctx.fillStyle='#4f6353';ctx.font='800 12px "M PLUS 1p",sans-serif';ctx.fillText('RATING',rx,20);
-      ctx.textAlign='right';ctx.font='700 13px "Oswald",sans-serif';ctx.fillText($('vTm').textContent,rx+470,20);
-      rRect(rx,38,470,50,6,'rgba(255,255,255,0.85)');
-      const totStr=$('vTot').textContent,totVal=parseFloat(totStr)||0;
-      ctx.font='700 36px "Oswald",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-      if(totVal>=16){const chars=totStr.split(''),totalW=ctx.measureText(totStr).width;let cx=rx+235-totalW/2;ctx.textAlign='left';chars.forEach((ch,idx)=>{ctx.fillStyle=RBW[idx%RBW.length];ctx.fillText(ch,cx,38+26);cx+=ctx.measureText(ch).width;});}
-      else{ctx.fillStyle=totVal>=15.25?'#6366f1':totVal>=14.5?'#ca8a04':totVal>=13.25?'#64748b':totVal>=12?'#a16207':totVal>=10?'#7e22ce':totVal>=7?'#dc2626':totVal>=4?'#ea580c':'#16a34a';ctx.fillText(totStr,rx+235,38+26);}
-      rRect(rx,92,470,22,5,'rgba(255,255,255,0.55)');ctx.textAlign='center';ctx.fillStyle='#2c3a2e';ctx.font='800 11.5px "M PLUS 1p",sans-serif';
-      ctx.fillText(`BEST ${$('vB').textContent}  NEW ${$('vN').textContent}  MAX ${$('vM').textContent}  OP ${$('vOp').textContent}`,rx+235,92+11);
-      const loadedImgs=new Map();
-      await Promise.all(topSongs.map(s=>new Promise(ok=>{const rawUrl=s.jacket||dbMap.get(norm(s.title))?.img||'';const dataUrl=rawUrl.startsWith('data:')?rawUrl:imgCache.get(rawUrl);if(!dataUrl||!dataUrl.startsWith('data:')||loadedImgs.has(s.id))return ok();const im=new Image();im.onload=()=>{loadedImgs.set(s.id,im);ok();};im.onerror=()=>ok();im.src=dataUrl;})));
-      const drawSection=(title,list,startY,boxH,emptyMsg)=>{
-        ctx.textAlign='left';ctx.textBaseline='top';ctx.fillStyle='#222823';ctx.font='900 18px "M PLUS 1p",sans-serif';ctx.fillText(title,22,startY);
-        const gy=startY+28;rRect(22,gy,W-44,boxH,4,'#7c7e7c');
-        if(!list.length){ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#e6eae6';ctx.font='700 13px "M PLUS 1p",sans-serif';ctx.fillText(emptyMsg,W/2,gy+boxH/2);return;}
-        const innerW=W-44-pad*2,tileW=(innerW-gap*4)/5;
-        list.forEach((s,idx)=>{
-          const col=idx%5,row=(idx/5)|0,tx=22+pad+col*(tileW+gap),ty=gy+pad+row*(rowH+gap);
-          const grad=ctx.createLinearGradient(0,ty,0,ty+rowH);grad.addColorStop(0,'#989a98');grad.addColorStop(1,'#7d7f7d');
-          rRect(tx,ty,tileW,rowH,4,grad,'#636563',1);
-          const sx=tx+5+26;ctx.textAlign='center';ctx.textBaseline='top';ctx.fillStyle='#ffffff';ctx.font='700 14px "Oswald",sans-serif';ctx.fillText(`#${idx+1}`,sx,ty+5);
-          ctx.fillStyle='#e2e6e2';ctx.font='800 8.5px "M PLUS 1p",sans-serif';ctx.fillText('CONST',sx,ty+28);
-          ctx.fillStyle='#ffffff';ctx.font='700 13.5px "Oswald",sans-serif';ctx.fillText(s.const.toFixed(1),sx,ty+38);
-          ctx.fillStyle='#e2e6e2';ctx.font='800 8.5px "M PLUS 1p",sans-serif';ctx.fillText('RATE',sx,ty+62);
-          ctx.fillStyle='#ffeaa7';ctx.font='700 13.5px "Oswald",sans-serif';ctx.fillText(s.rt.toFixed(3),sx,ty+72);
-          const jx=tx+5+52+4,jy=ty+4,jw=tileW-10-56,jh=86;
-          rRect(jx,jy,jw,jh,3,'#2b2e2c');const imObj=loadedImgs.get(s.id);
-          ctx.save();ctx.beginPath();if(ctx.roundRect)ctx.roundRect(jx,jy,jw,jh,3);else ctx.rect(jx,jy,jw,jh);ctx.clip();
-          if(imObj)ctx.drawImage(imObj,jx,jy,jw,jh);else{ctx.fillStyle=DBG[s.diff]||'#334155';ctx.fillRect(jx,jy,jw,jh);ctx.fillStyle='#ffffff';ctx.font='800 10px "M PLUS 1p",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s.title.slice(0,10),jx+jw/2,jy+jh/2-6);}
-          ctx.fillStyle='rgba(10,12,11,0.9)';ctx.fillRect(jx,jy+jh-16,jw,16);
-          const rk=rank(s.score);ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillStyle='#ffffff';ctx.font='700 11px "Oswald",sans-serif';ctx.fillText(s.score.toLocaleString(),jx+4,jy+jh-8);
-          ctx.textAlign='right';ctx.fillStyle=rk.c;ctx.font='700 10px "Oswald",sans-serif';ctx.fillText(rk.l,jx+jw-4,jy+jh-8);
-          if(st.showLamp&&s.lamp!=='NONE'){const lw=s.lamp==='AJC'?24:20;rRect(jx+jw-lw-2,jy+jh-31,lw,13,2,'rgba(15,18,16,0.9)',s.lamp==='FC'?'#7bed9f':'#ffd32a',1);ctx.textAlign='center';ctx.fillStyle=s.lamp==='FC'?'#7bed9f':'#ffd32a';ctx.font='900 8.5px "M PLUS 1p",sans-serif';ctx.fillText(s.lamp,jx+jw-lw/2-2,jy+jh-24.5);}
-          ctx.restore();
-          ctx.save();ctx.translate(jx+jw-10.5,jy+10.5);ctx.rotate(Math.PI/4);rRect(-7.5,-7.5,15,15,3,DBG[s.diff],s.diff==='ULTIMA'?'#ff4757':'#ffffff',1.5);ctx.rotate(-Math.PI/4);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#ffffff';ctx.font='900 8px "M PLUS 1p",sans-serif';ctx.fillText(s.diff[0],0,0.5);ctx.restore();
-          ctx.textAlign='center';ctx.textBaseline='top';ctx.fillStyle='#ffffff';ctx.font='800 11px "M PLUS 1p",sans-serif';
-          let dispT=s.title;while(dispT.length>1&&ctx.measureText(dispT).width>tileW-8)dispT=dispT.slice(0,-1);if(dispT!==s.title)dispT+='…';ctx.fillText(dispT,tx+tileW/2,ty+94);
-        });
-      };
-      const y1=128;drawSection('BEST枠（上位30曲）',best,y1,bBoxH,'対象曲がありません。');
-      const y2=y1+28+bBoxH+10;drawSection('NEW枠（上位20曲）',news,y2,nBoxH,'新曲枠の対象曲がありません。');
-      ctx.textAlign='center';ctx.textBaseline='top';ctx.fillStyle='#465749';ctx.font='700 10.5px "M PLUS 1p",sans-serif';
-      ctx.fillText('※掲載されている楽曲ジャケット画像等の著作権・各種権利は、各権利者に帰属します。本ツールは非公式のファン制作物です。',W/2,y2+28+nBoxH+12);
-      const u=cv.toDataURL('image/jpeg',0.92);$('iPrv').src=u;$('mod').style.display='block';
-      cv.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.download=`chunithm_rating_${Date.now()}.jpg`;a.href=url;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);},'image/jpeg',0.92);
-    }catch(e){alert('画像生成失敗: '+e.message);}
-    finally{b.textContent='選択した画像をJPEGで保存';b.disabled=false;}
-  };
+      const elapsedSec = Math.max(1, duration - timeLeft);
+      const effectiveCpm = Math.round((effectiveChars / elapsedSec) * 60);
+      const tenMinEquivalent = Math.floor((effectiveChars / elapsedSec) * 600);
+      const totalJudged = correct + wrong;
+      const finalAcc = totalJudged > 0 ? (correct / totalJudged) * 100 : 0;
+      const roundedAcc = Math.round(finalAcc * 10) / 10;
 
-  $('bClsM').onclick=()=>$('mod').style.display='none';
-  $('bExp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(st)],{type:'application/json'}));a.download='chunithm_rating.json';a.click();};
-  $('bImp').onclick=()=>$('jFile').click();
-  $('jFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{const p=JSON.parse(ev.target.result);if(Array.isArray(p.songs)){pushH();const keepMax=Math.max(getLockedMaxRate(),readVerifiedMax(p.maxRate,p.maxRateSig));st={playerName:p.playerName||'',creditName:p.creditName||'CHUNITHM',showLamp:p.showLamp!==false,songs:dedupeSongs(p.songs),maxRate:0,maxRateSig:''};updateLockedMaxRate(keepMax);$('inP').value=st.playerName;$('inCr').value=st.creditName;$('cLmp').checked=st.showLamp;tblLimit=100;render(true);alert('読み込みました！');}}catch{alert('JSON読込失敗');}};r.readAsText(f);e.target.value='';};
+      judgeStatusEl.textContent = `正解 ${correct} / ミス ${wrong}`;
+      judgeStatusEl.className = "stat-value";
+      accuracyStatusEl.textContent = `${effectiveChars}文字 / ${roundedAcc}%`;
+      accuracyStatusEl.className = "stat-value";
 
-  (async()=>{
-    try{const a=JSON.parse(localStorage.getItem(AUTH_KEY));if(a?.id){auth={id:a.id,pin:a.pin||'',lastSync:a.lastSync||'',autoSync:a.autoSync!==false};$('inSyncId').value=auth.id;$('inSyncPin').value=auth.pin;$('cAutoSync').checked=auth.autoSync;}}catch{}
-    let loaded=await idb.get(KEY);
-    if(!Array.isArray(loaded?.songs)){
-      try{loaded=JSON.parse(localStorage.getItem(KEY));}catch{}
+      const accuracyMultiplier = Math.pow(finalAcc / 100, 2);
+      const rawScore = Math.round(effectiveCpm * accuracyMultiplier * 15 + effectiveChars * 2);
+
+      let rank = "D";
+      if (rawScore >= 2400 && roundedAcc >= 95) {
+        rank = "S";
+      } else if (rawScore >= 1600 && roundedAcc >= 90) {
+        rank = "A";
+      } else if (rawScore >= 1000) {
+        rank = "B";
+      } else if (rawScore >= 500) {
+        rank = "C";
+      }
+
+      document.getElementById("res-theme-tag").textContent = LONG_ARTICLES[currentStoryIndex].title;
+      document.getElementById("res-length-tag").textContent = `全${targetText.length}文字`;
+      const modeTagEl = document.getElementById("res-mode-tag");
+      const penaltyBannerEl = document.getElementById("res-penalty-banner");
+
+      if (gameMode === "tournament") {
+        modeTagEl.textContent = "大会モード (1ミス -10文字)";
+        modeTagEl.className = "res-tag tournament";
+        penaltyBannerEl.className = "penalty-banner";
+        penaltyBannerEl.textContent = `大会モード減点：ミス ${wrong}文字 × 10文字 ＝ -${penaltyChars}文字 マイナス`;
+      } else {
+        modeTagEl.textContent = "通常モード (1ミス -1文字)";
+        modeTagEl.className = "res-tag";
+        penaltyBannerEl.className = "penalty-banner normal-banner";
+        penaltyBannerEl.textContent = `通常モード減点：ミス ${wrong}文字 × 1文字 ＝ -${penaltyChars}文字 マイナス`;
+      }
+
+      const rankEl = document.getElementById("res-rank");
+      rankEl.textContent = rank;
+      rankEl.className = `rank-badge rank-${rank}`;
+
+      const elapsedMin = Math.floor(elapsedSec / 60);
+      const elapsedRemSec = (elapsedSec % 60).toString().padStart(2, "0");
+
+      document.getElementById("res-score").textContent = rawScore.toLocaleString();
+      document.getElementById("res-effective").textContent = `${effectiveChars} 文字`;
+      document.getElementById("res-correct").textContent = `${correct} / ${targetText.length} 文字`;
+      document.getElementById("res-ten-min").textContent = `${tenMinEquivalent.toLocaleString()} 文字`;
+      document.getElementById("res-wrong").textContent = `${wrong} 文字 (-${penaltyChars})`;
+      document.getElementById("res-cpm").textContent = `${effectiveCpm} 文字/分`;
+      document.getElementById("res-acc").textContent = `${roundedAcc} %`;
+      document.getElementById("res-time").textContent = `${Math.round(duration / 60)} 分`;
+      document.getElementById("res-elapsed").textContent = `${elapsedMin}分${elapsedRemSec}秒`;
+
+      const missListEl = document.getElementById("miss-list");
+      const missSummaryCountEl = document.getElementById("miss-summary-count");
+      missSummaryCountEl.textContent = `${missDetails.length}件`;
+
+      if (missDetails.length === 0) {
+        if (totalJudged === 0) {
+          missListEl.innerHTML = `<div class="no-miss-msg">入力された文字がありませんでした。</div>`;
+        } else {
+          missListEl.innerHTML = `<div class="no-miss-msg">ミスは0文字です！完璧な入力でした！</div>`;
+        }
+      } else {
+        missListEl.innerHTML = missDetails.map(m => {
+          const exp = escapeHtml(m.expected);
+          const act = escapeHtml(m.actual);
+          const strikeClass = m.kind === "missing" ? "" : "strike";
+          return `
+            <div class="miss-chip">
+              <span class="miss-pos">${m.pos}文字目</span>
+              <span class="miss-expected">${exp}</span>
+              <span>→</span>
+              <span class="miss-actual ${strikeClass}">${act}</span>
+            </div>
+          `;
+        }).join("");
+      }
+
+      resultOverlay.style.display = "flex";
     }
-    if(Array.isArray(loaded?.songs)){
-      const initMax=Math.max(getLockedMaxRate(),readVerifiedMax(loaded.maxRate,loaded.maxRateSig));
-      st={playerName:loaded.playerName||'',creditName:loaded.creditName||'CHUNITHM',showLamp:loaded.showLamp!==false,songs:dedupeSongs(loaded.songs).map(s=>({...s,jacket:(s.jacket&&s.jacket.startsWith('http'))?s.jacket:''})),maxRate:0,maxRateSig:''};
-      updateLockedMaxRate(initMax);
+
+    function openResultModal() {
+      if (!isFinished) return;
+      resultOverlay.style.display = "flex";
     }
-    $('inP').value=st.playerName;$('inCr').value=st.creditName;$('cLmp').checked=st.showLamp;
-    updAuthUI();live();updU();render(false);loadDB();
-  })();
-});
-</script></body></html>
+
+    function closeResultForReview() {
+      resultOverlay.style.display = "none";
+    }
+
+    function closeResultAndRestart() {
+      resultOverlay.style.display = "none";
+      switchToRandomStory();
+      inputEl.focus();
+    }
+
+    loadArticlesData();
+  </script>
+</body>
+</html>
