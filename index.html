@@ -264,7 +264,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   $('sPre').innerHTML=[['理論値',1010000],['SSS+',1009000],['SSS',1007500],['SS+',1005000],['SS',1000000],['S+',990000],['S',975000]].map(([l,v])=>`<button type="button" class="adj pre" data-ss="${v}">${l}</button>`).join('');
 
   let db=[],dbMap=new Map(),verOrder=[],sel=null,edId=null,diff='MASTER',lamp='NONE',jkt='',hist=[];
-  let statMode='mine',statScope='top',globalSub='rate',gstatDiff='all',ncFilter='all',ncDiff='all',ncGenre='all',ncVer='all',myMode='played',globalCache=null,lastAll=[],lastBest=[],lastNews=[];
+  let statMode='mine',statScope='top',statChartLimit=12,globalSub='rate',gstatDiff='all',ncFilter='all',ncDiff='all',ncGenre='all',ncVer='all',myMode='played',globalCache=null,lastAll=[],lastBest=[],lastNews=[];
   let tblLimit=100;
   let st={playerName:'',creditName:'CHUNITHM',showLamp:true,songs:[],maxRate:0,maxRateSig:''};
   const MAX_KEY='chunithm_max_rate_lock_v1';
@@ -1073,7 +1073,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     $('globalStatCtrl').style.display=m==='global'?'flex':'none';
     if(m==='global'&&!globalCache)loadGlobalStats();else render(false);
   };
-  $('statScope').onclick=e=>{const sc=e.target.dataset.sc;if(!sc)return;statScope=sc;document.querySelectorAll('#statScope .cb').forEach(b=>b.classList.toggle('on',b.dataset.sc===sc));render(false);};
+  $('statScope').onclick=e=>{const sc=e.target.dataset.sc;if(!sc)return;statScope=sc;statChartLimit=12;document.querySelectorAll('#statScope .cb').forEach(b=>b.classList.toggle('on',b.dataset.sc===sc));render(false);};
   $('globalSubTabs').onclick=e=>{
     const g=e.target.dataset.gsub;if(!g)return;globalSub=g;
     document.querySelectorAll('#globalSubTabs .cb').forEach(b=>b.classList.toggle('on',b.dataset.gsub===g));
@@ -1202,7 +1202,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 
   function buildMyConstChartSvg(groups){
     if(!groups||groups.length<2)return '';
-    const slice=groups.slice(0,12);
+    const slice=groups.slice(0,statChartLimit);
     const W=400,rowH=21,padL=42,padR=62,padT=8,padB=8;
     const H=padT+padB+slice.length*rowH;
     const plotW=W-padL-padR;
@@ -1213,7 +1213,10 @@ document.addEventListener('DOMContentLoaded',()=>{
       const col=g.avgSc>=1009000?'#eab308':g.avgSc>=1007500?'#227a4b':g.avgSc>=1005000?'#0ea5e9':'#64748b';
       return`<text x="${padL-6}" y="${y+13}" text-anchor="end" font-size="10" font-weight="800" fill="#1b3828" font-family="Oswald,sans-serif">${g.c.toFixed(1)}</text><rect x="${padL}" y="${y+3}" width="${plotW}" height="13" rx="3" fill="#e2e8f0"/><rect x="${padL}" y="${y+3}" width="${bw.toFixed(1)}" height="13" rx="3" fill="${col}"/><text x="${padL+plotW+5}" y="${y+13}" text-anchor="start" font-size="9.5" font-weight="800" fill="#1f2923" font-family="Oswald,sans-serif">${g.avgSc.toLocaleString()}</text>`;
     }).join('');
-    return`<div class="svg-box" style="margin-bottom:2px"><div class="svg-ttl"><span>📊 定数別 平均スコア比較グラフ</span><span style="font-size:.66rem;color:#64748b">上位${slice.length}定数</span></div><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${bars}</svg></div>`;
+    const rem=groups.length-slice.length;
+    const moreBtn=rem>0?`<button type="button" class="bs" id="bStatChartMore" style="width:100%;padding:6px 10px;font-size:.75rem;font-weight:800;margin-top:4px;background:#f4f9f6;border-color:#b4d4c0;color:#1b3828">さらに表示（残り${rem}定数）</button>`:'';
+    const foldBtn=(statChartLimit>12&&groups.length>12)?`<button type="button" class="bs" id="bStatChartFold" style="width:100%;padding:5px 10px;font-size:.72rem;font-weight:800;margin-top:4px;color:#52665a">▲ 上位12定数に戻す</button>`:'';
+    return`<div class="svg-box" style="margin-bottom:2px"><div class="svg-ttl"><span>📊 定数別 平均スコア比較グラフ</span><span style="font-size:.66rem;color:#64748b">${slice.length} / ${groups.length}定数表示中</span></div><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${bars}</svg>${moreBtn}${foldBtn}</div>`;
   }
 
   function getPlayerRateBands(cache){
@@ -1442,6 +1445,11 @@ document.addEventListener('DOMContentLoaded',()=>{
       return`<div class="stat-card clickable" data-stat-toggle="1"><div class="stat-top"><span class="stat-c">定数 ${g.c.toFixed(1)} <span style="font-size:.7rem;color:#227a4b;font-family:'M PLUS 1p',sans-serif">▼内訳</span></span><span class="stat-n">${n}曲</span></div><div class="stat-sc"><span>平均 ${avgSc.toLocaleString()} <span style="font-size:.76rem;color:#227a4b">(${rank(avgSc).l})</span></span><span style="font-size:.8rem;color:#4f6357">平均レート ${avgRt}</span></div>${buildRankBarHtml(rkCounts,n)}<div class="stat-sub"><span>ランプ内訳: AJC ${ajc} / AJ ${aj} / FC ${fc}</span></div><div class="stat-det">${detRows}</div></div>`;
     }).join('');
   }
+
+  $('statChartTop').onclick=e=>{
+    if(e.target.id==='bStatChartMore'){statChartLimit+=12;render(false);}
+    else if(e.target.id==='bStatChartFold'){statChartLimit=12;render(false);}
+  };
 
   $('statGrid').onclick=e=>{
     const edRow=e.target.closest('[data-edid]');
