@@ -1992,6 +1992,25 @@ document.addEventListener('DOMContentLoaded',()=>{
   $('bImp').onclick=()=>$('jFile').click();
   $('jFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(Array.isArray(d.songs)){pushH();const prevMax=getLockedMaxRate();const impMax=readVerifiedMax(d.maxRate,d.maxRateSig);st={playerName:d.playerName||'',creditName:d.creditName||'CHUNITHM',showLamp:d.showLamp!==false,theme:d.theme||'green',songs:dedupeSongs(d.songs),maxRate:0,maxRateSig:''};updateLockedMaxRate(Math.max(prevMax,impMax));$('inP').value=st.playerName;$('inCr').value=st.creditName;$('cLmp').checked=st.showLamp;$('selTheme').value=st.theme;tblLimit=100;render(true);}}catch{alert('JSONの読み込みに失敗しました。');}};r.readAsText(f);e.target.value='';};
 
+  const LAST_BEST_KEY='chunithm_last_best_keys_v1';
+  const getSongUniqueKey=s=>`${norm(s.title)}_${String(s.diff||'MASTER').toUpperCase()}`;
+  const getNewlyEnteredSet=currentSongs=>{
+    let prevKeys=[];
+    try{prevKeys=JSON.parse(localStorage.getItem(LAST_BEST_KEY)||'[]');}catch{}
+    const prevSet=new Set(prevKeys);
+    const newSet=new Set();
+    if(prevSet.size>0){
+      currentSongs.forEach(s=>{
+        const k=getSongUniqueKey(s);
+        if(!prevSet.has(k))newSet.add(k);
+      });
+    }
+    return newSet;
+  };
+  const saveCurrentBestKeys=currentSongs=>{
+    try{localStorage.setItem(LAST_BEST_KEY,JSON.stringify(currentSongs.map(s=>getSongUniqueKey(s))));}catch{}
+  };
+
   $('bPng').onclick=async()=>{
     const btn=$('bPng');btn.disabled=true;btn.textContent='⏳ 高画質JPEGを生成中...';
     try{
@@ -2030,6 +2049,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       const totVal=parseFloat($('vTot').textContent)||0,totStr=$('vTot').textContent;ctx.font='700 36px "Oswald",sans-serif';ctx.textAlign='left';const rW=ctx.measureText(totStr).width;let cx=rx+(470-rW)/2;
       if(totVal>=16)for(let i=0;i<totStr.length;i++){ctx.fillStyle=RBW[i%RBW.length];ctx.fillText(totStr[i],cx,45);cx+=ctx.measureText(totStr[i]).width;}else{ctx.fillStyle=totVal>=15.25?'#6366f1':totVal>=14.5?'#ca8a04':totVal>=13.25?'#64748b':totVal>=12?'#a16207':totVal>=10?'#7e22ce':totVal>=7?'#dc2626':totVal>=4?'#ea580c':'#16a34a';ctx.fillText(totStr,cx,45);}
       rRect(rx,94,470,24,5,th.sub);ctx.fillStyle=th.pt;ctx.textAlign='center';ctx.font='800 11.5px "M PLUS 1p",sans-serif';ctx.fillText(`BEST ${$('vB').textContent}   NEW ${$('vN').textContent}   MAX ${$('vM').textContent}   OP ${$('vOp').textContent}`,rx+235,99.5);
+      const newlyEnteredSet=getNewlyEnteredSet(targets);
       const drawSec=(lbl,list,sy,sh)=>{
         ctx.textAlign='left';ctx.fillStyle=th.st;ctx.font='900 18px "M PLUS 1p",sans-serif';ctx.fillText(lbl,pad,sy);rRect(pad,sy+26,W-pad*2,sh,4,'#7c7e7c');
         if(!list.length){ctx.textAlign='center';ctx.fillStyle='#e6eae6';ctx.font='700 13px "M PLUS 1p",sans-serif';ctx.fillText('対象曲がありません。',W/2,sy+52);return;}
@@ -2043,6 +2063,11 @@ document.addEventListener('DOMContentLoaded',()=>{
           if(im){const ir=im.width/im.height,jr=jw/jh;let sx=0,sy=0,sw=im.width,sh=im.height;if(ir>jr){sw=im.height*jr;sx=(im.width-sw)/2;}else{sh=im.width/jr;sy=(im.height-sh)/2;}ctx.drawImage(im,sx,sy,sw,sh,jx,jy,jw,jh);}
           else{const bg=ctx.createLinearGradient(jx,jy,jx+jw,jy+jh);bg.addColorStop(0,DBG[s.diff]);bg.addColorStop(1,'#1f2937');ctx.fillStyle=bg;ctx.fillRect(jx,jy,jw,jh);ctx.fillStyle='#fff';ctx.font='800 10px "M PLUS 1p",sans-serif';ctx.fillText(s.title.slice(0,10),jx+jw/2,jy+jh/2-6);}
           ctx.fillStyle='rgba(10,12,11,.9)';ctx.fillRect(jx,jy+jh-16,jw,16);ctx.restore();
+          if(newlyEnteredSet.has(getSongUniqueKey(s))){
+            rRect(jx+2,jy+2,30,14,3,'#e53935','#ffffff',1);
+            ctx.textAlign='center';ctx.fillStyle='#ffffff';ctx.font='900 8.5px "M PLUS 1p",sans-serif';
+            ctx.fillText('NEW',jx+17,jy+4.5);
+          }
           ctx.save();ctx.translate(jx+jw-10,jy+10);ctx.rotate(Math.PI/4);ctx.fillStyle=s.diff==='ULTIMA'?'#111':DBG[s.diff];ctx.fillRect(-7.5,-7.5,15,15);ctx.strokeStyle=s.diff==='ULTIMA'?'#ff4757':'#fff';ctx.lineWidth=1.5;ctx.strokeRect(-7.5,-7.5,15,15);ctx.rotate(-Math.PI/4);ctx.fillStyle='#fff';ctx.font='900 8px "M PLUS 1p",sans-serif';ctx.fillText(s.diff[0],0,-4);ctx.restore();
           if(st.showLamp&&s.lamp!=='NONE'){const bw=s.lamp==='AJC'?28:22,bx=jx+jw-bw-2,by=jy+jh-30;rRect(bx,by,bw,12,2,'rgba(15,18,16,.9)',s.lamp==='FC'?'#7bed9f':s.lamp==='AJ'?'#ffd32a':'#fff',1);ctx.fillStyle=s.lamp==='FC'?'#7bed9f':s.lamp==='AJ'?'#ffd32a':'#fff';ctx.font='900 8.5px "M PLUS 1p",sans-serif';ctx.fillText(s.lamp,bx+bw/2,by+2);}
           const rk=rank(s.score);ctx.textAlign='left';ctx.fillStyle='#fff';ctx.font='700 11px "Oswald",sans-serif';ctx.fillText(s.score.toLocaleString(),jx+4,jy+jh-14);ctx.textAlign='right';ctx.fillStyle=rk.c;ctx.font='700 10px "Oswald",sans-serif';ctx.fillText(rk.l,jx+jw-4,jy+jh-13.5);
@@ -2053,6 +2078,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       ctx.textAlign='center';ctx.fillStyle=th.ft;ctx.font='700 10.5px "M PLUS 1p",sans-serif';ctx.fillText('※掲載されている楽曲ジャケット画像等の著作権・各種権利は、各権利者に帰属します。本ツールは非公式のファン制作物です。',W/2,H-24);
       const u=cv.toDataURL('image/jpeg',.92);$('iPrv').src=u;$('mod').style.display='block';
       cv.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.download=`chunithm_rating_${Date.now()}.jpg`;a.href=url;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);},'image/jpeg',.92);
+      saveCurrentBestKeys(targets);
     }catch(e){alert('画像生成失敗: '+e.message);}
     finally{btn.disabled=false;btn.textContent='選択した画像をJPEGで保存';}
   };
